@@ -12,7 +12,8 @@ import {
   getWidgetGroupMemberIds,
   resolveGroupedWidgetMapValue,
   normalizeWidgetOrder,
-  moveWidgetGroupInOrder
+  moveWidgetGroupInOrder,
+  reorderCustomWidgetInGroup
 } from "./widgets/shared.js";
 import {
   isValidCustomSearchUrlTemplate,
@@ -108,6 +109,7 @@ export {
   resolveGroupedWidgetMapValue,
   normalizeWidgetOrder,
   moveWidgetGroupInOrder,
+  reorderCustomWidgetInGroup,
   isValidCustomSearchUrlTemplate,
   isValidCustomSearchJsonTemplate,
   buildCustomSearchTargetUrl,

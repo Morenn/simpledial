@@ -4734,6 +4734,40 @@ body.highlight-side-spaces .workspace-side-space {
   font-size: 0.85rem;
 }
 
+.widget-order-item.is-draggable {
+  cursor: grab;
+}
+
+.widget-order-item.dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.widget-order-item.drag-over-above {
+  box-shadow: inset 0 2px 0 0 var(--accent);
+}
+
+.widget-order-item.drag-over-below {
+  box-shadow: inset 0 -2px 0 0 var(--accent);
+}
+
+.widget-order-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: grab;
+  user-select: none;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.widget-order-item:hover .widget-order-drag-handle {
+  opacity: 1;
+}
+
 .widget-order-name {
   flex: 1 1 auto;
   min-width: 0;

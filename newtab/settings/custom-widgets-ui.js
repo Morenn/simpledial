@@ -26,6 +26,7 @@ import {
 import {
   normalizeWidgetOrder,
   moveWidgetGroupInOrder,
+  reorderCustomWidgetInGroup,
   buildWidgetGroupMeta,
   getWidgetGroupMemberIds,
   resolveGroupedWidgetMapValue,
@@ -894,6 +895,104 @@ export function initCustomWidgetsSettings() {
     });
   };
 
+  let activeWidgetRowDrag = null;
+
+  const clearWidgetDragIndicators = ({ includeDragging = true } = {}) => {
+    const selector = includeDragging
+      ? ".widget-order-item.drag-over-above, .widget-order-item.drag-over-below, .widget-order-item.dragging"
+      : ".widget-order-item.drag-over-above, .widget-order-item.drag-over-below";
+    document.querySelectorAll(selector).forEach((el) => {
+      el.classList.remove("drag-over-above", "drag-over-below");
+      if (includeDragging) el.classList.remove("dragging");
+    });
+  };
+
+  const bindWidgetRowDragDrop = ({ row, kind, scopeKey, itemId, canDrag, onDropReorder }) => {
+    if (!canDrag || !row) return null;
+    const handle = document.createElement("span");
+    handle.className = "widget-order-drag-handle";
+    handle.textContent = "⋮⋮";
+    handle.setAttribute("aria-hidden", "true");
+    handle.title = t("dragToReorder") || "Drag to reorder";
+
+    row.classList.add("is-draggable");
+    row.draggable = true;
+
+    row.addEventListener("dragstart", (e) => {
+      if (e.target instanceof Element && e.target.closest("select, input, button, a")) {
+        e.preventDefault();
+        return;
+      }
+      activeWidgetRowDrag = { kind, scopeKey, itemId };
+      row.classList.add("dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        try {
+          e.dataTransfer.setData("text/plain", itemId);
+        } catch {}
+      }
+    });
+
+    row.addEventListener("dragenter", (e) => {
+      if (
+        !activeWidgetRowDrag ||
+        activeWidgetRowDrag.kind !== kind ||
+        activeWidgetRowDrag.scopeKey !== scopeKey ||
+        activeWidgetRowDrag.itemId === itemId
+      ) {
+        return;
+      }
+      e.preventDefault();
+    });
+
+    row.addEventListener("dragover", (e) => {
+      if (
+        !activeWidgetRowDrag ||
+        activeWidgetRowDrag.kind !== kind ||
+        activeWidgetRowDrag.scopeKey !== scopeKey ||
+        activeWidgetRowDrag.itemId === itemId
+      ) {
+        return;
+      }
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      const rect = row.getBoundingClientRect();
+      const pos = (e.clientY - rect.top) < rect.height / 2 ? "before" : "after";
+      clearWidgetDragIndicators({ includeDragging: false });
+      row.classList.add(pos === "before" ? "drag-over-above" : "drag-over-below");
+    });
+
+    row.addEventListener("dragleave", (e) => {
+      if (e.relatedTarget instanceof Node && row.contains(e.relatedTarget)) return;
+      row.classList.remove("drag-over-above", "drag-over-below");
+    });
+
+    row.addEventListener("drop", async (e) => {
+      if (
+        !activeWidgetRowDrag ||
+        activeWidgetRowDrag.kind !== kind ||
+        activeWidgetRowDrag.scopeKey !== scopeKey ||
+        activeWidgetRowDrag.itemId === itemId
+      ) {
+        return;
+      }
+      e.preventDefault();
+      const dragSourceId = activeWidgetRowDrag.itemId;
+      const rect = row.getBoundingClientRect();
+      const pos = (e.clientY - rect.top) < rect.height / 2 ? "before" : "after";
+      activeWidgetRowDrag = null;
+      clearWidgetDragIndicators();
+      await onDropReorder(dragSourceId, itemId, pos);
+    });
+
+    row.addEventListener("dragend", () => {
+      activeWidgetRowDrag = null;
+      clearWidgetDragIndicators();
+    });
+
+    return handle;
+  };
+
   const renderWidgetOrderList = (appearance = null) => {
     if (!widgetOrderList) return;
     const resolvedAppearance = appearance || settingsState.appearanceDraft || {};
@@ -1210,7 +1309,29 @@ export function initCustomWidgetsSettings() {
       }
 
       actions.append(upBtn, downBtn);
-      const rowNodes = [nameEl];
+      const dragHandle = bindWidgetRowDragDrop({
+        row,
+        kind: "widget-order",
+        scopeKey: bucketKey,
+        itemId: key,
+        canDrag: sameSpaceKeys.length > 1,
+        onDropReorder: async (movingKey, targetKey, position) => {
+          markSettingsDirty();
+          const draft = await ensureAppearanceDraft();
+          draft.widgetOrder = moveWidgetGroupInOrder(
+            draft.widgetOrder,
+            movingKey,
+            targetKey,
+            draft.customWidgets,
+            { position }
+          );
+          renderWidgetOrderList(draft);
+          await applySideSpaces({ appearance: draft });
+          await render();
+          calculateGridLayout();
+        }
+      });
+      const rowNodes = dragHandle ? [dragHandle, nameEl] : [nameEl];
       if (editSystemBtn) rowNodes.push(editSystemBtn);
       rowNodes.push(spaceControl);
       if (alignControl) rowNodes.push(alignControl);
@@ -1834,7 +1955,37 @@ export function initCustomWidgetsSettings() {
 
       moreWrap.append(moreBtn, moreMenu);
       actions.append(editBtn, moreWrap);
-      row.append(iconWrap, info, actions);
+      const groupScopeKey = `${customDef.type || "custom-search"}:${(customDef.groupName || "").trim().toLowerCase()}`;
+      const groupDragHandle = bindWidgetRowDragDrop({
+        row,
+        kind: "custom-group",
+        scopeKey: groupScopeKey,
+        itemId: customDef.id,
+        canDrag: insideGroup && Array.isArray(groupMembers) && groupMembers.length > 1 && memberIndex !== -1,
+        onDropReorder: async (movingId, targetId, position) => {
+          markSettingsDirty();
+          const draft = await ensureAppearanceDraft();
+          const oldRepId = getGroupRepId(groupMembers);
+          draft.customWidgets = reorderCustomWidgetInGroup(draft.customWidgets, movingId, targetId, position);
+          const nextMembers = (draft.customWidgets || []).filter(w =>
+            w?.id &&
+            (w.type || "custom-search") === (customDef.type || "custom-search") &&
+            (typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "") === (customDef.groupName || "").trim().toLowerCase()
+          );
+          const newRepId = getGroupRepId(nextMembers);
+          transferGroupRepPlacement(draft, oldRepId, newRepId);
+          renderWidgetOrderList(draft);
+          renderCustomWidgetsList(draft);
+          await applySideSpaces({ appearance: draft });
+          await render();
+          calculateGridLayout();
+        }
+      });
+      if (groupDragHandle) {
+        row.append(groupDragHandle, iconWrap, info, actions);
+      } else {
+        row.append(iconWrap, info, actions);
+      }
       return row;
     };
 

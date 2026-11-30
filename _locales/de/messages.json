@@ -2390,5 +2390,8 @@
   },
   "done": {
     "message": "Fertig"
+  },
+  "dragToReorder": {
+    "message": "Zum Neuanordnen ziehen"
   }
 }

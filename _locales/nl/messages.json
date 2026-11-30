@@ -2390,5 +2390,8 @@
   },
   "done": {
     "message": "Gereed"
+  },
+  "dragToReorder": {
+    "message": "Sleep om opnieuw te ordenen"
   }
 }

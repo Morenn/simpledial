@@ -61,6 +61,7 @@ const {
   pruneWeatherStorageForWidgets,
   normalizeWidgetOrder,
   moveWidgetGroupInOrder,
+  reorderCustomWidgetInGroup,
   getWidgetGroupMemberIds,
   resolveGroupedWidgetMapValue
 } = await import("../newtab/custom-widgets.js");
@@ -1318,6 +1319,34 @@ test("moveWidgetGroupInOrder moves entire group block when triggered from non-an
   // Move Infra group back up before News group
   const afterUp = moveWidgetGroupInOrder(afterDownGroup, "rest-2", "rss-1", widgets);
   assert.deepEqual(afterUp.slice(0, 6), ["groups", "search", "rest-1", "rest-2", "rss-1", "rss-2"]);
+
+  // Explicit position: "before" / "after" for drag-and-drop
+  const dropBefore = moveWidgetGroupInOrder(afterUp, "rss-1", "search", widgets, { position: "before" });
+  assert.deepEqual(dropBefore.slice(0, 6), ["groups", "rss-1", "rss-2", "search", "rest-1", "rest-2"]);
+  const dropAfter = moveWidgetGroupInOrder(dropBefore, "groups", "search", widgets, { position: "after" });
+  assert.deepEqual(dropAfter.slice(0, 6), ["rss-1", "rss-2", "search", "groups", "rest-1", "rest-2"]);
+});
+
+test("reorderCustomWidgetInGroup reorders members within the same group and ignores cross-group drops", () => {
+  const widgets = [
+    { id: "r1", type: "rss-feed", groupName: "News" },
+    { id: "other", type: "rest-status", groupName: "News" },
+    { id: "r2", type: "rss-feed", groupName: "News" },
+    { id: "r3", type: "rss-feed", groupName: "News" },
+    { id: "t1", type: "rss-feed", groupName: "Tech" },
+  ];
+
+  // Move r3 before r1
+  const reordered = reorderCustomWidgetInGroup(widgets, "r3", "r1", "before");
+  assert.deepEqual(reordered.map((w) => w.id), ["r3", "r1", "other", "r2", "t1"]);
+
+  // Move r3 after r2
+  const reorderedAfter = reorderCustomWidgetInGroup(reordered, "r3", "r2", "after");
+  assert.deepEqual(reorderedAfter.map((w) => w.id), ["r1", "other", "r2", "r3", "t1"]);
+
+  // Cross-group / cross-type drops are no-ops
+  assert.deepEqual(reorderCustomWidgetInGroup(widgets, "r1", "t1", "before").map((w) => w.id), widgets.map((w) => w.id));
+  assert.deepEqual(reorderCustomWidgetInGroup(widgets, "r1", "other", "before").map((w) => w.id), widgets.map((w) => w.id));
 });
 
 test("getWidgetGroupMemberIds and resolveGroupedWidgetMapValue resolve across disabled members", () => {

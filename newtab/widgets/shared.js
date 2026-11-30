@@ -204,7 +204,7 @@ export function normalizeWidgetOrder(rawOrder, customWidgets = []) {
   return result;
 }
 
-export function moveWidgetGroupInOrder(rawOrder, movingKey, targetKey, customWidgets = []) {
+export function moveWidgetGroupInOrder(rawOrder, movingKey, targetKey, customWidgets = [], { position = null } = {}) {
   const order = normalizeWidgetOrder(rawOrder, customWidgets);
   if (!movingKey || !targetKey || movingKey === targetKey) return order;
   const movingIds = getWidgetGroupMemberIds(movingKey, customWidgets);
@@ -218,10 +218,10 @@ export function moveWidgetGroupInOrder(rawOrder, movingKey, targetKey, customWid
 
   const movingBlock = order.filter(id => movingSet.has(id));
   const withoutMoving = order.filter(id => !movingSet.has(id));
-  const movingDown = movingStart < targetStart;
+  const insertAfter = position === "after" ? true : (position === "before" ? false : movingStart < targetStart);
 
   let insertIdx;
-  if (movingDown) {
+  if (insertAfter) {
     let lastTargetIdx = -1;
     for (let i = withoutMoving.length - 1; i >= 0; i--) {
       if (targetSet.has(withoutMoving[i])) {
@@ -237,4 +237,32 @@ export function moveWidgetGroupInOrder(rawOrder, movingKey, targetKey, customWid
 
   withoutMoving.splice(insertIdx, 0, ...movingBlock);
   return withoutMoving;
+}
+
+/**
+ * Reorder a custom widget within its own (type + groupName) group before or after targetId.
+ */
+export function reorderCustomWidgetInGroup(customWidgets = [], movingId, targetId, position = "before") {
+  if (!Array.isArray(customWidgets) || !movingId || !targetId || movingId === targetId) {
+    return Array.isArray(customWidgets) ? [...customWidgets] : [];
+  }
+  const movingIdx = customWidgets.findIndex(w => w?.id === movingId);
+  const targetIdx = customWidgets.findIndex(w => w?.id === targetId);
+  if (movingIdx === -1 || targetIdx === -1) return [...customWidgets];
+
+  const moving = customWidgets[movingIdx];
+  const target = customWidgets[targetIdx];
+  const movingGroup = typeof moving?.groupName === "string" ? moving.groupName.trim().toLowerCase() : "";
+  const targetGroup = typeof target?.groupName === "string" ? target.groupName.trim().toLowerCase() : "";
+  if (!movingGroup || movingGroup !== targetGroup || (moving?.type || "custom-search") !== (target?.type || "custom-search")) {
+    return [...customWidgets];
+  }
+
+  const next = [...customWidgets];
+  const [removed] = next.splice(movingIdx, 1);
+  const newTargetIdx = next.findIndex(w => w?.id === targetId);
+  if (newTargetIdx === -1) return [...customWidgets];
+  const insertIdx = position === "after" ? newTargetIdx + 1 : newTargetIdx;
+  next.splice(insertIdx, 0, removed);
+  return next;
 }

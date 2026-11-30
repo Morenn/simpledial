@@ -2390,5 +2390,8 @@
   },
   "done": {
     "message": "Valmis"
+  },
+  "dragToReorder": {
+    "message": "Järjestä uudelleen vetämällä"
   }
 }
