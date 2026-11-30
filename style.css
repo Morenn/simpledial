@@ -2140,6 +2140,7 @@ body.theme-dark .bookmark-title:hover {
 .info-github-btn { background: #24292e; color: #fff; }
 .info-firefox-btn { background: #e66000; color: #fff; }
 .info-edge-btn { background: #0078d4; color: #fff; }
+.info-chrome-btn { background: #1a73e8; color: #fff; }
 .info-support-btn { background: #ffdd00; color: #000; }
 .info-link-icon {
   width: 18px;
