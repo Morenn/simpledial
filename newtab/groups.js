@@ -2,7 +2,7 @@ import { state, saveState, generateId, saveActiveGroupId, getAllGroupBookmarks }
 import { render, clearBookmarkSearch, isShowDeletedEnabled } from "./render.js";
 import { loadSyncModule } from "./lazy-modules.js";
 
-const syncWrite = (...args) => loadSyncModule().then(m => m.syncWrite(...args));
+const syncWrite = (...args) => loadSyncModule().then(m => m.queueSyncWrite(...args));
 import { t } from "./i18n.js";
 import { ensureHostPermission } from "./bookmarks.js";
 import {

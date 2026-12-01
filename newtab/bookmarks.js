@@ -19,7 +19,7 @@ import {
 import { render, isShowDeletedEnabled } from "./render.js";
 import { loadSyncModule } from "./lazy-modules.js";
 
-const syncWrite = (...args) => loadSyncModule().then(m => m.syncWrite(...args));
+const syncWrite = (...args) => loadSyncModule().then(m => m.queueSyncWrite(...args));
 const validateSingleLink = (...args) => loadSyncModule().then(m => m.validateSingleLink(...args));
 import { t } from "./i18n.js";
 import { loadConfig, logDebug } from "./config.js";

@@ -96,7 +96,7 @@ const [{
   updateTagInState,
   deleteTagFromState,
   removeUnusedTagsFromState
-}, { syncNow, syncWrite, syncForceUpload, syncForceDownload, syncWebdavFolderExtras }, { shouldSync, getSyncIntervalMs }] = await Promise.all([
+}, { syncNow, syncWrite, queueSyncWrite, flushQueuedSyncWrite, syncForceUpload, syncForceDownload, syncWebdavFolderExtras }, { shouldSync, getSyncIntervalMs }] = await Promise.all([
   import("../newtab/state.js"),
   import("../newtab/sync.js"),
   import("../newtab/config.js")
@@ -2234,4 +2234,56 @@ test("syncWriteTest uses temp probe in WebDAV folder mode and refuses to overwri
   assert.equal(directRes.ok, false);
   assert.equal(directRes.reason, "dbuid-mismatch");
   assert.equal(directPutCalled, false);
+});
+
+test("queueSyncWrite coalesces rapid consecutive edits and purgedIds into a single syncWrite", async () => {
+  const { saveConfig } = await import("../newtab/config.js");
+  installHttpServer({
+    groups: [group([item("b1", "One", 1000)], "g1")],
+    dbuid: "db-queue-1",
+    tombstones: {}
+  });
+
+  const cfg = httpConfig("direct", { lastSync: 0, dbuid: "db-queue-1" });
+  setClient([group([item("b1", "One", 1000)], "g1")], cfg, []);
+  await saveConfig(cfg);
+  localStorage.set("myspeeddial-sync-tombstones", { dbuid: "db-queue-1", tombstones: {}, prunedBefore: 0 });
+
+  // Rapidly queue 2 edits + 2 purgedIds within the debounce window
+  state.groups[0].items.push(item("b2", "Two", 2000));
+  await queueSyncWrite(state, { debounceMs: 40, purgedIds: ["old_1"] });
+  state.groups[0].items.push(item("b3", "Three", 3000));
+  await queueSyncWrite(state, { debounceMs: 40, purgedIds: ["old_2"] });
+
+  assert.equal(httpRequests.filter((r) => r.method === "PUT").length, 0);
+  await new Promise((r) => setTimeout(r, 150));
+  const puts = httpRequests.filter((r) => r.method === "PUT");
+  assert.equal(puts.length, 1);
+  assert.ok(httpServer.tombstones?.old_1);
+  assert.ok(httpServer.tombstones?.old_2);
+  assert.equal(await flushQueuedSyncWrite(), true);
+});
+
+test("queueSyncWrite and flushQueuedSyncWrite enforce cooldown since lastSync", async () => {
+  const { saveConfig } = await import("../newtab/config.js");
+  installHttpServer({
+    groups: [group([item("b1", "One", 1000)], "g1")],
+    dbuid: "db-cooldown-1",
+    tombstones: {}
+  });
+
+  const cfg = httpConfig("direct", { lastSync: Date.now(), dbuid: "db-cooldown-1" });
+  setClient([group([item("b1", "One", 1000)], "g1")], cfg, []);
+  await saveConfig(cfg);
+  localStorage.set("myspeeddial-sync-tombstones", { dbuid: "db-cooldown-1", tombstones: {}, prunedBefore: 0 });
+
+  state.groups[0].items.push(item("b2", "Two", 2000));
+  await queueSyncWrite(state, { debounceMs: 80 });
+
+  // Early flush with respectCooldown: true (e.g. tab hide) should defer instead of PUTting immediately
+  await flushQueuedSyncWrite({ respectCooldown: true });
+  assert.equal(httpRequests.filter((r) => r.method === "PUT").length, 0);
+
+  await new Promise((r) => setTimeout(r, 140));
+  assert.equal(httpRequests.filter((r) => r.method === "PUT").length, 1);
 });

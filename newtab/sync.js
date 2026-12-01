@@ -1626,6 +1626,101 @@ async function syncWriteLocked(sourceState = state, options = {}) {
   return result.ok;
 }
 
+export const SYNC_WRITE_DEBOUNCE_MS = 10000;
+let queuedSyncWriteTimer = null;
+let queuedSyncWritePurgedIds = new Set();
+let queuedSyncWriteSourceState = null;
+let queuedSyncWriteCooldownMs = SYNC_WRITE_DEBOUNCE_MS;
+
+function drainQueuedSyncWritePurgedIds() {
+  if (queuedSyncWriteTimer) {
+    clearTimeout(queuedSyncWriteTimer);
+    queuedSyncWriteTimer = null;
+  }
+  const purgedIds = [...queuedSyncWritePurgedIds];
+  queuedSyncWritePurgedIds.clear();
+  return purgedIds;
+}
+
+function scheduleQueuedSyncWriteFlush(delayMs) {
+  if (queuedSyncWriteTimer) {
+    clearTimeout(queuedSyncWriteTimer);
+    queuedSyncWriteTimer = null;
+  }
+  queuedSyncWriteTimer = setTimeout(() => {
+    void flushQueuedSyncWrite({ respectCooldown: queuedSyncWriteCooldownMs > 0 });
+  }, Math.max(0, delayMs));
+  queuedSyncWriteTimer.unref?.();
+}
+
+export async function flushQueuedSyncWrite(options = {}) {
+  const respectCooldown = options?.respectCooldown !== false;
+  const hadTimer = queuedSyncWriteTimer !== null;
+  const hasQueuedPurged = queuedSyncWritePurgedIds.size > 0;
+  if (!hadTimer && !hasQueuedPurged) return true;
+
+  if (respectCooldown && queuedSyncWriteCooldownMs > 0) {
+    const config = await loadConfig();
+    const lastSyncAt = Number(config?.sync?.lastSync) || 0;
+    const elapsedMs = lastSyncAt > 0 ? Math.max(0, Date.now() - lastSyncAt) : queuedSyncWriteCooldownMs;
+    const remainingMs = queuedSyncWriteCooldownMs - elapsedMs;
+    if (remainingMs > 0) {
+      scheduleQueuedSyncWriteFlush(remainingMs);
+      return true;
+    }
+  }
+
+  const purgedIds = drainQueuedSyncWritePurgedIds();
+  const src = queuedSyncWriteSourceState || state;
+  queuedSyncWriteSourceState = null;
+  return await syncWrite(src, purgedIds.length > 0 ? { purgedIds } : undefined);
+}
+
+/**
+ * Coalesce rapid consecutive UI edits into a single syncWrite after a short quiet period,
+ * preventing back-to-back WebDAV PUT conflicts while accumulating any purgedIds and
+ * enforcing at least SYNC_WRITE_DEBOUNCE_MS between syncs.
+ */
+export async function queueSyncWrite(sourceState = state, options = {}) {
+  const extraPurgedIds = Array.isArray(options?.purgedIds) ? options.purgedIds.filter(Boolean) : [];
+  for (const id of extraPurgedIds) {
+    queuedSyncWritePurgedIds.add(id);
+  }
+  queuedSyncWriteSourceState = sourceState || state;
+
+  const delayMs = Number.isFinite(Number(options?.debounceMs))
+    ? Math.max(0, Number(options.debounceMs))
+    : SYNC_WRITE_DEBOUNCE_MS;
+  queuedSyncWriteCooldownMs = delayMs;
+
+  if (delayMs === 0) {
+    return await flushQueuedSyncWrite({ respectCooldown: false });
+  }
+
+  const config = await loadConfig();
+  const lastSyncAt = Number(config?.sync?.lastSync) || 0;
+  const remainingCooldownMs = lastSyncAt > 0
+    ? Math.max(0, (lastSyncAt + delayMs) - Date.now())
+    : 0;
+  scheduleQueuedSyncWriteFlush(Math.max(delayMs, remainingCooldownMs));
+  return true;
+}
+
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && queuedSyncWriteTimer) {
+      void flushQueuedSyncWrite({ respectCooldown: true });
+    }
+  });
+}
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("pagehide", () => {
+    if (queuedSyncWriteTimer) {
+      void flushQueuedSyncWrite({ respectCooldown: false });
+    }
+  });
+}
+
 export async function syncWrite(sourceState = state, options = {}) {
   return await withSyncLock(() => syncWriteLocked(sourceState, options));
 }
@@ -3442,7 +3537,9 @@ export async function syncNow(options = {}) {
       return { ok: false, reason: config.sync.pausedReason, paused: true };
     }
 
-    const localTombstoneState = await migratePendingPurgedIdsToTombstones(config);
+    const queuedPurged = drainQueuedSyncWritePurgedIds();
+    queuedSyncWriteSourceState = null;
+    const localTombstoneState = await migratePendingPurgedIdsToTombstones(config, queuedPurged);
     const localHash = await getGroupsHash(state.groups, state.tags, localTombstoneState);
     const lastSyncedLocalHash = config.sync.lastSyncedLocalHash || "";
     const hasPendingPurges = Array.isArray(config.sync.pendingPurgedIds) && config.sync.pendingPurgedIds.length > 0;

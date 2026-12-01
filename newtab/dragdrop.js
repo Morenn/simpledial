@@ -9,7 +9,7 @@ import {
 import { render } from "./render.js";
 import { loadSyncModule } from "./lazy-modules.js";
 
-const syncWrite = (...args) => loadSyncModule().then(m => m.syncWrite(...args));
+const syncWrite = (...args) => loadSyncModule().then(m => m.queueSyncWrite(...args));
 import { moveBookmarkToGroup } from "./bookmarks.js";
 import { t } from "./i18n.js";
 

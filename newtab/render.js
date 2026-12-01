@@ -327,8 +327,8 @@ function buildSectionCard(group, section, sectionItems, config, renderContext = 
     section.updatedAt = now;
     group.updatedAt = now;
     await saveState();
-    const { syncWrite } = await loadSyncModule();
-    await syncWrite();
+    const { queueSyncWrite } = await loadSyncModule();
+    await queueSyncWrite();
     render();
   };
 
@@ -379,8 +379,8 @@ function buildSectionCard(group, section, sectionItems, config, renderContext = 
     group.updatedAt = now;
 
     await saveState();
-    const { syncWrite } = await loadSyncModule();
-    await syncWrite();
+    const { queueSyncWrite } = await loadSyncModule();
+    await queueSyncWrite();
     render();
   });
 
