@@ -437,3 +437,35 @@ test("device info persists locally and attaches deviceId and deviceName to backu
   assert.equal(listed[0].deviceId, initial.deviceId);
   assert.equal(listed[0].deviceName, "Work Laptop");
 });
+
+test("config backup strips inactive custom theme fields and keeps isDefault accurate", async () => {
+  resetStore();
+  const cfg = await loadConfig();
+  cfg.appearance.theme = "autumn";
+  cfg.appearance.customThemeCss = "/* Secret Corp Theme */\nbody { color: red; }";
+  cfg.appearance.customThemeFileName = "secret-corp.css";
+  cfg.appearance.customThemeUrl = "https://intranet.example/theme.css";
+  await saveConfig(cfg);
+
+  const entry = await createBackup("config");
+  const parsed = JSON.parse(entry.data);
+  assert.equal(parsed.appearance.theme, "autumn");
+  assert.equal(parsed.appearance.customThemeCss, "");
+  assert.equal(parsed.appearance.customThemeFileName, "");
+  assert.equal(parsed.appearance.customThemeUrl, "");
+
+  // Switching back to default with leftover customTheme* should report isDefault: true
+  cfg.appearance.theme = "default";
+  await saveConfig(cfg);
+  const defaultEntry = await createBackup("config");
+  assert.equal(defaultEntry.isDefault, true);
+
+  // Active custom theme keeps customThemeCss/FileName but strips customThemeUrl
+  cfg.appearance.theme = "custom";
+  await saveConfig(cfg);
+  const customEntry = await createBackup("config");
+  const customParsed = JSON.parse(customEntry.data);
+  assert.equal(customParsed.appearance.customThemeCss, "/* Secret Corp Theme */\nbody { color: red; }");
+  assert.equal(customParsed.appearance.customThemeFileName, "secret-corp.css");
+  assert.equal(customParsed.appearance.customThemeUrl, "");
+});

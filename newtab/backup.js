@@ -1,5 +1,5 @@
 import { state, saveState, isStackItem } from "./state.js";
-import { loadConfig, saveConfig, defaultConfig, parseJsonSafely, sanitizeParsedJson } from "./config.js";
+import { loadConfig, saveConfig, defaultConfig, parseJsonSafely, sanitizeParsedJson, stripInactiveThemeFields } from "./config.js";
 import { render } from "./render.js";
 import { withSyncLock, clearLocalTombstoneState, fetchRemoteWebdavBackupData, deleteRemoteWebdavBackup } from "./sync.js";
 import { withAutoBackupLock } from "./backup-lock.js";
@@ -177,8 +177,9 @@ function isDeepEqualJson(a, b) {
 function buildConfigBackupAppearance(appearance = {}) {
   const {
     backgroundImage: _omitBackgroundImage,
-    ...appearanceToBackup
+    ...restAppearance
   } = appearance || {};
+  const appearanceToBackup = stripInactiveThemeFields(restAppearance);
   if (Array.isArray(appearanceToBackup.customWidgets)) {
     appearanceToBackup.customWidgets = appearanceToBackup.customWidgets.map(w => {
       if (!w || typeof w !== "object") return w;

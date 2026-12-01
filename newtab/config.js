@@ -280,6 +280,22 @@ function cloneConfig(cfg) {
   return cloned;
 }
 
+/**
+ * Return a shallow copy of appearance with custom theme fields cleared when their theme mode is inactive.
+ */
+export function stripInactiveThemeFields(appearance = {}) {
+  const next = { ...(appearance || {}) };
+  const activeTheme = next.theme || "default";
+  if (activeTheme !== "custom") {
+    next.customThemeCss = "";
+    next.customThemeFileName = "";
+  }
+  if (activeTheme !== "custom-url") {
+    next.customThemeUrl = "";
+  }
+  return next;
+}
+
 let configSaveGeneration = 0;
 
 // Load configuration from storage

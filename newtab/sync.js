@@ -1,5 +1,5 @@
 import { state, saveState, isStackItem, getAllGroupBookmarks, cleanupStackIfNeeded, SYSTEM_TAG_DEAD_LINK_ID, getBookmarkSystemTagIds, setBookmarkSystemTag, saveSystemTags } from "./state.js";
-import { loadConfig, saveConfig, defaultConfig, shouldSync, updateLastSyncTime, logDebug, DEFAULT_SYNC_INTERVAL, parseJsonSafely } from "./config.js";
+import { loadConfig, saveConfig, defaultConfig, shouldSync, updateLastSyncTime, logDebug, DEFAULT_SYNC_INTERVAL, parseJsonSafely, stripInactiveThemeFields } from "./config.js";
 import { importRawKey, decryptWithKey, getSecret } from './crypto.js';
 import { withAutoBackupLock } from './backup-lock.js';
 import { batchStorageGet } from './storage-cache.js';
@@ -2706,7 +2706,7 @@ async function webdavPutJsonFile(fileUrl, headers, payload, options = {}) {
 }
 
 function buildConfigExtraPayload(config) {
-  const appearance = { ...(config.appearance || {}) };
+  const appearance = stripInactiveThemeFields(config.appearance || {});
   delete appearance.backgroundImage;
   delete appearance.backgroundImageUrl;
   delete appearance.backgroundSize;
