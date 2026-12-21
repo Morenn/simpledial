@@ -1393,6 +1393,46 @@ body.theme-dark .bookmark-title:hover {
   font-size: 1.1rem;
 }
 
+.modal-content,
+.stack-popover-card {
+  cursor: grab;
+}
+
+.modal-content p,
+.modal-content li,
+.modal-content pre,
+.modal-content code,
+.modal-content td,
+.modal-content th {
+  cursor: auto;
+}
+
+.modal-content > h2,
+.modal-content > h3,
+.modal-content .modal-header,
+.modal-content [class*="-modal-header"],
+.modal-content .notes-modal-top-row,
+.stack-popover-header,
+.modal-content .settings-tabs,
+.modal-content .settings-header,
+.modal-content .modal-buttons {
+  cursor: grab;
+  touch-action: none;
+}
+
+.modal-content.is-dragging,
+.stack-popover-card.is-dragging {
+  transition: none !important;
+}
+
+.modal-content.is-dragging,
+.modal-content.is-dragging *,
+.stack-popover-card.is-dragging,
+.stack-popover-card.is-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
 .modal-content label {
   font-size: 0.85rem;
   opacity: 0.9;

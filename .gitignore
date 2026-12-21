@@ -2,3 +2,7 @@ manifest.json
 dist/
 widget-examples
 scripts/build.config.json
+TODO/
+docs/
+CHANGELOG.md
+themes/*temp.css

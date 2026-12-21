@@ -6,6 +6,7 @@ import { loadConfig, updateDebugLoggingFlags, logDebug, shouldSync, CONFIG_STORA
 import { initLanguage, setLanguage, getCurrentLanguage, t, getAvailableLanguages } from "./i18n.js";
 import { prefetchStartupStorage, clearStartupStorageCache } from "./storage-cache.js";
 import { loadSyncModule, getLoadedSyncModule, loadCryptoModule, getLoadedCryptoModule } from "./lazy-modules.js";
+import { initDraggableModals } from "./modal-drag.js";
 
 let tzWidgetMod = null;
 let restWidgetMod = null;
@@ -329,6 +330,8 @@ window.applySavedDateTimeEnabled = function applySavedDateTimeEnabled(enabled) {
 // Listener activation
 import "./groups.js";
 import "./bookmarks.js";
+
+initDraggableModals();
 
 let keyboardNavPromise = null;
 function ensureKeyboardNavLoaded() {
