@@ -1979,6 +1979,12 @@
   "rssEmpty": {
     "message": "Aucun article disponible."
   },
+  "rssSearchPlaceholder": {
+    "message": "Rechercher des articles..."
+  },
+  "rssNoSearchResults": {
+    "message": "Aucun article correspondant."
+  },
   "rssMarkAllRead": {
     "message": "Tout marquer comme lu"
   },

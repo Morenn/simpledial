@@ -1979,6 +1979,12 @@
   "rssEmpty": {
     "message": "Žádné články."
   },
+  "rssSearchPlaceholder": {
+    "message": "Hledat články..."
+  },
+  "rssNoSearchResults": {
+    "message": "Žádné odpovídající články."
+  },
   "rssMarkAllRead": {
     "message": "Označit vše jako přečtené"
   },
