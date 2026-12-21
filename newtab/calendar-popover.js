@@ -441,11 +441,11 @@ export async function toggleDateTimeCalendarPopover(targetAnchor) {
   viewMonth = now.getMonth();
 
   const config = await loadConfig();
+  if (isPopoverOpen) return;
   activeWeekStartsOn = normalizeWeekStartsOn(config?.appearance?.calendarWeekStartsOn);
   activeCalendarSources = Array.isArray(config?.appearance?.calendarSources)
     ? config.appearance.calendarSources
     : [];
-  await reloadEventsForCurrentView();
 
   const el = ensurePopoverElement();
   attachGlobalListeners();
@@ -455,6 +455,15 @@ export async function toggleDateTimeCalendarPopover(targetAnchor) {
   anchorEl.setAttribute("aria-expanded", "true");
   renderPopover();
   positionPopover();
+
+  void reloadEventsForCurrentView().then((applied) => {
+    if (!applied || !isPopoverOpen) return;
+    if (selectedDateKey && !eventsByDate.has(selectedDateKey)) {
+      selectedDateKey = null;
+    }
+    renderPopover();
+    positionPopover();
+  });
 }
 
 export function refreshDateTimeCalendarPopover(overrideWeekStart) {

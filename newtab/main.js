@@ -233,10 +233,35 @@ if (dateTimeDisplay) {
   dateTimeDisplay.setAttribute("aria-haspopup", "dialog");
   dateTimeDisplay.setAttribute("aria-expanded", "false");
 
+  let calendarPopoverModulePromise = null;
+  const loadCalendarPopoverModule = () => {
+    if (!calendarPopoverModulePromise) {
+      calendarPopoverModulePromise = import("./calendar-popover.js").catch((err) => {
+        calendarPopoverModulePromise = null;
+        throw err;
+      });
+    }
+    return calendarPopoverModulePromise;
+  };
+
   const openOrToggleDateTimeCalendar = async () => {
-    const { toggleDateTimeCalendarPopover } = await import("./calendar-popover.js");
+    const { toggleDateTimeCalendarPopover } = await loadCalendarPopoverModule();
     await toggleDateTimeCalendarPopover(dateTimeDisplay);
   };
+
+  const warmCalendarPopover = () => {
+    if (isDateTimeEnabled) {
+      void loadCalendarPopoverModule().catch(() => {});
+    }
+  };
+
+  dateTimeDisplay.addEventListener("pointerenter", warmCalendarPopover, { once: true });
+  dateTimeDisplay.addEventListener("focus", warmCalendarPopover, { once: true });
+  if (typeof requestIdleCallback === "function") {
+    requestIdleCallback(warmCalendarPopover, { timeout: 2500 });
+  } else {
+    setTimeout(warmCalendarPopover, 1500);
+  }
 
   dateTimeDisplay.addEventListener("click", () => {
     void openOrToggleDateTimeCalendar();
