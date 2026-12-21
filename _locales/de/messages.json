@@ -561,7 +561,7 @@
     "message": "Linkprüfung"
   },
   "linkValidationDesc": {
-    "message": "Experimentell – derzeit noch nicht funktionsfähig"
+    "message": "Lesezeichen auf defekte Links prüfen und Validierungsregeln verwalten."
   },
   "enableDeadLinkDetection": {
     "message": "Erkennung toter Links aktivieren"
@@ -2417,5 +2417,41 @@
   },
   "securityPromptEncryptPlaintextTokens": {
     "message": "{0} unverschlüsselte(s) Widget-Token erkannt. Jetzt mit dem Tresor verschlüsseln?"
+  },
+  "hkLinkCheckConfigBtn": {
+    "message": "⚙️ Link-Prüfung konfigurieren"
+  },
+  "hkLinkCheckConfigTitle": {
+    "message": "⚙️ Link-Prüfung konfigurieren"
+  },
+  "hkLinkStrictNetworkLabel": {
+    "message": "Nicht erreichbare Hosts & SSL-/Zertifikatsfehler als tot markieren"
+  },
+  "hkLinkIgnorePrivateLabel": {
+    "message": "SSL-/Netzwerkfehler bei lokalen & LAN-Hosts ignorieren (localhost, 192.168.x.x, .local, …)"
+  },
+  "hkLinkWhitelistDomainsLabel": {
+    "message": "Ausgeschlossene Domains (Prüfung überspringen)"
+  },
+  "hkLinkWhitelistDomainsPlaceholder": {
+    "message": "example.com\ninternal.company.net"
+  },
+  "hkLinkSyncConfigLabel": {
+    "message": "Link-Prüfungseinstellungen über WebDAV-Ordner synchronisieren"
+  },
+  "enable": {
+    "message": "Aktivieren"
+  },
+  "loading": {
+    "message": "Wird geladen..."
+  },
+  "customWidgetUrlUpdatesBlocked": {
+    "message": "URL-Updates blockiert (klicken zum Erlauben)"
+  },
+  "customWidgetUrlUpdatesAllowed": {
+    "message": "Klicken, um URL-Updates zu blockieren"
+  },
+  "customWidgetUrlUpdatesAllBlocked": {
+    "message": "Alle URL-verknüpften Widgets sind gegen Updates gesperrt."
   }
 }

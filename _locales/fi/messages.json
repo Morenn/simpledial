@@ -561,7 +561,7 @@
     "message": "Linkkien validointi"
   },
   "linkValidationDesc": {
-    "message": "Kokeellinen – ei toimi tällä hetkellä"
+    "message": "Tarkista kirjanmerkit toimimattomien linkkien varalta ja hallitse tarkistussääntöjä."
   },
   "enableDeadLinkDetection": {
     "message": "Ota kuolleiden linkkien havaitseminen käyttöön"
@@ -2417,5 +2417,41 @@
   },
   "securityPromptEncryptPlaintextTokens": {
     "message": "{0} salaamatonta widget-tunnusta havaittu. Salataanko ne nyt holvilla?"
+  },
+  "hkLinkCheckConfigBtn": {
+    "message": "⚙️ Linkkitarkistuksen asetukset"
+  },
+  "hkLinkCheckConfigTitle": {
+    "message": "⚙️ Linkkitarkistuksen asetukset"
+  },
+  "hkLinkStrictNetworkLabel": {
+    "message": "Merkitse tavoittamattomat palvelimet ja SSL-/varmennevirheet toimimattomiksi"
+  },
+  "hkLinkIgnorePrivateLabel": {
+    "message": "Ohita SSL-/verkkovirheet paikallisissa ja LAN-osoitteissa (localhost, 192.168.x.x, .local, …)"
+  },
+  "hkLinkWhitelistDomainsLabel": {
+    "message": "Sallitut verkkotunnukset (ohita linkkitarkistus)"
+  },
+  "hkLinkWhitelistDomainsPlaceholder": {
+    "message": "example.com\ninternal.company.net"
+  },
+  "hkLinkSyncConfigLabel": {
+    "message": "Synkronoi linkkitarkistuksen asetukset WebDAV-kansion kautta"
+  },
+  "enable": {
+    "message": "Ota käyttöön"
+  },
+  "loading": {
+    "message": "Ladataan..."
+  },
+  "customWidgetUrlUpdatesBlocked": {
+    "message": "URL-päivitykset estetty (salli napsauttamalla)"
+  },
+  "customWidgetUrlUpdatesAllowed": {
+    "message": "Estä URL-päivitykset napsauttamalla"
+  },
+  "customWidgetUrlUpdatesAllBlocked": {
+    "message": "Kaikki URL-linkitetyt widgetit on lukittu päivityksiltä."
   }
 }

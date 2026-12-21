@@ -46,7 +46,8 @@ import {
   isUrlHostExcludedFromIconRefresh,
   setIconUrlExcluded,
   clearFailedIconUrl,
-  clearAllFailedIconUrls
+  clearAllFailedIconUrls,
+  parseExcludedIconDomains
 } from "../color-utils.js";
 import { settingsState, markSettingsDirty, updateChoiceOptionStates } from "./context.js";
 
@@ -58,6 +59,15 @@ const hkCleanupStatus = document.getElementById("hk-cleanup-status");
 const hkLastCleanup = document.getElementById("hk-last-cleanup");
 const hkEnableLinkCheck = document.getElementById("hk-enable-link-check");
 const hkCheckLinks = document.getElementById("hk-check-links");
+const hkCheckLinksCancel = document.getElementById("hk-check-links-cancel");
+const hkLinkCheckConfigBtn = document.getElementById("hk-link-check-config-btn");
+const hkLinkCheckConfigModal = document.getElementById("hk-link-check-config-modal");
+const hkLinkStrictNetworkInput = document.getElementById("hk-link-strict-network");
+const hkLinkIgnorePrivateInput = document.getElementById("hk-link-ignore-private");
+const hkLinkWhitelistInput = document.getElementById("hk-link-whitelist-domains");
+const hkLinkSyncConfigInput = document.getElementById("hk-link-sync-config");
+const hkLinkConfigSaveBtn = document.getElementById("hk-link-config-save-btn");
+const hkLinkConfigCancelBtn = document.getElementById("hk-link-config-cancel-btn");
 const hkCheckHttpBookmarks = document.getElementById("hk-check-http-bookmarks");
 const hkLinkCheckStatus = document.getElementById("hk-link-check-status");
 const hkDeadLinksCount = document.getElementById("hk-dead-links-count");
@@ -536,21 +546,92 @@ export function initHousekeeperSettings({ ensureAppearanceDraft }) {
     });
   }
 
+  if (hkLinkCheckConfigBtn && hkLinkCheckConfigModal) {
+    const closeLinkConfigModal = () => {
+      hkLinkCheckConfigModal.classList.add("hidden");
+      hkLinkCheckConfigBtn.focus();
+    };
+    const syncLinkConfigDependencyState = () => {
+      const strictEnabled = !!hkLinkStrictNetworkInput?.checked;
+      if (hkLinkIgnorePrivateInput) {
+        hkLinkIgnorePrivateInput.disabled = !strictEnabled;
+        const row = hkLinkIgnorePrivateInput.closest("label");
+        if (row) row.style.opacity = strictEnabled ? "" : "0.55";
+      }
+    };
+    hkLinkStrictNetworkInput?.addEventListener("change", syncLinkConfigDependencyState);
+    hkLinkCheckConfigBtn.addEventListener("click", async () => {
+      const cfg = await loadConfig();
+      if (hkLinkStrictNetworkInput) {
+        hkLinkStrictNetworkInput.checked = cfg.housekeeper?.linkCheckStrictNetwork !== false;
+      }
+      if (hkLinkIgnorePrivateInput) {
+        hkLinkIgnorePrivateInput.checked = cfg.housekeeper?.linkCheckIgnorePrivateHosts !== false;
+      }
+      syncLinkConfigDependencyState();
+      if (hkLinkWhitelistInput) {
+        const list = Array.isArray(cfg.housekeeper?.linkCheckWhitelistDomains)
+          ? cfg.housekeeper.linkCheckWhitelistDomains
+          : [];
+        hkLinkWhitelistInput.value = list.join("\n");
+      }
+      if (hkLinkSyncConfigInput) {
+        hkLinkSyncConfigInput.checked = !!cfg.housekeeper?.syncLinkCheckConfig;
+      }
+      hkLinkCheckConfigModal.classList.remove("hidden");
+      hkLinkStrictNetworkInput?.focus();
+    });
+    hkLinkConfigSaveBtn?.addEventListener("click", async () => {
+      const cfg = await loadConfig();
+      cfg.housekeeper.linkCheckStrictNetwork = !!hkLinkStrictNetworkInput?.checked;
+      cfg.housekeeper.linkCheckIgnorePrivateHosts = !!hkLinkIgnorePrivateInput?.checked;
+      cfg.housekeeper.linkCheckWhitelistDomains = parseExcludedIconDomains(hkLinkWhitelistInput?.value || "");
+      cfg.housekeeper.syncLinkCheckConfig = !!hkLinkSyncConfigInput?.checked;
+      await saveConfig(cfg);
+      closeLinkConfigModal();
+    });
+    hkLinkConfigCancelBtn?.addEventListener("click", closeLinkConfigModal);
+  }
+
   if (hkCheckLinks) {
+    let activeLinkCheckController = null;
+    hkCheckLinksCancel?.addEventListener("click", () => {
+      activeLinkCheckController?.abort();
+    });
     hkCheckLinks.addEventListener("click", async () => {
       hkCheckLinks.disabled = true;
+      hkCheckLinksCancel?.classList.remove("hidden");
+      if (hkCheckLinksCancel) hkCheckLinksCancel.disabled = false;
+      activeLinkCheckController = new AbortController();
+      const signal = activeLinkCheckController.signal;
       hkLinkCheckStatus.textContent = `🔍 ${t("hkLinkCheckRunning")}`;
       hkLinkCheckStatus.style.color = "#999";
 
       try {
         const config = await loadConfig();
-        const deadLinkCount = await checkDeadLinks();
+        const runningLabel = t("hkLinkCheckRunning") || "Checking dead links...";
+        const deadLinkCount = await checkDeadLinks({
+          signal,
+          onProgress: ({ checked, total, title = "" }) => {
+            if (signal.aborted) return;
+            const rawTitle = typeof title === "string" ? title.trim() : "";
+            const trimmedTitle = rawTitle.length > 32 ? `${rawTitle.slice(0, 31).trimEnd()}…` : rawTitle;
+            const suffix = trimmedTitle ? ` — ${trimmedTitle}` : "";
+            hkLinkCheckStatus.textContent = total > 0
+              ? `🔍 ${runningLabel} (${checked}/${total})${suffix}`
+              : `🔍 ${runningLabel}`;
+          }
+        });
 
-        config.housekeeper.lastLinkCheck = Date.now();
-        await saveConfig(config);
-
-        hkLinkCheckStatus.textContent = "✅ Link check completed.";
-        hkLinkCheckStatus.style.color = "#4caf50";
+        if (signal.aborted) {
+          hkLinkCheckStatus.textContent = `⏹️ ${t("cancel") || "Cancelled"}`;
+          hkLinkCheckStatus.style.color = "#ff9800";
+        } else {
+          config.housekeeper.lastLinkCheck = Date.now();
+          await saveConfig(config);
+          hkLinkCheckStatus.textContent = "✅ Link check completed.";
+          hkLinkCheckStatus.style.color = "#4caf50";
+        }
         hkDeadLinksCount.textContent = `Dead links found: ${deadLinkCount}`;
 
         render();
@@ -560,7 +641,9 @@ export function initHousekeeperSettings({ ensureAppearanceDraft }) {
         hkLinkCheckStatus.style.color = "#f44336";
         console.error("Link check error:", error);
       } finally {
+        activeLinkCheckController = null;
         hkCheckLinks.disabled = false;
+        hkCheckLinksCancel?.classList.add("hidden");
       }
     });
   }

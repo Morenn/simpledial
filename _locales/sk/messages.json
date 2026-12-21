@@ -561,7 +561,7 @@
     "message": "Validácia odkazov"
   },
   "linkValidationDesc": {
-    "message": "Experimentálne - momentálne nefunguje"
+    "message": "Skontrolujte záložky na nefunkčné odkazy a spravujte pravidlá overovania."
   },
   "enableDeadLinkDetection": {
     "message": "Zapnúť zisťovanie nefunkčných odkazov"
@@ -2417,5 +2417,41 @@
   },
   "securityPromptEncryptPlaintextTokens": {
     "message": "Zistených {0} nezašifrovaných tokenov widgetov. Zašifrovať ich teraz pomocou trezora?"
+  },
+  "hkLinkCheckConfigBtn": {
+    "message": "⚙️ Nastavenie kontroly odkazov"
+  },
+  "hkLinkCheckConfigTitle": {
+    "message": "⚙️ Nastavenie kontroly odkazov"
+  },
+  "hkLinkStrictNetworkLabel": {
+    "message": "Označiť nedostupné servery a chyby SSL/certifikátu ako nefunkčné"
+  },
+  "hkLinkIgnorePrivateLabel": {
+    "message": "Ignorovať chyby SSL/siete pri lokálnych a LAN adresách (localhost, 192.168.x.x, .local, …)"
+  },
+  "hkLinkWhitelistDomainsLabel": {
+    "message": "Povolené domény (preskočiť kontrolu odkazov)"
+  },
+  "hkLinkWhitelistDomainsPlaceholder": {
+    "message": "example.com\ninternal.company.net"
+  },
+  "hkLinkSyncConfigLabel": {
+    "message": "Synchronizovať nastavenia kontroly odkazov cez priečinok WebDAV"
+  },
+  "enable": {
+    "message": "Povoliť"
+  },
+  "loading": {
+    "message": "Načítava sa..."
+  },
+  "customWidgetUrlUpdatesBlocked": {
+    "message": "Aktualizácie z URL sú blokované (kliknutím povolíte)"
+  },
+  "customWidgetUrlUpdatesAllowed": {
+    "message": "Kliknutím zablokujete aktualizácie z URL"
+  },
+  "customWidgetUrlUpdatesAllBlocked": {
+    "message": "Všetky widgety s URL sú zamknuté proti aktualizáciám."
   }
 }

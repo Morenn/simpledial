@@ -561,7 +561,7 @@
     "message": "Validation des liens"
   },
   "linkValidationDesc": {
-    "message": "Expérimental – actuellement non fonctionnel"
+    "message": "Vérifiez les liens cassés dans vos favoris et gérez les règles de validation."
   },
   "enableDeadLinkDetection": {
     "message": "Activer la détection des liens morts"
@@ -2417,5 +2417,41 @@
   },
   "securityPromptEncryptPlaintextTokens": {
     "message": "{0} jeton(s) de widget non chiffré(s) détecté(s). Les chiffrer maintenant avec le coffre-fort ?"
+  },
+  "hkLinkCheckConfigBtn": {
+    "message": "⚙️ Configurer la vérification"
+  },
+  "hkLinkCheckConfigTitle": {
+    "message": "⚙️ Configuration de la vérification des liens"
+  },
+  "hkLinkStrictNetworkLabel": {
+    "message": "Marquer les hôtes injoignables et erreurs SSL/certificat comme morts"
+  },
+  "hkLinkIgnorePrivateLabel": {
+    "message": "Ignorer les erreurs SSL/réseau sur les hôtes locaux et LAN (localhost, 192.168.x.x, .local, …)"
+  },
+  "hkLinkWhitelistDomainsLabel": {
+    "message": "Domaines autorisés (ignorer la vérification)"
+  },
+  "hkLinkWhitelistDomainsPlaceholder": {
+    "message": "example.com\ninternal.company.net"
+  },
+  "hkLinkSyncConfigLabel": {
+    "message": "Synchroniser les paramètres de vérification via le dossier WebDAV"
+  },
+  "enable": {
+    "message": "Activer"
+  },
+  "loading": {
+    "message": "Chargement..."
+  },
+  "customWidgetUrlUpdatesBlocked": {
+    "message": "Mises à jour URL bloquées (cliquer pour autoriser)"
+  },
+  "customWidgetUrlUpdatesAllowed": {
+    "message": "Cliquer pour bloquer les mises à jour URL"
+  },
+  "customWidgetUrlUpdatesAllBlocked": {
+    "message": "Tous les widgets liés à une URL sont verrouillés contre les mises à jour."
   }
 }

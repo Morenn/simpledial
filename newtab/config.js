@@ -54,6 +54,10 @@ export const defaultConfig = {
     lastCleanup: 0,
     enableLinkCheck: false,
     lastLinkCheck: 0,
+    linkCheckStrictNetwork: true,
+    linkCheckIgnorePrivateHosts: true,
+    linkCheckWhitelistDomains: [],
+    syncLinkCheckConfig: false,
     iconAutoRefreshMode: "missing", // "all", "missing", "none"
     iconAutoRefreshHours: 24
   },

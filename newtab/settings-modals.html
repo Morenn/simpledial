@@ -664,7 +664,7 @@
 
           <div class="sync-section-card appearance-card">
             <h3 id="link-validation-title" data-i18n="linkValidation">Link Validation</h3>
-            <p class="appearance-card-desc" id="link-validation-desc" data-i18n="linkValidationDesc">Experimental - currently not working</p>
+            <p class="appearance-card-desc" id="link-validation-desc" data-i18n="linkValidationDesc">Check bookmarks for broken links and manage validation rules.</p>
             <div class="appearance-display-list">
               <label class="checkbox-row">
                 <input type="checkbox" id="hk-enable-link-check">
@@ -674,6 +674,8 @@
             <div class="appearance-card-footer">
               <div class="tile-mass-color-actions">
                 <button id="hk-check-links" class="icon-btn primary" data-i18n="checkLinksNow">🔗 Check dead links now</button>
+                <button type="button" id="hk-check-links-cancel" class="icon-btn hidden" data-i18n="cancel">Cancel</button>
+                <button type="button" id="hk-link-check-config-btn" class="icon-btn" data-i18n="hkLinkCheckConfigBtn">⚙️ Link Check Config</button>
                 <button id="hk-check-http-bookmarks" class="icon-btn" data-i18n="checkHttpBookmarks">⚠️ Check HTTP Bookmarks</button>
                 <button id="hk-clear-errors" class="icon-btn" data-i18n="clearDeadLinkFlags">✖️ Clear dead-link tags</button>
               </div>
@@ -1306,6 +1308,33 @@
       </div>
       <div class="modal-buttons">
         <button type="button" id="system-widget-editor-done-btn" class="icon-btn primary" data-i18n="done">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dead-link check configuration modal -->
+  <div id="hk-link-check-config-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="hk-link-check-config-title">
+    <div class="modal-content hk-link-config-modal-content">
+      <h2 id="hk-link-check-config-title" data-i18n="hkLinkCheckConfigTitle">⚙️ Link Check Configuration</h2>
+      <label class="checkbox-row">
+        <input type="checkbox" id="hk-link-strict-network">
+        <span data-i18n="hkLinkStrictNetworkLabel">Flag unreachable hosts &amp; SSL/certificate errors as dead</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="hk-link-ignore-private">
+        <span data-i18n="hkLinkIgnorePrivateLabel">Ignore SSL/network errors on local &amp; LAN hosts (localhost, 192.168.x.x, .local, …)</span>
+      </label>
+      <div class="browser-import-field">
+        <label for="hk-link-whitelist-domains" data-i18n="hkLinkWhitelistDomainsLabel">Whitelisted domains (skip dead-link check)</label>
+        <textarea id="hk-link-whitelist-domains" rows="5" placeholder="example.com&#10;internal.company.net" data-i18n-placeholder="hkLinkWhitelistDomainsPlaceholder"></textarea>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="hk-link-sync-config">
+        <span data-i18n="hkLinkSyncConfigLabel">Sync link check settings via WebDAV Folder</span>
+      </label>
+      <div class="modal-buttons">
+        <button type="button" id="hk-link-config-save-btn" class="icon-btn primary" data-i18n="save">Save</button>
+        <button type="button" id="hk-link-config-cancel-btn" class="icon-btn" data-i18n="cancel">Cancel</button>
       </div>
     </div>
   </div>

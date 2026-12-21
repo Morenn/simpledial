@@ -561,7 +561,7 @@
     "message": "Перевірка посилань"
   },
   "linkValidationDesc": {
-    "message": "Експериментально — зараз не працює"
+    "message": "Перевіряйте закладки на непрацюючі посилання та керуйте правилами перевірки."
   },
   "enableDeadLinkDetection": {
     "message": "Увімкнути виявлення мертвих посилань"
@@ -2417,5 +2417,41 @@
   },
   "securityPromptEncryptPlaintextTokens": {
     "message": "Виявлено незашифровані токени віджетів: {0}. Зашифрувати їх зараз за допомогою сховища?"
+  },
+  "hkLinkCheckConfigBtn": {
+    "message": "⚙️ Налаштування перевірки"
+  },
+  "hkLinkCheckConfigTitle": {
+    "message": "⚙️ Налаштування перевірки посилань"
+  },
+  "hkLinkStrictNetworkLabel": {
+    "message": "Позначати недоступні хости та помилки SSL/сертифікатів як неробочі"
+  },
+  "hkLinkIgnorePrivateLabel": {
+    "message": "Ігнорувати помилки SSL/мережі для локальних і LAN-хостів (localhost, 192.168.x.x, .local, …)"
+  },
+  "hkLinkWhitelistDomainsLabel": {
+    "message": "Дозволені домени (пропускати перевірку)"
+  },
+  "hkLinkWhitelistDomainsPlaceholder": {
+    "message": "example.com\ninternal.company.net"
+  },
+  "hkLinkSyncConfigLabel": {
+    "message": "Синхронізувати налаштування перевірки через папку WebDAV"
+  },
+  "enable": {
+    "message": "Увімкнути"
+  },
+  "loading": {
+    "message": "Завантаження..."
+  },
+  "customWidgetUrlUpdatesBlocked": {
+    "message": "Оновлення з URL заблоковано (натисніть, щоб дозволити)"
+  },
+  "customWidgetUrlUpdatesAllowed": {
+    "message": "Натисніть, щоб заблокувати оновлення з URL"
+  },
+  "customWidgetUrlUpdatesAllBlocked": {
+    "message": "Усі віджети з URL заблоковано від оновлень."
   }
 }

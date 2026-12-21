@@ -561,7 +561,7 @@
     "message": "Link Validation"
   },
   "linkValidationDesc": {
-    "message": "Experimental - currently not working"
+    "message": "Check bookmarks for broken links and manage validation rules."
   },
   "enableDeadLinkDetection": {
     "message": "Enable dead link detection"
@@ -2417,5 +2417,41 @@
   },
   "securityPromptEncryptPlaintextTokens": {
     "message": "{0} unencrypted widget token(s) detected. Encrypt them now with your Secrets Vault?"
+  },
+  "hkLinkCheckConfigBtn": {
+    "message": "⚙️ Link Check Config"
+  },
+  "hkLinkCheckConfigTitle": {
+    "message": "⚙️ Link Check Configuration"
+  },
+  "hkLinkStrictNetworkLabel": {
+    "message": "Flag unreachable hosts & SSL/certificate errors as dead"
+  },
+  "hkLinkIgnorePrivateLabel": {
+    "message": "Ignore SSL/network errors on local & LAN hosts (localhost, 192.168.x.x, .local, …)"
+  },
+  "hkLinkWhitelistDomainsLabel": {
+    "message": "Whitelisted domains (skip dead-link check)"
+  },
+  "hkLinkWhitelistDomainsPlaceholder": {
+    "message": "example.com\ninternal.company.net"
+  },
+  "hkLinkSyncConfigLabel": {
+    "message": "Sync link check settings via WebDAV Folder"
+  },
+  "enable": {
+    "message": "Enable"
+  },
+  "loading": {
+    "message": "Loading..."
+  },
+  "customWidgetUrlUpdatesBlocked": {
+    "message": "URL updates blocked (click to allow)"
+  },
+  "customWidgetUrlUpdatesAllowed": {
+    "message": "Click to block URL updates"
+  },
+  "customWidgetUrlUpdatesAllBlocked": {
+    "message": "All URL-linked widgets are locked against updates."
   }
 }

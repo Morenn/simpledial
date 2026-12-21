@@ -5737,6 +5737,11 @@ body.clickable-bookmark-tags .bookmark-tag-badge:not(.bookmark-tag-more):hover {
   max-width: 560px;
 }
 
+.hk-link-config-modal-content {
+  width: 92vw;
+  max-width: 460px;
+}
+
 .browser-import-form {
   display: flex;
   flex-direction: column;

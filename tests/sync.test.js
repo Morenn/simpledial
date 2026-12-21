@@ -2287,3 +2287,185 @@ test("queueSyncWrite and flushQueuedSyncWrite enforce cooldown since lastSync", 
   await new Promise((r) => setTimeout(r, 140));
   assert.equal(httpRequests.filter((r) => r.method === "PUT").length, 1);
 });
+
+test("validateSingleLink handles non-HTTP URLs, HEAD fallback, WAF/auth statuses, and no-cors probes", async () => {
+  const { validateSingleLink } = await import("../newtab/sync.js");
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url, method: init.method || "GET", mode: init.mode || "cors", headers: init.headers || {} });
+    if (url === "https://head-405.example/page") {
+      if ((init.method || "GET") === "HEAD") return new Response("", { status: 405 });
+      return new Response("ok", { status: 200 });
+    }
+    if (url === "https://waf-403.example/page") {
+      return new Response("", { status: 403 });
+    }
+    if (url.startsWith("https://ratelimit-429.example/")) {
+      return new Response("", { status: 429 });
+    }
+    if (url === "https://missing-404.example/page") {
+      return new Response("", { status: 404 });
+    }
+    if (url === "https://cors-live.example/page") {
+      if (init.mode === "no-cors") return { type: "opaque", status: 0, body: { cancel: async () => {} } };
+      throw new TypeError("Failed to fetch");
+    }
+    if (url === "https://dns-dead.example/page" || url.startsWith("https://192.168.1.50/")) {
+      throw new TypeError("Failed to fetch");
+    }
+    if (url.startsWith("https://10.0.0.99/")) {
+      const err = new Error("The operation was aborted");
+      err.name = "AbortError";
+      throw err;
+    }
+    return new Response("", { status: 200 });
+  };
+
+  try {
+    // Non-HTTP(S) URLs are skipped without calling fetch
+    assert.equal(await validateSingleLink("file:///C:/notes.txt"), true);
+    assert.equal(await validateSingleLink("mailto:user@example.com"), true);
+    assert.equal(calls.length, 0);
+
+    // HEAD 405 falls back to plain GET (no Range header) -> alive
+    assert.equal(await validateSingleLink("https://head-405.example/page"), true);
+    const getCall = calls.find(c => c.url === "https://head-405.example/page" && c.method === "GET");
+    assert.ok(getCall);
+    assert.equal("Range" in getCall.headers, false);
+
+    // 403 (WAF) and 429 (rate-limit) are treated as alive; 404 is dead
+    assert.equal(await validateSingleLink("https://waf-403.example/page"), true);
+    assert.equal(await validateSingleLink("https://ratelimit-429.example/page"), true);
+    assert.equal(await validateSingleLink("https://missing-404.example/page"), false);
+
+    // CORS-blocked live site resolves via no-cors probe -> alive; dead domain fails both -> dead
+    assert.equal(await validateSingleLink("https://cors-live.example/page"), true);
+    assert.equal(await validateSingleLink("https://dns-dead.example/page"), false);
+
+    // checkDeadLinks reports progress counts (0/2 -> 1/2 -> 2/2)
+    const { checkDeadLinks } = await import("../newtab/sync.js");
+    setClient([
+      group([
+        { ...item("b1", "Live", 1000), url: "https://head-405.example/page" },
+        { ...item("b2", "Dead", 1000), url: "https://missing-404.example/page" }
+      ], "g1")
+    ], httpConfig("direct", { lastSync: 0 }), []);
+    const progressEvents = [];
+    const deadCount = await checkDeadLinks({ onProgress: (p) => progressEvents.push(p) });
+    assert.equal(deadCount, 1);
+    assert.deepEqual(
+      progressEvents.map(p => ({ checked: p.checked, total: p.total })),
+      [
+        { checked: 0, total: 2 },
+        { checked: 1, total: 2 },
+        { checked: 2, total: 2 }
+      ]
+    );
+    assert.deepEqual(
+      progressEvents.slice(1).map(p => p.title).sort(),
+      ["Dead", "Live"]
+    );
+
+    // Same-host requests are serialized/paced and 429 cools down the host for remaining links
+    calls.length = 0;
+    setClient([
+      group([
+        { ...item("r1", "Rate1", 1000), url: "https://ratelimit-429.example/one" },
+        { ...item("r2", "Rate2", 1000), url: "https://ratelimit-429.example/two" }
+      ], "g1")
+    ], httpConfig("direct", { lastSync: 0 }), []);
+    const rateLimitedDead = await checkDeadLinks({ hostDelayMs: 25 });
+    assert.equal(rateLimitedDead, 0);
+    assert.equal(calls.length, 1);
+
+    // Private/LAN hosts, strictNetwork=false, and whitelisted domains skip network/TLS failures
+    const { isPrivateOrIntranetHost, isWhitelistedLinkHost } = await import("../newtab/sync.js");
+    assert.equal(isPrivateOrIntranetHost("localhost"), true);
+    assert.equal(isPrivateOrIntranetHost("192.168.1.10"), true);
+    assert.equal(isPrivateOrIntranetHost("10.0.0.5"), true);
+    assert.equal(isPrivateOrIntranetHost("172.16.5.4"), true);
+    assert.equal(isPrivateOrIntranetHost("nas.local"), true);
+    assert.equal(isPrivateOrIntranetHost("proxmox"), true);
+    assert.equal(isPrivateOrIntranetHost("example.com"), false);
+
+    assert.equal(isWhitelistedLinkHost("app.corp.example", ["corp.example"]), true);
+    assert.equal(isWhitelistedLinkHost("corp.example", ["*.corp.example"]), true);
+    assert.equal(isWhitelistedLinkHost("other.example", ["corp.example"]), false);
+
+    // Self-signed/TLS failure on LAN host is treated as alive when ignorePrivateHosts=true, dead when false
+    assert.equal(await validateSingleLink("https://192.168.1.50/admin", { ignorePrivateHosts: true, strictNetwork: true }), true);
+    assert.equal(await validateSingleLink("https://192.168.1.50/admin", { ignorePrivateHosts: false, strictNetwork: true }), false);
+
+    // Timeout (AbortError) on private/LAN IP is also ignored when ignorePrivateHosts=true
+    assert.equal(await validateSingleLink("https://10.0.0.99/status", { ignorePrivateHosts: true, strictNetwork: true }), true);
+    assert.equal(await validateSingleLink("https://10.0.0.99/status", { ignorePrivateHosts: false, strictNetwork: true }), false);
+
+    // Public self-signed/TLS failure is alive when strictNetwork=false, dead when strictNetwork=true
+    assert.equal(await validateSingleLink("https://dns-dead.example/page", { strictNetwork: false }), true);
+
+    // Whitelisted domain skips fetch completely (even if it would return 404)
+    calls.length = 0;
+    assert.equal(await validateSingleLink("https://missing-404.example/page", { whitelistDomains: ["missing-404.example"] }), true);
+    assert.equal(calls.length, 0);
+
+    // checkDeadLinks skips whitelisted domains from urlsToCheck/progress total too
+    setClient([
+      group([
+        { ...item("w1", "Skipped", 1000), url: "https://missing-404.example/page" },
+        { ...item("w2", "Checked", 1000), url: "https://head-405.example/page" }
+      ], "g1")
+    ], httpConfig("direct", { lastSync: 0 }), []);
+    const wlProgress = [];
+    const wlDead = await checkDeadLinks({
+      whitelistDomains: ["missing-404.example"],
+      onProgress: (p) => wlProgress.push(p)
+    });
+    assert.equal(wlDead, 0);
+    assert.equal(wlProgress[0]?.total, 1);
+
+    // AbortSignal cancels remaining batches cleanly without fetching
+    calls.length = 0;
+    const ac = new AbortController();
+    ac.abort();
+    await checkDeadLinks({ signal: ac.signal });
+    assert.equal(calls.length, 0);
+
+    // buildConfigExtraPayload keeps link-check config local unless syncLinkCheckConfig is true
+    const { buildConfigExtraPayload } = await import("../newtab/sync.js");
+    const localOnlyPayload = buildConfigExtraPayload({
+      appearance: {},
+      backups: {},
+      housekeeper: {
+        retentionDays: 30,
+        enableLinkCheck: true,
+        linkCheckStrictNetwork: false,
+        linkCheckIgnorePrivateHosts: true,
+        linkCheckWhitelistDomains: ["corp.example"],
+        syncLinkCheckConfig: false
+      }
+    });
+    assert.equal("linkCheckWhitelistDomains" in localOnlyPayload.housekeeper, false);
+    assert.equal("linkCheckStrictNetwork" in localOnlyPayload.housekeeper, false);
+    assert.equal("enableLinkCheck" in localOnlyPayload.housekeeper, false);
+    assert.equal("syncLinkCheckConfig" in localOnlyPayload.housekeeper, false);
+
+    const sharedPayload = buildConfigExtraPayload({
+      appearance: {},
+      backups: {},
+      housekeeper: {
+        retentionDays: 30,
+        enableLinkCheck: true,
+        linkCheckStrictNetwork: false,
+        linkCheckIgnorePrivateHosts: true,
+        linkCheckWhitelistDomains: ["corp.example"],
+        syncLinkCheckConfig: true
+      }
+    });
+    assert.deepEqual(sharedPayload.housekeeper.linkCheckWhitelistDomains, ["corp.example"]);
+    assert.equal(sharedPayload.housekeeper.linkCheckStrictNetwork, false);
+    assert.equal("syncLinkCheckConfig" in sharedPayload.housekeeper, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

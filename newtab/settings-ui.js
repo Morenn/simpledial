@@ -374,7 +374,8 @@ document.addEventListener("keydown", e => {
       "sync-merge-wizard-modal": "sync-merge-wizard-cancel",
       "sync-webdav-extra-conflict-modal": "sync-webdav-extra-cancel",
       "vault-unlock-modal": "vault-unlock-modal-cancel",
-      "failed-icons-modal": "failed-icons-close"
+      "failed-icons-modal": "failed-icons-close",
+      "hk-link-check-config-modal": "hk-link-config-cancel-btn"
     };
     const subModalIds = [
       "custom-widget-new-group-modal",
@@ -387,7 +388,8 @@ document.addEventListener("keydown", e => {
       "browser-bookmarks-overwrite-modal",
       "browser-import-modal",
       "failed-icons-modal",
-      "custom-widget-editor-modal"
+      "custom-widget-editor-modal",
+      "hk-link-check-config-modal"
     ];
     for (const id of subModalIds) {
       const subModal = document.getElementById(id);

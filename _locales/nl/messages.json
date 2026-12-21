@@ -561,7 +561,7 @@
     "message": "Linkvalidatie"
   },
   "linkValidationDesc": {
-    "message": "Experimenteel – momenteel niet werkend"
+    "message": "Controleer bladwijzers op verbroken links en beheer validatieregels."
   },
   "enableDeadLinkDetection": {
     "message": "Detectie van dode links inschakelen"
@@ -2417,5 +2417,41 @@
   },
   "securityPromptEncryptPlaintextTokens": {
     "message": "{0} onversleuteld(e) widget-token(s) gedetecteerd. Nu versleutelen met de kluis?"
+  },
+  "hkLinkCheckConfigBtn": {
+    "message": "⚙️ Linkcontrole-instellingen"
+  },
+  "hkLinkCheckConfigTitle": {
+    "message": "⚙️ Configuratie van linkcontrole"
+  },
+  "hkLinkStrictNetworkLabel": {
+    "message": "Onbereikbare hosts & SSL-/certificaatfouten als dood markeren"
+  },
+  "hkLinkIgnorePrivateLabel": {
+    "message": "SSL-/netwerkfouten op lokale & LAN-hosts negeren (localhost, 192.168.x.x, .local, …)"
+  },
+  "hkLinkWhitelistDomainsLabel": {
+    "message": "Toegestane domeinen (linkcontrole overslaan)"
+  },
+  "hkLinkWhitelistDomainsPlaceholder": {
+    "message": "example.com\ninternal.company.net"
+  },
+  "hkLinkSyncConfigLabel": {
+    "message": "Instellingen voor linkcontrole synchroniseren via WebDAV-map"
+  },
+  "enable": {
+    "message": "Inschakelen"
+  },
+  "loading": {
+    "message": "Laden..."
+  },
+  "customWidgetUrlUpdatesBlocked": {
+    "message": "URL-updates geblokkeerd (klik om toe te staan)"
+  },
+  "customWidgetUrlUpdatesAllowed": {
+    "message": "Klik om URL-updates te blokkeren"
+  },
+  "customWidgetUrlUpdatesAllBlocked": {
+    "message": "Alle URL-gekoppelde widgets zijn vergrendeld tegen updates."
   }
 }
