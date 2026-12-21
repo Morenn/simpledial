@@ -1387,3 +1387,19 @@ test("lockSourceUpdates flag marks widget as skipped for URL updates and is pres
   });
   assert.equal(updated.lockSourceUpdates, true);
 });
+
+test("filterRssModalItems filters RSS items by title, feed name, and link", async () => {
+  const { filterRssModalItems } = await import("../newtab/widgets/rss-widget.js");
+  const items = [
+    { id: "1", title: "Release 1.2.0 Notes", widgetName: "Tech News", link: "https://example.com/release" },
+    { id: "2", title: "Browser Security Update", widgetName: "Mozilla Blog", link: "https://blog.mozilla.org/sec" },
+    { id: "3", title: "Weekly Digest", widgetName: "Hacker News", link: "https://news.ycombinator.com/item?id=9" }
+  ];
+
+  assert.equal(filterRssModalItems(items, "").length, 3);
+  assert.equal(filterRssModalItems(items, "   ").length, 3);
+  assert.deepEqual(filterRssModalItems(items, "release").map(i => i.id), ["1"]);
+  assert.deepEqual(filterRssModalItems(items, "mozilla").map(i => i.id), ["2"]);
+  assert.deepEqual(filterRssModalItems(items, "ycombinator").map(i => i.id), ["3"]);
+  assert.deepEqual(filterRssModalItems(items, "nonexistent"), []);
+});

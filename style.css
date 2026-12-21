@@ -5864,6 +5864,32 @@ body.clickable-bookmark-tags .bookmark-tag-badge:not(.bookmark-tag-more):hover {
   color: var(--accent-text, #fff);
 }
 
+.rss-modal-search {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rss-modal-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.rss-modal-search-input:focus {
+  border-color: var(--accent);
+}
+
+.rss-modal-search-clear {
+  flex-shrink: 0;
+}
+
 .rss-modal-list {
   display: flex;
   flex-direction: column;

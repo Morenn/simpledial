@@ -538,6 +538,17 @@ function formatRelativeFeedTime(ms) {
   return `${Math.floor(diffHours / 24)}d`;
 }
 
+export function filterRssModalItems(items = [], query = "") {
+  const q = String(query || "").trim().toLowerCase();
+  if (!q) return Array.isArray(items) ? items : [];
+  return (Array.isArray(items) ? items : []).filter(item => {
+    const title = String(item?.title || "").toLowerCase();
+    const widgetName = String(item?.widgetName || "").toLowerCase();
+    const link = String(item?.link || "").toLowerCase();
+    return title.includes(q) || widgetName.includes(q) || link.includes(q);
+  });
+}
+
 function ensureRssModalElement() {
   let modal = document.getElementById("rss-feed-modal");
   if (modal) return modal;
@@ -560,6 +571,10 @@ function ensureRssModalElement() {
         </div>
       </div>
       <div class="rss-modal-tabs hidden"></div>
+      <div class="rss-modal-search">
+        <input type="text" class="rss-modal-search-input" autocomplete="off" spellcheck="false" />
+        <button type="button" class="icon-btn rss-modal-search-clear hidden" aria-label="Clear">✕</button>
+      </div>
       <div class="rss-modal-list"></div>
     </div>
   `;
@@ -572,6 +587,12 @@ function ensureRssModalElement() {
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+      const searchInput = modal.querySelector(".rss-modal-search-input");
+      if (searchInput && document.activeElement === searchInput && searchInput.value) {
+        searchInput.value = "";
+        searchInput.dispatchEvent(new Event("input"));
+        return;
+      }
       modal.classList.add("hidden");
     }
   });
@@ -586,6 +607,7 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
   const rep = groupEntry.representative;
   const titleText = groupEntry.groupName || rep.name || "Feed";
   let activeFilterWidgetId = "all";
+  let searchQuery = "";
 
   const iconEl = modal.querySelector(".rss-modal-icon");
   const titleEl = modal.querySelector(".rss-modal-title");
@@ -593,6 +615,8 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
   const markAllBtn = modal.querySelector(".rss-mark-all-btn");
   const refreshBtn = modal.querySelector(".rss-refresh-btn");
   const tabsEl = modal.querySelector(".rss-modal-tabs");
+  const searchInput = modal.querySelector(".rss-modal-search-input");
+  const searchClearBtn = modal.querySelector(".rss-modal-search-clear");
   const listEl = modal.querySelector(".rss-modal-list");
 
   if (iconEl) {
@@ -601,15 +625,26 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
   }
   if (titleEl) titleEl.textContent = titleText;
   if (markAllBtn) markAllBtn.textContent = t("rssMarkAllRead") || "Mark all read";
+  if (searchInput) {
+    const placeholder = t("rssSearchPlaceholder") || "Search articles...";
+    searchInput.placeholder = placeholder;
+    searchInput.setAttribute("aria-label", placeholder);
+    searchInput.value = "";
+  }
+  if (searchClearBtn) {
+    searchClearBtn.classList.add("hidden");
+    searchClearBtn.title = t("clear") || "Clear";
+  }
 
   const renderModalBody = (focusToggleKey = null) => {
     const prevScrollTop = listEl ? listEl.scrollTop : 0;
-    const items = [];
+    const rawItems = [];
     for (const w of groupEntry.members) {
       if (activeFilterWidgetId !== "all" && w.id !== activeFilterWidgetId) continue;
-      items.push(...getWidgetItemsWithReadState(w));
+      rawItems.push(...getWidgetItemsWithReadState(w));
     }
-    items.sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
+    rawItems.sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
+    const items = filterRssModalItems(rawItems, searchQuery);
 
     const totalUnread = groupEntry.members.reduce(
       (sum, w) => sum + getWidgetItemsWithReadState(w).filter(i => !i.read).length,
@@ -674,7 +709,9 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
       if (!needsPermission) {
         const empty = document.createElement("div");
         empty.className = "rss-modal-empty";
-        empty.textContent = t("rssEmpty") || "No articles available.";
+        empty.textContent = searchQuery.trim()
+          ? (t("rssNoSearchResults") || "No matching articles.")
+          : (t("rssEmpty") || "No articles available.");
         listEl.appendChild(empty);
       }
       return;
@@ -790,6 +827,28 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
 
   if (refreshBtn) {
     refreshBtn.onclick = () => handleRefresh(refreshBtn);
+  }
+  if (searchInput) {
+    searchInput.oninput = () => {
+      searchQuery = searchInput.value || "";
+      if (searchClearBtn) {
+        searchClearBtn.classList.toggle("hidden", !searchQuery);
+      }
+      if (listEl) listEl.scrollTop = 0;
+      renderModalBody();
+    };
+  }
+  if (searchClearBtn) {
+    searchClearBtn.onclick = () => {
+      searchQuery = "";
+      if (searchInput) {
+        searchInput.value = "";
+        searchInput.focus();
+      }
+      searchClearBtn.classList.add("hidden");
+      if (listEl) listEl.scrollTop = 0;
+      renderModalBody();
+    };
   }
 
   renderModalBody();
