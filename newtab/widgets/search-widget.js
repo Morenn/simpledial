@@ -270,6 +270,18 @@ export function resolveCustomSearchRouteEngine(members = [], queryText = "", fal
   return fallbackWidget;
 }
 
+export function formatSearchEnginePrefixesSummary(prefixes = []) {
+  const list = normalizeCustomSearchRoutePrefixes(prefixes);
+  if (list.length === 0) return null;
+  if (list.length === 1) {
+    return { label: list[0], tooltip: list[0] };
+  }
+  return {
+    label: `${list[0]} +${list.length - 1}`,
+    tooltip: list.map(p => `• ${p}`).join("\n")
+  };
+}
+
 let customSearchMenuListenersBound = false;
 
 function closeAllCustomSearchEngineMenus(exceptMenu = null) {
@@ -472,11 +484,13 @@ export function syncCustomSearchWidgetElements(customWidgets = [], autoRouteDefa
           optName.textContent = member.name || "Search";
 
           itemBtn.append(optIcon, optName);
-          const memberPrefixes = normalizeCustomSearchRoutePrefixes(member.routePrefixes);
-          if (memberPrefixes.length > 0) {
+          const prefixSummary = formatSearchEnginePrefixesSummary(member.routePrefixes);
+          if (prefixSummary) {
             const prefixSpan = document.createElement("span");
             prefixSpan.className = "custom-search-engine-prefixes";
-            prefixSpan.textContent = memberPrefixes.join(", ");
+            prefixSpan.textContent = prefixSummary.label;
+            prefixSpan.title = prefixSummary.tooltip;
+            itemBtn.title = `${member.name || "Search"}\n${prefixSummary.tooltip}`;
             itemBtn.appendChild(prefixSpan);
           }
           if (!isAutoRouteDefault && member.isDefault) {

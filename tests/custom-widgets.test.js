@@ -1429,3 +1429,19 @@ test("toggleWidgetSourceUpdates and removeWidgetSourceUrl manage widget update l
   assert.equal("lockSourceUpdates" in unlinked, false);
   assert.equal(unlinked.name, "Example");
 });
+
+test("formatSearchEnginePrefixesSummary compacts multiple route prefixes with a formatted tooltip", async () => {
+  const { formatSearchEnginePrefixesSummary } = await import("../newtab/widgets/search-widget.js");
+  assert.equal(formatSearchEnginePrefixesSummary([]), null);
+  assert.deepEqual(formatSearchEnginePrefixesSummary(["CVE-"]), {
+    label: "CVE-",
+    tooltip: "CVE-"
+  });
+  assert.deepEqual(
+    formatSearchEnginePrefixesSummary(["OSV-", "PYSEC-", "RUSTSEC-", "GO-"]),
+    {
+      label: "OSV- +3",
+      tooltip: "• OSV-\n• PYSEC-\n• RUSTSEC-\n• GO-"
+    }
+  );
+});

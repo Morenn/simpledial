@@ -3608,6 +3608,7 @@ body.highlight-side-spaces .workspace-side-space {
 
 .custom-search-engine-name {
   flex: 1 1 auto;
+  min-width: 72px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5718,6 +5719,10 @@ body.clickable-bookmark-tags .bookmark-tag-badge:not(.bookmark-tag-more):hover {
 
 .custom-search-engine-prefixes {
   margin-left: auto;
+  flex-shrink: 0;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 0.7rem;
   opacity: 0.75;
   padding: 1px 6px;
