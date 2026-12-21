@@ -2408,5 +2408,14 @@
   },
   "customWidgetRemoveUpdateUrl": {
     "message": "Odstrániť URL aktualizácie"
+  },
+  "customWidgetVaultLockedSavePrompt": {
+    "message": "Váš trezor tajomstiev je zamknutý. Odomknúť trezor teraz, aby sa token uložil zašifrovane?\n\nKliknite na OK pre odomknutie alebo Zrušiť pre uloženie bez šifrovania."
+  },
+  "customWidgetVaultUnlockCancelledSavePlaintext": {
+    "message": "Trezor je stále zamknutý. Uložiť tento token aj tak nezašifrovaný?"
+  },
+  "securityPromptEncryptPlaintextTokens": {
+    "message": "Zistených {0} nezašifrovaných tokenov widgetov. Zašifrovať ich teraz pomocou trezora?"
   }
 }

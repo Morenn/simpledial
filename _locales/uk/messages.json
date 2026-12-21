@@ -2408,5 +2408,14 @@
   },
   "customWidgetRemoveUpdateUrl": {
     "message": "Видалити URL оновлення"
+  },
+  "customWidgetVaultLockedSavePrompt": {
+    "message": "Ваше сховище секретів заблоковане. Розблокувати сховище зараз, щоб зберегти цей токен зашифрованим?\n\nНатисніть OK, щоб розблокувати, або Скасувати, щоб зберегти без шифрування."
+  },
+  "customWidgetVaultUnlockCancelledSavePlaintext": {
+    "message": "Сховище все ще заблоковане. Зберегти цей токен без шифрування?"
+  },
+  "securityPromptEncryptPlaintextTokens": {
+    "message": "Виявлено незашифровані токени віджетів: {0}. Зашифрувати їх зараз за допомогою сховища?"
   }
 }

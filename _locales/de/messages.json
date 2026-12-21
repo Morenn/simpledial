@@ -2408,5 +2408,14 @@
   },
   "customWidgetRemoveUpdateUrl": {
     "message": "Update-URL entfernen"
+  },
+  "customWidgetVaultLockedSavePrompt": {
+    "message": "Ihr Geheimnis-Tresor ist gesperrt. Tresor jetzt entsperren, damit dieses Token verschlüsselt gespeichert wird?\n\nOK zum Entsperren oder Abbrechen zum unverschlüsselten Speichern."
+  },
+  "customWidgetVaultUnlockCancelledSavePlaintext": {
+    "message": "Tresor ist weiterhin gesperrt. Dieses Token trotzdem unverschlüsselt speichern?"
+  },
+  "securityPromptEncryptPlaintextTokens": {
+    "message": "{0} unverschlüsselte(s) Widget-Token erkannt. Jetzt mit dem Tresor verschlüsseln?"
   }
 }

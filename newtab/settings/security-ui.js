@@ -25,6 +25,7 @@ import { settingsState } from "./context.js";
 import { clearSyncCredentialsInUi, populateSyncSettings } from "./sync-ui.js";
 import { CALENDAR_CACHE_KEY, CALENDAR_SECRETS_KEY } from "../calendar-sources.js";
 import { collectVaultEncryptedItems } from "../vault-items.js";
+import { countPlaintextWidgetTokens } from "../custom-widgets.js";
 
 const statusBadgeEl = document.getElementById("security-vault-status");
 const plaintextCountEl = document.getElementById("security-plaintext-count");
@@ -60,14 +61,6 @@ const actionStatusEl = document.getElementById("security-action-status");
 function refreshVaultDependentWidgets() {
   void pollAllRestStatusWidgets({ force: true });
   void pollAllWeatherWidgets({ force: true });
-}
-
-function countPlaintextWidgetTokens(widgets = []) {
-  if (!Array.isArray(widgets)) return 0;
-  return widgets.filter(w =>
-    (w?.type === "rest-status" && typeof w.authHeaderValue === "string" && w.authHeaderValue !== "" && !isEncryptedSecret(w.authHeaderValue))
-    || (w?.type === "weather" && typeof w.apiKey === "string" && w.apiKey !== "" && !isEncryptedSecret(w.apiKey))
-  ).length;
 }
 
 async function encryptWidgetsList(widgets = []) {
@@ -455,6 +448,8 @@ export async function promptUnlockVault() {
             }
           });
         }
+        modal.classList.add("hidden");
+        await promptEncryptRemainingPlaintextTokensIfNeeded(cfg);
         cleanup(true);
       } catch {
         if (errorEl) errorEl.textContent = "❌ " + (t("securityWrongPassword") || "Incorrect vault password.");
@@ -486,6 +481,23 @@ export async function promptUnlockVault() {
     input.addEventListener("keydown", onKeyDown);
     document.addEventListener("keydown", onDocKeyDown);
   });
+}
+
+async function promptEncryptRemainingPlaintextTokensIfNeeded(cfg = null) {
+  if (!isVaultUnlocked()) return false;
+  const resolvedCfg = cfg || await loadConfig();
+  const activeWidgets = settingsState.appearanceDraft?.customWidgets || resolvedCfg?.appearance?.customWidgets || [];
+  const plainCount = countPlaintextWidgetTokens(activeWidgets);
+  if (plainCount <= 0) return false;
+  const msg = (t("securityPromptEncryptPlaintextTokens")
+    || "{0} unencrypted widget token(s) detected. Encrypt them now with your Secrets Vault?")
+    .replace("{0}", String(plainCount));
+  if (!confirm(msg)) return false;
+  await encryptAndPersistPlaintextTokens();
+  if (actionStatusEl) actionStatusEl.textContent = "✅ " + (t("securityTokensEncrypted") || "All widget tokens encrypted.");
+  await populateSecuritySettings();
+  refreshVaultDependentWidgets();
+  return true;
 }
 
 export function initSecuritySettings() {
@@ -573,6 +585,7 @@ export function initSecuritySettings() {
         });
       }
       refreshVaultDependentWidgets();
+      await promptEncryptRemainingPlaintextTokensIfNeeded(cfg);
     } catch {
       if (actionStatusEl) actionStatusEl.textContent = "❌ " + (t("securityWrongPassword") || "Incorrect vault password.");
     }

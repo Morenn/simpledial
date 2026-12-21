@@ -617,6 +617,19 @@ export function removeWidgetSourceUrl(widget) {
   return rest;
 }
 
+export function countPlaintextWidgetTokens(widgets = []) {
+  let count = 0;
+  for (const w of Array.isArray(widgets) ? widgets : []) {
+    if (
+      (w?.type === "rest-status" && typeof w.authHeaderValue === "string" && w.authHeaderValue !== "" && !w.authHeaderValue.startsWith("enc:v1:")) ||
+      (w?.type === "weather" && typeof w.apiKey === "string" && w.apiKey !== "" && !w.apiKey.startsWith("enc:v1:"))
+    ) {
+      count++;
+    }
+  }
+  return count;
+}
+
 export function revertCustomWidgetVersion(widget) {
   if (!widget?.previousVersion || typeof widget.previousVersion !== "object") {
     return widget;

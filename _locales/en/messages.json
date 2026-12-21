@@ -2408,5 +2408,14 @@
   },
   "customWidgetRemoveUpdateUrl": {
     "message": "Remove update URL"
+  },
+  "customWidgetVaultLockedSavePrompt": {
+    "message": "Your Secrets Vault is locked. Unlock Vault now so this token is saved encrypted?\n\nClick OK to unlock Vault, or Cancel to save unencrypted."
+  },
+  "customWidgetVaultUnlockCancelledSavePlaintext": {
+    "message": "Vault is still locked. Save this token unencrypted anyway?"
+  },
+  "securityPromptEncryptPlaintextTokens": {
+    "message": "{0} unencrypted widget token(s) detected. Encrypt them now with your Secrets Vault?"
   }
 }

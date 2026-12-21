@@ -1445,3 +1445,15 @@ test("formatSearchEnginePrefixesSummary compacts multiple route prefixes with a 
     }
   );
 });
+
+test("countPlaintextWidgetTokens counts unencrypted rest-status and weather secrets", async () => {
+  const { countPlaintextWidgetTokens } = await import("../newtab/custom-widgets.js");
+  assert.equal(countPlaintextWidgetTokens([
+    { id: "r1", type: "rest-status", authHeaderValue: "secret-token" },
+    { id: "r2", type: "rest-status", authHeaderValue: "enc:v1:already-encrypted" },
+    { id: "r3", type: "rest-status", authHeaderValue: "" },
+    { id: "w1", type: "weather", apiKey: "owm-key" },
+    { id: "w2", type: "weather", apiKey: "enc:v1:already-encrypted" },
+    { id: "s1", type: "custom-search", urlTemplate: "https://example.com/?q={query}" }
+  ]), 2);
+});

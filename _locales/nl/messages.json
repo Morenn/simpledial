@@ -2408,5 +2408,14 @@
   },
   "customWidgetRemoveUpdateUrl": {
     "message": "Update-URL verwijderen"
+  },
+  "customWidgetVaultLockedSavePrompt": {
+    "message": "Uw geheimenkluis is vergrendeld. Kluis nu ontgrendelen zodat dit token versleuteld wordt opgeslagen?\n\nKlik op OK om te ontgrendelen of Annuleren om onversleuteld op te slaan."
+  },
+  "customWidgetVaultUnlockCancelledSavePlaintext": {
+    "message": "Kluis is nog steeds vergrendeld. Dit token toch onversleuteld opslaan?"
+  },
+  "securityPromptEncryptPlaintextTokens": {
+    "message": "{0} onversleuteld(e) widget-token(s) gedetecteerd. Nu versleutelen met de kluis?"
   }
 }

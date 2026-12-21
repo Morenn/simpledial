@@ -2408,5 +2408,14 @@
   },
   "customWidgetRemoveUpdateUrl": {
     "message": "Supprimer l'URL de mise à jour"
+  },
+  "customWidgetVaultLockedSavePrompt": {
+    "message": "Votre coffre-fort est verrouillé. Déverrouiller le coffre maintenant pour enregistrer ce jeton chiffré ?\n\nOK pour déverrouiller ou Annuler pour enregistrer en clair."
+  },
+  "customWidgetVaultUnlockCancelledSavePlaintext": {
+    "message": "Le coffre est toujours verrouillé. Enregistrer ce jeton en clair quand même ?"
+  },
+  "securityPromptEncryptPlaintextTokens": {
+    "message": "{0} jeton(s) de widget non chiffré(s) détecté(s). Les chiffrer maintenant avec le coffre-fort ?"
   }
 }

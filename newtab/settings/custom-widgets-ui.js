@@ -73,6 +73,27 @@ import { getSecret, setSecret, isEncryptedSecret, isVaultUnlocked, tryAutoUnlock
 import { settingsState, markSettingsDirty } from "./context.js";
 import { ensureAppearanceDraft, updateDateTimeVisibility } from "./appearance-ui.js";
 
+async function ensureVaultUnlockedBeforeSavingSecret() {
+  const cfg = await loadConfig();
+  if (!cfg?.vaultHeader || isVaultUnlocked()) return true;
+  if (await tryAutoUnlockVault(cfg.vaultHeader, { autoLockMinutes: cfg.vaultAutoLockMinutes || 0 })) {
+    return true;
+  }
+  const wantUnlock = confirm(
+    t("customWidgetVaultLockedSavePrompt")
+      || "Your Secrets Vault is locked. Unlock Vault now so this token is saved encrypted?\n\nClick OK to unlock Vault, or Cancel to save unencrypted."
+  );
+  if (wantUnlock && typeof window.promptUnlockVault === "function") {
+    const unlocked = await window.promptUnlockVault();
+    if (unlocked) return true;
+    return confirm(
+      t("customWidgetVaultUnlockCancelledSavePlaintext")
+        || "Vault is still locked. Save this token unencrypted anyway?"
+    );
+  }
+  return true;
+}
+
 const showSideSpacesToggle = document.getElementById("show-side-spaces-toggle");
 const highlightSideSpacesToggle = document.getElementById("highlight-side-spaces-toggle");
 const tallBookmarkTilesToggle = document.getElementById("tall-bookmark-tiles-toggle");
@@ -3372,6 +3393,7 @@ export function initCustomWidgetsSettings() {
           if (!apiKey && lockedEncryptedWeatherApiKey) {
             apiKey = lockedEncryptedWeatherApiKey;
           } else if (apiKey) {
+            if (!(await ensureVaultUnlockedBeforeSavingSecret())) return;
             apiKey = await setSecret(apiKey, `widget:${targetWidgetId}:apiKey`);
           }
         } else {
@@ -3531,6 +3553,7 @@ export function initCustomWidgetsSettings() {
         if (!authHeaderValue && lockedEncryptedRestToken) {
           authHeaderValue = lockedEncryptedRestToken;
         } else if (authHeaderValue) {
+          if (!(await ensureVaultUnlockedBeforeSavingSecret())) return;
           authHeaderValue = await setSecret(authHeaderValue, `widget:${targetWidgetId}:authHeaderValue`);
         }
 

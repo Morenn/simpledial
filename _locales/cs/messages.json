@@ -2408,5 +2408,14 @@
   },
   "customWidgetRemoveUpdateUrl": {
     "message": "Odebrat URL aktualizace"
+  },
+  "customWidgetVaultLockedSavePrompt": {
+    "message": "Váš trezor tajemství je zamčený. Odemknout trezor nyní, aby byl token uložen zašifrovaně?\n\nKlikněte na OK pro odemknutí trezoru nebo Zrušit pro uložení bez šifrování."
+  },
+  "customWidgetVaultUnlockCancelledSavePlaintext": {
+    "message": "Trezor je stále zamčený. Uložit tento token i tak nezašifrovaný?"
+  },
+  "securityPromptEncryptPlaintextTokens": {
+    "message": "Zjištěno {0} nezašifrovaných tokenů widgetů. Zašifrovat je nyní pomocí trezoru?"
   }
 }

@@ -2408,5 +2408,14 @@
   },
   "customWidgetRemoveUpdateUrl": {
     "message": "Poista päivitys-URL"
+  },
+  "customWidgetVaultLockedSavePrompt": {
+    "message": "Salaisuusholvi on lukittu. Avataanko holvi nyt, jotta tämä tunnus tallennetaan salattuna?\n\nValitse OK avataksesi holvin tai Peruuta tallentaaksesi salaamattomana."
+  },
+  "customWidgetVaultUnlockCancelledSavePlaintext": {
+    "message": "Holvi on yhä lukittu. Tallennetaanko tämä tunnus silti salaamattomana?"
+  },
+  "securityPromptEncryptPlaintextTokens": {
+    "message": "{0} salaamatonta widget-tunnusta havaittu. Salataanko ne nyt holvilla?"
   }
 }
