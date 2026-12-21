@@ -602,6 +602,21 @@ export function shouldSkipCustomWidgetUrlUpdate(widget) {
   return !!widget?.lockSourceUpdates;
 }
 
+export function toggleWidgetSourceUpdates(widget) {
+  if (!widget || typeof widget !== "object") return widget;
+  if (!widget.lockSourceUpdates) {
+    return { ...widget, lockSourceUpdates: true };
+  }
+  const { lockSourceUpdates: _ignored, ...rest } = widget;
+  return rest;
+}
+
+export function removeWidgetSourceUrl(widget) {
+  if (!widget || typeof widget !== "object") return widget;
+  const { sourceUrl: _u, sourceUpdatedAt: _t, lockSourceUpdates: _l, ...rest } = widget;
+  return rest;
+}
+
 export function revertCustomWidgetVersion(widget) {
   if (!widget?.previousVersion || typeof widget.previousVersion !== "object") {
     return widget;

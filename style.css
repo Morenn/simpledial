@@ -4426,9 +4426,16 @@ body.highlight-side-spaces .workspace-side-space {
 }
 
 .custom-widget-library-item.is-disabled .custom-search-icon,
-.custom-widget-library-item.is-disabled .custom-widget-library-info,
+.custom-widget-library-item.is-disabled .custom-widget-library-title > span:first-child,
+.custom-widget-library-item.is-disabled .custom-widget-library-url,
 .custom-widget-group-card.is-disabled .custom-widget-group-title {
   opacity: 0.72;
+}
+
+.custom-widget-library-item:hover,
+.custom-widget-library-item:focus-within {
+  position: relative;
+  z-index: 40;
 }
 
 .custom-widget-mode-badge {
@@ -4454,6 +4461,70 @@ body.highlight-side-spaces .workspace-side-space {
   border-color: rgba(239, 68, 68, 0.7);
   background: rgba(239, 68, 68, 0.14);
   color: #ef4444;
+}
+
+.custom-widget-source-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.custom-widget-source-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 50;
+  opacity: 1;
+  min-width: 155px;
+  padding: 0.28rem;
+  margin-top: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.custom-widget-source-menu::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  right: 0;
+  height: 6px;
+}
+
+.custom-widget-source-wrap:hover .custom-widget-source-menu,
+.custom-widget-source-wrap:focus-within .custom-widget-source-menu {
+  display: flex;
+}
+
+.custom-widget-source-menu-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.32rem 0.55rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.78rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.custom-widget-source-menu-btn:hover {
+  background: rgba(128, 128, 128, 0.18);
+}
+
+.custom-widget-source-menu-btn.is-danger {
+  color: #ef4444;
+}
+
+.custom-widget-source-menu-btn.is-danger:hover {
+  background: rgba(239, 68, 68, 0.15);
 }
 
 .custom-widget-library-url {

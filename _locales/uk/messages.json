@@ -2399,5 +2399,14 @@
   },
   "dragToReorder": {
     "message": "Перетягніть для зміни порядку"
+  },
+  "customWidgetDisableUpdates": {
+    "message": "Вимкнути оновлення"
+  },
+  "customWidgetAllowUpdates": {
+    "message": "Дозволити оновлення"
+  },
+  "customWidgetRemoveUpdateUrl": {
+    "message": "Видалити URL оновлення"
   }
 }

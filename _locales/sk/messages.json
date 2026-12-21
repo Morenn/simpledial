@@ -2399,5 +2399,14 @@
   },
   "dragToReorder": {
     "message": "Potiahnutím zmeniť poradie"
+  },
+  "customWidgetDisableUpdates": {
+    "message": "Zakázať aktualizácie"
+  },
+  "customWidgetAllowUpdates": {
+    "message": "Povoliť aktualizácie"
+  },
+  "customWidgetRemoveUpdateUrl": {
+    "message": "Odstrániť URL aktualizácie"
   }
 }

@@ -62,7 +62,9 @@ import {
   normalizeWeatherRefreshMinutes,
   requestWeatherPermission,
   searchWeatherLocations,
-  pollAllWeatherWidgets
+  pollAllWeatherWidgets,
+  toggleWidgetSourceUpdates,
+  removeWidgetSourceUrl
 } from "../custom-widgets.js";
 import { normalizeCustomIconValue, applyCachedIconImageSrc } from "../color-utils.js";
 import { loadConfig, saveConfig } from "../config.js";
@@ -1645,6 +1647,18 @@ export function initCustomWidgetsSettings() {
       }
       if (customDef.sourceUrl) {
         const isLocked = !!customDef.lockSourceUpdates;
+        const srcWrap = document.createElement("span");
+        srcWrap.className = "custom-widget-source-wrap";
+
+        const updateSourceWidget = async (updater) => {
+          markSettingsDirty();
+          const draft = await ensureAppearanceDraft();
+          draft.customWidgets = (draft.customWidgets || []).map(w => (
+            w.id === customDef.id ? updater(w) : w
+          ));
+          renderCustomWidgetsList(draft);
+        };
+
         const srcBadge = document.createElement("button");
         srcBadge.type = "button";
         srcBadge.className = `custom-widget-mode-badge custom-widget-source-toggle${isLocked ? " is-locked" : ""}`;
@@ -1653,22 +1667,37 @@ export function initCustomWidgetsSettings() {
           ? `${customDef.sourceUrl} — ${t("customWidgetUrlUpdatesBlocked") || "URL updates blocked (click to allow)"}`
           : `${customDef.sourceUrl} — ${t("customWidgetUrlUpdatesAllowed") || "Click to block URL updates"}`;
         srcBadge.setAttribute("aria-pressed", String(isLocked));
-        srcBadge.addEventListener("click", async (e) => {
+        srcBadge.addEventListener("click", (e) => {
           e.stopPropagation();
-          markSettingsDirty();
-          const draft = await ensureAppearanceDraft();
-          draft.customWidgets = (draft.customWidgets || []).map(w => {
-            if (w.id !== customDef.id) return w;
-            const nextLocked = !w.lockSourceUpdates;
-            if (nextLocked) {
-              return { ...w, lockSourceUpdates: true };
-            }
-            const { lockSourceUpdates: _ignored, ...rest } = w;
-            return rest;
-          });
-          renderCustomWidgetsList(draft);
+          void updateSourceWidget(toggleWidgetSourceUpdates);
         });
-        titleEl.appendChild(srcBadge);
+
+        const srcMenu = document.createElement("div");
+        srcMenu.className = "custom-widget-source-menu";
+
+        const toggleUpdatesBtn = document.createElement("button");
+        toggleUpdatesBtn.type = "button";
+        toggleUpdatesBtn.className = "custom-widget-source-menu-btn";
+        toggleUpdatesBtn.textContent = isLocked
+          ? (t("customWidgetAllowUpdates") || "Allow updates")
+          : (t("customWidgetDisableUpdates") || "Disable updates");
+        toggleUpdatesBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          void updateSourceWidget(toggleWidgetSourceUpdates);
+        });
+
+        const removeUrlBtn = document.createElement("button");
+        removeUrlBtn.type = "button";
+        removeUrlBtn.className = "custom-widget-source-menu-btn is-danger";
+        removeUrlBtn.textContent = t("customWidgetRemoveUpdateUrl") || "Remove update URL";
+        removeUrlBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          void updateSourceWidget(removeWidgetSourceUrl);
+        });
+
+        srcMenu.append(toggleUpdatesBtn, removeUrlBtn);
+        srcWrap.append(srcBadge, srcMenu);
+        titleEl.appendChild(srcWrap);
       }
 
       const urlEl = document.createElement("div");

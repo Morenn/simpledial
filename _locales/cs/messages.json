@@ -2399,5 +2399,14 @@
   },
   "dragToReorder": {
     "message": "Přetažením změnit pořadí"
+  },
+  "customWidgetDisableUpdates": {
+    "message": "Zakázat aktualizace"
+  },
+  "customWidgetAllowUpdates": {
+    "message": "Povolit aktualizace"
+  },
+  "customWidgetRemoveUpdateUrl": {
+    "message": "Odebrat URL aktualizace"
   }
 }

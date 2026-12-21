@@ -1403,3 +1403,29 @@ test("filterRssModalItems filters RSS items by title, feed name, and link", asyn
   assert.deepEqual(filterRssModalItems(items, "ycombinator").map(i => i.id), ["3"]);
   assert.deepEqual(filterRssModalItems(items, "nonexistent"), []);
 });
+
+test("toggleWidgetSourceUpdates and removeWidgetSourceUrl manage widget update links cleanly", async () => {
+  const { toggleWidgetSourceUpdates, removeWidgetSourceUrl } = await import("../newtab/custom-widgets.js");
+  const base = {
+    id: "w1",
+    type: "custom-search",
+    name: "Example",
+    urlTemplate: "https://example.com/?q={query}",
+    sourceUrl: "https://example.com/widget.json",
+    sourceUpdatedAt: "2026-12-21T00:00:00.000Z"
+  };
+
+  const locked = toggleWidgetSourceUpdates(base);
+  assert.equal(locked.lockSourceUpdates, true);
+  assert.equal(locked.sourceUrl, base.sourceUrl);
+
+  const unlocked = toggleWidgetSourceUpdates(locked);
+  assert.equal("lockSourceUpdates" in unlocked, false);
+  assert.equal(unlocked.sourceUrl, base.sourceUrl);
+
+  const unlinked = removeWidgetSourceUrl(locked);
+  assert.equal("sourceUrl" in unlinked, false);
+  assert.equal("sourceUpdatedAt" in unlinked, false);
+  assert.equal("lockSourceUpdates" in unlinked, false);
+  assert.equal(unlinked.name, "Example");
+});

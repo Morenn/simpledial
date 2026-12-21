@@ -2399,5 +2399,14 @@
   },
   "dragToReorder": {
     "message": "Drag to reorder"
+  },
+  "customWidgetDisableUpdates": {
+    "message": "Disable updates"
+  },
+  "customWidgetAllowUpdates": {
+    "message": "Allow updates"
+  },
+  "customWidgetRemoveUpdateUrl": {
+    "message": "Remove update URL"
   }
 }

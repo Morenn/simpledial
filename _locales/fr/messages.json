@@ -2399,5 +2399,14 @@
   },
   "dragToReorder": {
     "message": "Glisser pour réorganiser"
+  },
+  "customWidgetDisableUpdates": {
+    "message": "Désactiver les mises à jour"
+  },
+  "customWidgetAllowUpdates": {
+    "message": "Autoriser les mises à jour"
+  },
+  "customWidgetRemoveUpdateUrl": {
+    "message": "Supprimer l'URL de mise à jour"
   }
 }

@@ -2399,5 +2399,14 @@
   },
   "dragToReorder": {
     "message": "Järjestä uudelleen vetämällä"
+  },
+  "customWidgetDisableUpdates": {
+    "message": "Poista päivitykset käytöstä"
+  },
+  "customWidgetAllowUpdates": {
+    "message": "Salli päivitykset"
+  },
+  "customWidgetRemoveUpdateUrl": {
+    "message": "Poista päivitys-URL"
   }
 }

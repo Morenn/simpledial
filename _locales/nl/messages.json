@@ -2399,5 +2399,14 @@
   },
   "dragToReorder": {
     "message": "Sleep om opnieuw te ordenen"
+  },
+  "customWidgetDisableUpdates": {
+    "message": "Updates uitschakelen"
+  },
+  "customWidgetAllowUpdates": {
+    "message": "Updates toestaan"
+  },
+  "customWidgetRemoveUpdateUrl": {
+    "message": "Update-URL verwijderen"
   }
 }
