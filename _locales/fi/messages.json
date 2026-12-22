@@ -2525,5 +2525,113 @@
   },
   "syncCredentialsLockedTooltip": {
     "message": "Avaa ensin asetukset ja syötä pääsalasana"
+  },
+  "experimentalSaveTabBookmark": {
+    "message": "Tallenna aktiivisen välilehden URL kirjanmerkkeihin ponnahdusikkunasta (vaatii Välilehdet-luvan)"
+  },
+  "experimentalTabCollections": {
+    "message": "Välilehtikokoelmat-widget ja ponnahdusikkunaintegraatio (vaatii Välilehdet-luvan)"
+  },
+  "experimentalBackgroundWorker": {
+    "message": "Taustapalvelu työkalupalkin merkille, muistutuksille ja RSS-tarkistukselle (vaatii Hälytykset-luvan)"
+  },
+  "popupSaveTabBtn": {
+    "message": "Tallenna nykyinen välilehti"
+  },
+  "popupSaveTabTitle": {
+    "message": "Tallenna nykyinen välilehti"
+  },
+  "popupTabsPermissionMissing": {
+    "message": "Välilehdet-lupaa ei ole myönnetty. Ota se käyttöön kohdassa Asetukset → Lisäasetukset → Kokeelliset ominaisuudet."
+  },
+  "popupNoGroupsAvailable": {
+    "message": "Kirjanmerkkiryhmiä ei ole saatavilla."
+  },
+  "popupSaveTabNoSection": {
+    "message": "— Ei osiota —"
+  },
+  "popupSaveTabUnsupportedUrl": {
+    "message": "Vain http://- ja https://-osoitteet voidaan tallentaa."
+  },
+  "popupSaveTabInvalidUrl": {
+    "message": "Anna kelvollinen URL-osoite."
+  },
+  "popupSaveTabSaved": {
+    "message": "Tallennettu!"
+  },
+  "customWidgetModeCollections": {
+    "message": "Välilehtikokoelmat (Kokeellinen)"
+  },
+  "customCollectionsAddTitle": {
+    "message": "Lisää välilehtikokoelmien widget"
+  },
+  "collectionsDefaultName": {
+    "message": "Välilehtikokoelmat"
+  },
+  "collectionsConfirmBulkRestore": {
+    "message": "Avataanko {count} välilehteä kerralla?"
+  },
+  "collectionsNewNamePlaceholder": {
+    "message": "Uuden kokoelman nimi..."
+  },
+  "collectionsAllWindows": {
+    "message": "Kaikki ikkunat"
+  },
+  "collectionsCloseTabs": {
+    "message": "Sulje tallennetut välilehdet"
+  },
+  "collectionsSaveOpenTabsBtn": {
+    "message": "+ Tallenna avoimet välilehdet"
+  },
+  "collectionsEmptyHint": {
+    "message": "Ei vielä tallennettuja kokoelmia. Napsauta '+ Tallenna avoimet välilehdet'."
+  },
+  "collectionsTabsLabel": {
+    "message": "välilehteä"
+  },
+  "collectionsRestoreBtn": {
+    "message": "Avaa"
+  },
+  "collectionsRestoreHereTitle": {
+    "message": "Avaa kaikki välilehdet nykyisessä ikkunassa"
+  },
+  "collectionsRestoreNewWindowTitle": {
+    "message": "Avaa uudessa ikkunassa"
+  },
+  "collectionsAppendTabsTitle": {
+    "message": "Lisää avoimet välilehdet tähän kokoelmaan"
+  },
+  "collectionsTabsPermissionMissing": {
+    "message": "Välilehdet-lupa vaaditaan avoimien välilehtien tallentamiseen."
+  },
+  "collectionsNoNewTabs": {
+    "message": "Ei uusia http/https-välilehtiä lisättäväksi."
+  },
+  "collectionsRenamePrompt": {
+    "message": "Kokoelman nimi:"
+  },
+  "collectionsMaxReached": {
+    "message": "Kokoelmien enimmäismäärä saavutettu (50)."
+  },
+  "collectionsNoEligibleTabs": {
+    "message": "Kelvollisia http/https-välilehtiä ei löytynyt."
+  },
+  "popupCategoryCollections": {
+    "message": "Kokoelmat"
+  },
+  "popupCreateCollectionBtn": {
+    "message": "Luo välilehtikokoelma"
+  },
+  "popupCreateCollectionTitle": {
+    "message": "Luo välilehtikokoelma"
+  },
+  "collectionsHttpOnlyWarning": {
+    "message": "Vain http://- ja https://-välilehdet tallennetaan (selaimen sisäiset sivut ohitetaan)."
+  },
+  "popupCreateCollectionNamePlaceholder": {
+    "message": "Kokoelman nimi (tyhjä = päivämäärä ja aika)"
+  },
+  "widgetTabCollections": {
+    "message": "Välilehtikokoelmat"
   }
 }

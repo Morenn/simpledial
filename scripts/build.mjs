@@ -29,7 +29,7 @@ const TARGETS = {
   chromium: "manifest.json.chromium"
 };
 
-const REQUIRED_FILES = ["newtab.html", "popup.html", "style.css"];
+const REQUIRED_FILES = ["newtab.html", "popup.html", "background.js", "style.css"];
 const REQUIRED_DIRS = ["_locales", "icons", "newtab", "themes"];
 
 // Precomputed CRC-32 lookup table for ZIP entries

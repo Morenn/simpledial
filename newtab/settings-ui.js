@@ -64,6 +64,9 @@ const advStartupTimingDebugLogging = document.getElementById("enable-startup-tim
 const advI18nHotReload = document.getElementById("enable-i18n-hot-reload");
 const advExperimentalFaviconFetchLink = document.getElementById("enable-experimental-favicon-fetch-link");
 const advExperimentalFaviconFetchManifest = document.getElementById("enable-experimental-favicon-fetch-manifest");
+const advExperimentalSaveTabBookmark = document.getElementById("enable-experimental-save-tab-bookmark");
+const advExperimentalTabCollections = document.getElementById("enable-experimental-tab-collections");
+const advExperimentalBackgroundWorker = document.getElementById("enable-experimental-background-worker");
 
 // Tab System
 const tabButtons = document.querySelectorAll(".settings-tab-btn");
@@ -94,6 +97,15 @@ function applyAdvancedSettingsToControls(advancedConfig = {}) {
   }
   if (advExperimentalFaviconFetchManifest) {
     advExperimentalFaviconFetchManifest.checked = advancedConfig.faviconFetchManifest ?? advancedConfig.experimentalFaviconFetchManifest ?? false;
+  }
+  if (advExperimentalSaveTabBookmark) {
+    advExperimentalSaveTabBookmark.checked = Boolean(advancedConfig.experimentalSaveTabBookmark);
+  }
+  if (advExperimentalTabCollections) {
+    advExperimentalTabCollections.checked = Boolean(advancedConfig.experimentalTabCollections);
+  }
+  if (advExperimentalBackgroundWorker) {
+    advExperimentalBackgroundWorker.checked = Boolean(advancedConfig.experimentalBackgroundWorker);
   }
 }
 
@@ -137,6 +149,29 @@ function initializeSettingsDirtyTracking() {
       }
     });
   }
+
+  const optionalPermissionBindings = [
+    [advExperimentalSaveTabBookmark, "tabs"],
+    [advExperimentalTabCollections, "tabs"],
+    [advExperimentalBackgroundWorker, "alarms"]
+  ];
+  for (const [checkbox, perm] of optionalPermissionBindings) {
+    if (!checkbox) continue;
+    checkbox.addEventListener("change", async () => {
+      if (!checkbox.checked) return;
+      const permsApi = globalThis.chrome?.permissions || globalThis.browser?.permissions;
+      if (!permsApi?.request) {
+        checkbox.checked = false;
+        return;
+      }
+      try {
+        const granted = await permsApi.request({ permissions: [perm] });
+        if (!granted) checkbox.checked = false;
+      } catch {
+        checkbox.checked = false;
+      }
+    });
+  }
 }
 
 async function persistSettings(closeAfterSave = false) {
@@ -163,6 +198,9 @@ async function persistSettings(closeAfterSave = false) {
   config.advanced.i18nHotReload = !!advI18nHotReload?.checked;
   config.advanced.faviconFetchLink = !!advExperimentalFaviconFetchLink?.checked;
   config.advanced.faviconFetchManifest = !!advExperimentalFaviconFetchManifest?.checked;
+  config.advanced.experimentalSaveTabBookmark = !!advExperimentalSaveTabBookmark?.checked;
+  config.advanced.experimentalTabCollections = !!advExperimentalTabCollections?.checked;
+  config.advanced.experimentalBackgroundWorker = !!advExperimentalBackgroundWorker?.checked;
   delete config.advanced.enableDebugLogging;
   delete config.advanced.enableI18nHotReload;
   delete config.advanced.experimentalFaviconFetchLink;

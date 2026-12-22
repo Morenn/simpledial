@@ -752,6 +752,12 @@ export async function applySideSpaces(config = null) {
   const storageUsageSpace = (!appearance.storageUsageSpace || appearance.storageUsageSpace === "disabled")
     ? "disabled"
     : normalizeWidgetSpace(appearance.storageUsageSpace, "disabled");
+  const hasTabCollectionsFlag = config?.advanced !== undefined
+    ? !!config.advanced?.experimentalTabCollections
+    : !!(await loadConfig())?.advanced?.experimentalTabCollections;
+  const tabCollectionsSpace = (!hasTabCollectionsFlag || !appearance.tabCollectionsSpace || appearance.tabCollectionsSpace === "disabled")
+    ? "disabled"
+    : normalizeWidgetSpace(appearance.tabCollectionsSpace, "disabled");
   const customWidgets = Array.isArray(appearance.customWidgets) ? appearance.customWidgets : [];
   const autoRouteDefaults = (appearance.customSearchAutoRouteDefaults && typeof appearance.customSearchAutoRouteDefaults === "object")
     ? appearance.customSearchAutoRouteDefaults
@@ -804,6 +810,7 @@ export async function applySideSpaces(config = null) {
   const footerShortcutPalette = document.getElementById("footer-shortcut-palette");
   const footerBookmarksTotal = document.getElementById("footer-bookmarks-total");
   const footerStorageUsage = document.getElementById("footer-storage-usage");
+  const footerTabCollections = document.getElementById("footer-tab-collections");
 
   const widgetElements = {
     groups: groupsHeader,
@@ -814,6 +821,7 @@ export async function applySideSpaces(config = null) {
     shortcutPalette: footerShortcutPalette,
     bookmarksCount: footerBookmarksTotal,
     storageUsage: footerStorageUsage,
+    tabCollections: footerTabCollections,
     ...customElements
   };
   const widgetSpaces = {
@@ -824,7 +832,8 @@ export async function applySideSpaces(config = null) {
     dateTime: dateTimeSpace,
     shortcutPalette: shortcutPaletteSpace,
     bookmarksCount: bookmarksCountSpace,
-    storageUsage: storageUsageSpace
+    storageUsage: storageUsageSpace,
+    tabCollections: tabCollectionsSpace
   };
   const customAlignMap = {};
   const customNewRowMap = {};
@@ -883,7 +892,7 @@ export async function applySideSpaces(config = null) {
       el.style.display = "block";
     } else if (key === "manage" || key === "groups" || key === "syncStatus" || customElements[key]) {
       el.style.display = "flex";
-    } else if (key === "bookmarksCount" || key === "shortcutPalette" || key === "storageUsage") {
+    } else if (key === "bookmarksCount" || key === "shortcutPalette" || key === "storageUsage" || key === "tabCollections") {
       el.style.display = "inline-flex";
     }
 
@@ -941,6 +950,12 @@ export async function applySideSpaces(config = null) {
 
   syncSideSpaceContainer(leftSpace, showSideSpaces, highlightSideSpaces);
   syncSideSpaceContainer(rightSpace, showSideSpaces, highlightSideSpaces);
+
+  if (footerTabCollections && tabCollectionsSpace !== "disabled") {
+    void import("./widgets/collections-widget.js")
+      .then(m => m.syncSystemTabCollectionsWidget(footerTabCollections))
+      .catch(() => {});
+  }
 
   if (footerStorageUsage && storageUsageSpace !== "disabled") {
     if (!footerStorageUsage.dataset.bound) {

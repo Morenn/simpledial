@@ -95,6 +95,20 @@ import {
   pruneWeatherStorageForWidgets,
   syncCustomWeatherWidgetElements
 } from "./widgets/weather-widget.js";
+import {
+  COLLECTIONS_STORAGE_KEY,
+  isAllowedCollectionUrl,
+  sanitizeCollectionTab,
+  normalizeCollectionsStore,
+  captureTabsToCollectionData,
+  mergeCollectionsStores,
+  loadCollectionsStore,
+  saveCollectionsStore,
+  captureOpenTabs,
+  restoreCollectionTabs,
+  openCollectionsModal,
+  syncCustomCollectionsWidgetElements
+} from "./widgets/collections-widget.js";
 
 export {
   VALID_WIDGET_SPACES,
@@ -177,7 +191,19 @@ export {
   pollAllWeatherWidgets,
   startWeatherPolling,
   pruneWeatherStorageForWidgets,
-  syncCustomWeatherWidgetElements
+  syncCustomWeatherWidgetElements,
+  COLLECTIONS_STORAGE_KEY,
+  isAllowedCollectionUrl,
+  sanitizeCollectionTab,
+  normalizeCollectionsStore,
+  captureTabsToCollectionData,
+  mergeCollectionsStores,
+  loadCollectionsStore,
+  saveCollectionsStore,
+  captureOpenTabs,
+  restoreCollectionTabs,
+  openCollectionsModal,
+  syncCustomCollectionsWidgetElements
 };
 
 function getWidgetGroupKeySet(widgets = []) {

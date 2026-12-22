@@ -237,6 +237,7 @@ export function createAppearanceDraftFromConfig(config) {
     shortcutPaletteSpace: appearance.shortcutPaletteSpace || "footer",
     bookmarksCountSpace: appearance.bookmarksCountSpace || "footer",
     storageUsageSpace: appearance.storageUsageSpace || "disabled",
+    tabCollectionsSpace: appearance.tabCollectionsSpace || "disabled",
     headerSingleRow: appearance.headerSingleRow !== false,
     searchStyle: appearance.searchStyle || "full",
     customWidgets: Array.isArray(appearance.customWidgets) ? appearance.customWidgets.map(w => ({ ...w })) : [],
@@ -559,6 +560,7 @@ export async function applyAppearanceToConfig(config, { setSyncStatusMessage }) 
     config.appearance.shortcutPaletteSpace = draft.shortcutPaletteSpace || "footer";
     config.appearance.bookmarksCountSpace = draft.bookmarksCountSpace || "footer";
   config.appearance.storageUsageSpace = draft.storageUsageSpace || "disabled";
+    config.appearance.tabCollectionsSpace = draft.tabCollectionsSpace || "disabled";
     config.appearance.headerSingleRow = !!draft.headerSingleRow;
   }
   if (searchStyleSelect) {
@@ -1026,9 +1028,9 @@ export function initAppearanceSettings() {
   }
 
   if (calendarWeekStartSelect) {
-    calendarWeekStartSelect.addEventListener("change", (e) => {
+    calendarWeekStartSelect.addEventListener("change", async (e) => {
       const value = e.target.value === "sunday" ? "sunday" : "monday";
-      const draft = ensureAppearanceDraft();
+      const draft = await ensureAppearanceDraft();
       draft.calendarWeekStartsOn = value;
       markSettingsDirty();
       window.refreshDateTimeCalendarPopover?.(value);

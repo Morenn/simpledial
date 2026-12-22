@@ -214,7 +214,8 @@ export function initCustomWidgetsSettings() {
     dateTime: { key: "widgetDateTime", fallback: "Date & Time", field: "dateTimeSpace", defaultSpace: "footer", allowDisabled: true, configurable: true },
     shortcutPalette: { key: "widgetShortcutPalette", fallback: "Shortcut palette", field: "shortcutPaletteSpace", defaultSpace: "footer", allowDisabled: true },
     bookmarksCount: { key: "widgetBookmarksCount", fallback: "Bookmarks count", field: "bookmarksCountSpace", defaultSpace: "footer", allowDisabled: true },
-    storageUsage: { key: "widgetStorageUsage", fallback: "Storage usage", field: "storageUsageSpace", defaultSpace: "disabled", allowDisabled: true }
+    storageUsage: { key: "widgetStorageUsage", fallback: "Storage usage", field: "storageUsageSpace", defaultSpace: "disabled", allowDisabled: true },
+    tabCollections: { key: "widgetTabCollections", fallback: "Tab Collections", field: "tabCollectionsSpace", defaultSpace: "disabled", allowDisabled: true }
   };
 
   const collapsedWidgetSpaceGroups = new Set();

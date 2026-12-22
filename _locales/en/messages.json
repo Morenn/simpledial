@@ -2525,5 +2525,113 @@
   },
   "syncCredentialsLockedTooltip": {
     "message": "Open settings and enter master password first"
+  },
+  "experimentalSaveTabBookmark": {
+    "message": "Save active tab URL to bookmarks from toolbar popup (requires Tabs permission)"
+  },
+  "experimentalTabCollections": {
+    "message": "Tab Collections widget and popup integration (requires Tabs permission)"
+  },
+  "experimentalBackgroundWorker": {
+    "message": "Background worker for toolbar badge, reminders, and RSS polling (requires Alarms permission)"
+  },
+  "popupSaveTabBtn": {
+    "message": "Save current tab"
+  },
+  "popupSaveTabTitle": {
+    "message": "Save Current Tab"
+  },
+  "popupTabsPermissionMissing": {
+    "message": "Tabs permission is not granted. Enable it in Settings → Advanced → Experimental Features."
+  },
+  "popupNoGroupsAvailable": {
+    "message": "No bookmark groups available."
+  },
+  "popupSaveTabNoSection": {
+    "message": "— No section —"
+  },
+  "popupSaveTabUnsupportedUrl": {
+    "message": "Only http:// and https:// URLs can be saved."
+  },
+  "popupSaveTabInvalidUrl": {
+    "message": "Please enter a valid URL."
+  },
+  "popupSaveTabSaved": {
+    "message": "Saved!"
+  },
+  "customWidgetModeCollections": {
+    "message": "Tab Collections (Experimental)"
+  },
+  "customCollectionsAddTitle": {
+    "message": "Add Tab Collections Widget"
+  },
+  "collectionsDefaultName": {
+    "message": "Tab Collections"
+  },
+  "collectionsConfirmBulkRestore": {
+    "message": "Open {count} tabs at once?"
+  },
+  "collectionsNewNamePlaceholder": {
+    "message": "New collection name..."
+  },
+  "collectionsAllWindows": {
+    "message": "All windows"
+  },
+  "collectionsCloseTabs": {
+    "message": "Close saved tabs"
+  },
+  "collectionsSaveOpenTabsBtn": {
+    "message": "+ Save Open Tabs"
+  },
+  "collectionsEmptyHint": {
+    "message": "No saved collections yet. Click '+ Save Open Tabs' to capture your current tabs."
+  },
+  "collectionsTabsLabel": {
+    "message": "tabs"
+  },
+  "collectionsRestoreBtn": {
+    "message": "Open"
+  },
+  "collectionsRestoreHereTitle": {
+    "message": "Open all tabs in current window"
+  },
+  "collectionsRestoreNewWindowTitle": {
+    "message": "Open in new window"
+  },
+  "collectionsAppendTabsTitle": {
+    "message": "Append open tabs to this collection"
+  },
+  "collectionsTabsPermissionMissing": {
+    "message": "Tabs permission is required to capture open tabs."
+  },
+  "collectionsNoNewTabs": {
+    "message": "No new http/https tabs to add."
+  },
+  "collectionsRenamePrompt": {
+    "message": "Collection name:"
+  },
+  "collectionsMaxReached": {
+    "message": "Maximum number of collections reached (50)."
+  },
+  "collectionsNoEligibleTabs": {
+    "message": "No eligible http/https tabs found to save."
+  },
+  "popupCategoryCollections": {
+    "message": "Collections"
+  },
+  "popupCreateCollectionBtn": {
+    "message": "Create tab collection"
+  },
+  "popupCreateCollectionTitle": {
+    "message": "Create Tab Collection"
+  },
+  "collectionsHttpOnlyWarning": {
+    "message": "Only http:// and https:// tabs will be stored (internal browser pages are skipped)."
+  },
+  "popupCreateCollectionNamePlaceholder": {
+    "message": "Collection name (empty = date & time)"
+  },
+  "widgetTabCollections": {
+    "message": "Tab Collections"
   }
 }

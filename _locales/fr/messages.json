@@ -2525,5 +2525,113 @@
   },
   "syncCredentialsLockedTooltip": {
     "message": "Ouvrez d’abord les paramètres et saisissez le mot de passe principal"
+  },
+  "experimentalSaveTabBookmark": {
+    "message": "Enregistrer l'URL de l'onglet actif en favori depuis le popup (nécessite la permission Onglets)"
+  },
+  "experimentalTabCollections": {
+    "message": "Widget Collections d'onglets et intégration au popup (nécessite la permission Onglets)"
+  },
+  "experimentalBackgroundWorker": {
+    "message": "Service en arrière-plan pour le badge, les rappels et les flux RSS (nécessite la permission Alarmes)"
+  },
+  "popupSaveTabBtn": {
+    "message": "Enregistrer l'onglet actif"
+  },
+  "popupSaveTabTitle": {
+    "message": "Enregistrer l'onglet actif"
+  },
+  "popupTabsPermissionMissing": {
+    "message": "Permission Onglets non accordée. Activez-la dans Paramètres → Avancé → Fonctionnalités expérimentales."
+  },
+  "popupNoGroupsAvailable": {
+    "message": "Aucun groupe de favoris disponible."
+  },
+  "popupSaveTabNoSection": {
+    "message": "— Aucune section —"
+  },
+  "popupSaveTabUnsupportedUrl": {
+    "message": "Seules les URL http:// et https:// peuvent être enregistrées."
+  },
+  "popupSaveTabInvalidUrl": {
+    "message": "Veuillez saisir une URL valide."
+  },
+  "popupSaveTabSaved": {
+    "message": "Enregistré !"
+  },
+  "customWidgetModeCollections": {
+    "message": "Collections d'onglets (Expérimental)"
+  },
+  "customCollectionsAddTitle": {
+    "message": "Ajouter un widget Collections d'onglets"
+  },
+  "collectionsDefaultName": {
+    "message": "Collections d'onglets"
+  },
+  "collectionsConfirmBulkRestore": {
+    "message": "Ouvrir {count} onglets en même temps ?"
+  },
+  "collectionsNewNamePlaceholder": {
+    "message": "Nom de la nouvelle collection..."
+  },
+  "collectionsAllWindows": {
+    "message": "Toutes les fenêtres"
+  },
+  "collectionsCloseTabs": {
+    "message": "Fermer les onglets enregistrés"
+  },
+  "collectionsSaveOpenTabsBtn": {
+    "message": "+ Enregistrer les onglets"
+  },
+  "collectionsEmptyHint": {
+    "message": "Aucune collection enregistrée. Cliquez sur '+ Enregistrer les onglets'."
+  },
+  "collectionsTabsLabel": {
+    "message": "onglets"
+  },
+  "collectionsRestoreBtn": {
+    "message": "Ouvrir"
+  },
+  "collectionsRestoreHereTitle": {
+    "message": "Ouvrir tous les onglets dans cette fenêtre"
+  },
+  "collectionsRestoreNewWindowTitle": {
+    "message": "Ouvrir dans une nouvelle fenêtre"
+  },
+  "collectionsAppendTabsTitle": {
+    "message": "Ajouter les onglets ouverts à cette collection"
+  },
+  "collectionsTabsPermissionMissing": {
+    "message": "La permission Onglets est requise pour capturer les onglets ouverts."
+  },
+  "collectionsNoNewTabs": {
+    "message": "Aucun nouvel onglet http/https à ajouter."
+  },
+  "collectionsRenamePrompt": {
+    "message": "Nom de la collection :"
+  },
+  "collectionsMaxReached": {
+    "message": "Nombre maximal de collections atteint (50)."
+  },
+  "collectionsNoEligibleTabs": {
+    "message": "Aucun onglet http/https éligible trouvé."
+  },
+  "popupCategoryCollections": {
+    "message": "Collections"
+  },
+  "popupCreateCollectionBtn": {
+    "message": "Créer une collection d'onglets"
+  },
+  "popupCreateCollectionTitle": {
+    "message": "Créer une collection d'onglets"
+  },
+  "collectionsHttpOnlyWarning": {
+    "message": "Seuls les onglets http:// et https:// seront enregistrés (les pages internes sont ignorées)."
+  },
+  "popupCreateCollectionNamePlaceholder": {
+    "message": "Nom de la collection (vide = date et heure)"
+  },
+  "widgetTabCollections": {
+    "message": "Collections d'onglets"
   }
 }

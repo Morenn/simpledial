@@ -2525,5 +2525,113 @@
   },
   "syncCredentialsLockedTooltip": {
     "message": "Najprv otvorte nastavenia a zadajte hlavné heslo"
+  },
+  "experimentalSaveTabBookmark": {
+    "message": "Uložiť URL aktívnej karty do záložiek z vyskakovacieho okna (vyžaduje povolenie Karty)"
+  },
+  "experimentalTabCollections": {
+    "message": "Widget Kolekcie kariet a integrácia do vyskakovacieho okna (vyžaduje povolenie Karty)"
+  },
+  "experimentalBackgroundWorker": {
+    "message": "Služba na pozadí pre odznak ikony, pripomienky a kontrolu RSS (vyžaduje povolenie Budíky)"
+  },
+  "popupSaveTabBtn": {
+    "message": "Uložiť aktuálnu kartu"
+  },
+  "popupSaveTabTitle": {
+    "message": "Uložiť aktuálnu kartu"
+  },
+  "popupTabsPermissionMissing": {
+    "message": "Povolenie Karty nie je udelené. Povoľte ho v Nastavenia → Pokročilé → Experimentálne funkcie."
+  },
+  "popupNoGroupsAvailable": {
+    "message": "Nie sú k dispozícii žiadne skupiny záložiek."
+  },
+  "popupSaveTabNoSection": {
+    "message": "— Bez sekcie —"
+  },
+  "popupSaveTabUnsupportedUrl": {
+    "message": "Uložiť možno iba adresy http:// a https://."
+  },
+  "popupSaveTabInvalidUrl": {
+    "message": "Zadajte prosím platnú adresu URL."
+  },
+  "popupSaveTabSaved": {
+    "message": "Uložené!"
+  },
+  "customWidgetModeCollections": {
+    "message": "Kolekcie kariet (Experimentálne)"
+  },
+  "customCollectionsAddTitle": {
+    "message": "Pridať widget Kolekcie kariet"
+  },
+  "collectionsDefaultName": {
+    "message": "Kolekcie kariet"
+  },
+  "collectionsConfirmBulkRestore": {
+    "message": "Otvoriť {count} kariet naraz?"
+  },
+  "collectionsNewNamePlaceholder": {
+    "message": "Názov novej kolekcie..."
+  },
+  "collectionsAllWindows": {
+    "message": "Všetky okná"
+  },
+  "collectionsCloseTabs": {
+    "message": "Zavrieť uložené karty"
+  },
+  "collectionsSaveOpenTabsBtn": {
+    "message": "+ Uložiť otvorené karty"
+  },
+  "collectionsEmptyHint": {
+    "message": "Zatiaľ žiadne uložené kolekcie. Kliknutím na '+ Uložiť otvorené karty' uložíte aktuálne karty."
+  },
+  "collectionsTabsLabel": {
+    "message": "kariet"
+  },
+  "collectionsRestoreBtn": {
+    "message": "Otvoriť"
+  },
+  "collectionsRestoreHereTitle": {
+    "message": "Otvoriť všetky karty v aktuálnom okne"
+  },
+  "collectionsRestoreNewWindowTitle": {
+    "message": "Otvoriť v novom okne"
+  },
+  "collectionsAppendTabsTitle": {
+    "message": "Pridať otvorené karty do tejto kolekcie"
+  },
+  "collectionsTabsPermissionMissing": {
+    "message": "Na uloženie otvorených kariet je potrebné povolenie Karty."
+  },
+  "collectionsNoNewTabs": {
+    "message": "Žiadne nové karty http/https na pridanie."
+  },
+  "collectionsRenamePrompt": {
+    "message": "Názov kolekcie:"
+  },
+  "collectionsMaxReached": {
+    "message": "Dosiahnutý maximálny počet kolekcií (50)."
+  },
+  "collectionsNoEligibleTabs": {
+    "message": "Nenašli sa žiadne vhodné karty http/https."
+  },
+  "popupCategoryCollections": {
+    "message": "Kolekcie"
+  },
+  "popupCreateCollectionBtn": {
+    "message": "Vytvoriť kolekciu kariet"
+  },
+  "popupCreateCollectionTitle": {
+    "message": "Vytvoriť kolekciu kariet"
+  },
+  "collectionsHttpOnlyWarning": {
+    "message": "Uložené budú iba karty http:// a https:// (interné stránky prehliadača budú preskočené)."
+  },
+  "popupCreateCollectionNamePlaceholder": {
+    "message": "Názov kolekcie (prázdne = dátum a čas)"
+  },
+  "widgetTabCollections": {
+    "message": "Kolekcie kariet"
   }
 }

@@ -2525,5 +2525,113 @@
   },
   "syncCredentialsLockedTooltip": {
     "message": "Nejprve otevřete nastavení a zadejte hlavní heslo"
+  },
+  "experimentalSaveTabBookmark": {
+    "message": "Uložit URL aktivního panelu do záložek z vyskakovacího okna (vyžaduje oprávnění Panely)"
+  },
+  "experimentalTabCollections": {
+    "message": "Widget Kolekce panelů a integrace do vyskakovacího okna (vyžaduje oprávnění Panely)"
+  },
+  "experimentalBackgroundWorker": {
+    "message": "Služba na pozadí pro odznak ikony, připomenutí a kontrolu RSS (vyžaduje oprávnění Budíky)"
+  },
+  "popupSaveTabBtn": {
+    "message": "Uložit aktuální panel"
+  },
+  "popupSaveTabTitle": {
+    "message": "Uložit aktuální panel"
+  },
+  "popupTabsPermissionMissing": {
+    "message": "Oprávnění Panely není uděleno. Povolte jej v Nastavení → Pokročilé → Experimentální funkce."
+  },
+  "popupNoGroupsAvailable": {
+    "message": "Nejsou k dispozícii žádné skupiny záložek."
+  },
+  "popupSaveTabNoSection": {
+    "message": "— Bez sekce —"
+  },
+  "popupSaveTabUnsupportedUrl": {
+    "message": "Uložit lze pouze adresy http:// a https://."
+  },
+  "popupSaveTabInvalidUrl": {
+    "message": "Zadejte prosím platnou adresu URL."
+  },
+  "popupSaveTabSaved": {
+    "message": "Uloženo!"
+  },
+  "customWidgetModeCollections": {
+    "message": "Kolekce panelů (Experimentální)"
+  },
+  "customCollectionsAddTitle": {
+    "message": "Přidat widget Kolekce panelů"
+  },
+  "collectionsDefaultName": {
+    "message": "Kolekce panelů"
+  },
+  "collectionsConfirmBulkRestore": {
+    "message": "Otevřít {count} panelů najednou?"
+  },
+  "collectionsNewNamePlaceholder": {
+    "message": "Název nové kolekce..."
+  },
+  "collectionsAllWindows": {
+    "message": "Všechna okna"
+  },
+  "collectionsCloseTabs": {
+    "message": "Zavřít uložené panely"
+  },
+  "collectionsSaveOpenTabsBtn": {
+    "message": "+ Uložit otevřené panely"
+  },
+  "collectionsEmptyHint": {
+    "message": "Zatím žádné uložené kolekce. Kliknutím na '+ Uložit otevřené panely' uložíte aktuální panely."
+  },
+  "collectionsTabsLabel": {
+    "message": "panelů"
+  },
+  "collectionsRestoreBtn": {
+    "message": "Otevřít"
+  },
+  "collectionsRestoreHereTitle": {
+    "message": "Otevřít všechny panely v aktuálním okně"
+  },
+  "collectionsRestoreNewWindowTitle": {
+    "message": "Otevřít v novém okně"
+  },
+  "collectionsAppendTabsTitle": {
+    "message": "Přidat otevřené panely do této kolekce"
+  },
+  "collectionsTabsPermissionMissing": {
+    "message": "K uložení otevřených panelů je vyžadováno oprávnění Panely."
+  },
+  "collectionsNoNewTabs": {
+    "message": "Žádné nové panely http/https k přidání."
+  },
+  "collectionsRenamePrompt": {
+    "message": "Název kolekce:"
+  },
+  "collectionsMaxReached": {
+    "message": "Dosaženo maximálního počtu kolekcí (50)."
+  },
+  "collectionsNoEligibleTabs": {
+    "message": "Nebyly nalezeny žádné vhodné panely http/https."
+  },
+  "popupCategoryCollections": {
+    "message": "Kolekce"
+  },
+  "popupCreateCollectionBtn": {
+    "message": "Vytvořit kolekci panelů"
+  },
+  "popupCreateCollectionTitle": {
+    "message": "Vytvořit kolekci panelů"
+  },
+  "collectionsHttpOnlyWarning": {
+    "message": "Uloženy budou pouze panely http:// a https:// (interní stránky prohlížeče budou přeskočeny)."
+  },
+  "popupCreateCollectionNamePlaceholder": {
+    "message": "Název kolekce (prázdné = datum a čas)"
+  },
+  "widgetTabCollections": {
+    "message": "Kolekce panelů"
   }
 }

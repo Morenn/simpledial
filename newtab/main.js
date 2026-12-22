@@ -623,7 +623,8 @@ export function updateShowDeletedButtonAppearance() {
     const requestedRssWidgetId = searchParams.get("openRssWidget");
     const requestedWeatherWidgetId = searchParams.get("openWeatherWidget");
     const requestedNotesWidgetId = searchParams.get("openNotesWidget");
-    if (requestedRssWidgetId || requestedWeatherWidgetId || requestedNotesWidgetId) {
+    const requestedCollectionsWidgetId = searchParams.get("openCollectionsWidget");
+    if (requestedRssWidgetId || requestedWeatherWidgetId || requestedNotesWidgetId || requestedCollectionsWidgetId) {
       try {
         window.history?.replaceState?.(null, "", "newtab.html");
       } catch {
@@ -668,6 +669,15 @@ export function updateShowDeletedButtonAppearance() {
           if (list.some(w => w?.type === "notes" && w.id === requestedNotesWidgetId)) {
             await notesMod.openNotesWidgetModal(requestedNotesWidgetId);
           }
+        })();
+      } else if (requestedCollectionsWidgetId) {
+        void (async () => {
+          const [latestCfg, colMod] = await Promise.all([
+            loadConfig(),
+            import("./widgets/collections-widget.js")
+          ]);
+          if (!latestCfg?.advanced?.experimentalTabCollections) return;
+          await colMod.openCollectionsModal();
         })();
       }
     }

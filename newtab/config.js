@@ -98,9 +98,10 @@ export const defaultConfig = {
     shortcutPaletteSpace: "footer", // "disabled", "header", "left", "center", "right", "footer"
     bookmarksCountSpace: "footer", // "disabled", "header", "left", "center", "right", "footer"
     storageUsageSpace: "disabled", // "disabled", "header", "left", "center", "right", "footer"
+    tabCollectionsSpace: "disabled", // "disabled", "header", "left", "center", "right", "footer"
     headerSingleRow: true, // Force header widgets to stay on a single row
     searchStyle: "full", // "full", "icon", or "hover"
-    widgetOrder: ["groups", "manage", "search", "bookmarks", "syncStatus", "dateTime", "bookmarksCount", "shortcutPalette", "storageUsage"],
+    widgetOrder: ["groups", "manage", "search", "bookmarks", "syncStatus", "dateTime", "bookmarksCount", "shortcutPalette", "storageUsage", "tabCollections"],
     widgetAlign: {}, // Per-widget alignment: "auto" | "top" | "bottom" | "left" | "right" | "center"
     widgetNewRow: {}, // Per-widget row break flag: { [widgetKey]: boolean }
     customWidgets: [], // User-defined declarative widgets (e.g. custom search)
@@ -117,7 +118,10 @@ export const defaultConfig = {
     startupTimingDebugLogging: false,
     i18nHotReload: false,
     faviconFetchLink: false,
-    faviconFetchManifest: false
+    faviconFetchManifest: false,
+    experimentalSaveTabBookmark: false,
+    experimentalTabCollections: false,
+    experimentalBackgroundWorker: false
   }
 };
 
@@ -291,7 +295,7 @@ function cloneConfig(cfg) {
 export function stripInactiveThemeFields(appearance = {}) {
   const next = { ...(appearance || {}) };
   const activeTheme = next.theme || "default";
-  if (activeTheme !== "custom") {
+  if (activeTheme !== "custom-file") {
     next.customThemeCss = "";
     next.customThemeFileName = "";
   }

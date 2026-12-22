@@ -11,10 +11,20 @@
     "storage",
     "bookmarks"
   ],
+  "optional_permissions": [
+    "tabs",
+    "alarms"
+  ],
   "host_permissions": [],
   "optional_host_permissions": [
     "*://*/*"
   ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "type": "module"
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "@simple-dial.morenn",

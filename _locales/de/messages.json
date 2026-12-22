@@ -2525,5 +2525,113 @@
   },
   "syncCredentialsLockedTooltip": {
     "message": "Öffnen Sie zuerst die Einstellungen und geben Sie das Master-Passwort ein"
+  },
+  "experimentalSaveTabBookmark": {
+    "message": "Aktive Tab-URL über das Toolbar-Popup als Lesezeichen speichern (erfordert Tabs-Berechtigung)"
+  },
+  "experimentalTabCollections": {
+    "message": "Tab-Sammlungen-Widget und Popup-Integration (erfordert Tabs-Berechtigung)"
+  },
+  "experimentalBackgroundWorker": {
+    "message": "Hintergrunddienst für Symbol-Badge, Erinnerungen und RSS-Abruf (erfordert Alarms-Berechtigung)"
+  },
+  "popupSaveTabBtn": {
+    "message": "Aktuellen Tab speichern"
+  },
+  "popupSaveTabTitle": {
+    "message": "Aktuellen Tab speichern"
+  },
+  "popupTabsPermissionMissing": {
+    "message": "Tabs-Berechtigung nicht erteilt. Aktivieren Sie sie unter Einstellungen → Erweitert → Experimentelle Funktionen."
+  },
+  "popupNoGroupsAvailable": {
+    "message": "Keine Lesezeichengruppen verfügbar."
+  },
+  "popupSaveTabNoSection": {
+    "message": "— Kein Abschnitt —"
+  },
+  "popupSaveTabUnsupportedUrl": {
+    "message": "Nur http://- und https://-URLs können gespeichert werden."
+  },
+  "popupSaveTabInvalidUrl": {
+    "message": "Bitte geben Sie eine gültige URL ein."
+  },
+  "popupSaveTabSaved": {
+    "message": "Gespeichert!"
+  },
+  "customWidgetModeCollections": {
+    "message": "Tab-Sammlungen (Experimentell)"
+  },
+  "customCollectionsAddTitle": {
+    "message": "Tab-Sammlungen-Widget hinzufügen"
+  },
+  "collectionsDefaultName": {
+    "message": "Tab-Sammlungen"
+  },
+  "collectionsConfirmBulkRestore": {
+    "message": "{count} Tabs gleichzeitig öffnen?"
+  },
+  "collectionsNewNamePlaceholder": {
+    "message": "Name der neuen Sammlung..."
+  },
+  "collectionsAllWindows": {
+    "message": "Alle Fenster"
+  },
+  "collectionsCloseTabs": {
+    "message": "Gespeicherte Tabs schließen"
+  },
+  "collectionsSaveOpenTabsBtn": {
+    "message": "+ Offene Tabs speichern"
+  },
+  "collectionsEmptyHint": {
+    "message": "Noch keine Sammlungen gespeichert. Klicken Sie auf '+ Offene Tabs speichern'."
+  },
+  "collectionsTabsLabel": {
+    "message": "Tabs"
+  },
+  "collectionsRestoreBtn": {
+    "message": "Öffnen"
+  },
+  "collectionsRestoreHereTitle": {
+    "message": "Alle Tabs im aktuellen Fenster öffnen"
+  },
+  "collectionsRestoreNewWindowTitle": {
+    "message": "In neuem Fenster öffnen"
+  },
+  "collectionsAppendTabsTitle": {
+    "message": "Offene Tabs zu dieser Sammlung hinzufügen"
+  },
+  "collectionsTabsPermissionMissing": {
+    "message": "Zum Erfassen offener Tabs ist die Tabs-Berechtigung erforderlich."
+  },
+  "collectionsNoNewTabs": {
+    "message": "Keine neuen http/https-Tabs zum Hinzufügen."
+  },
+  "collectionsRenamePrompt": {
+    "message": "Sammlungsname:"
+  },
+  "collectionsMaxReached": {
+    "message": "Maximale Anzahl an Sammlungen erreicht (50)."
+  },
+  "collectionsNoEligibleTabs": {
+    "message": "Keine geeigneten http/https-Tabs gefunden."
+  },
+  "popupCategoryCollections": {
+    "message": "Sammlungen"
+  },
+  "popupCreateCollectionBtn": {
+    "message": "Tab-Sammlung erstellen"
+  },
+  "popupCreateCollectionTitle": {
+    "message": "Tab-Sammlung erstellen"
+  },
+  "collectionsHttpOnlyWarning": {
+    "message": "Es werden nur http://- und https://-Tabs gespeichert (interne Browserseiten werden übersprungen)."
+  },
+  "popupCreateCollectionNamePlaceholder": {
+    "message": "Sammlungsname (leer = Datum & Uhrzeit)"
+  },
+  "widgetTabCollections": {
+    "message": "Tab-Sammlungen"
   }
 }

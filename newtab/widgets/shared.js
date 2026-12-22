@@ -11,7 +11,8 @@ export const DEFAULT_WIDGET_ORDER = [
   "dateTime",
   "bookmarksCount",
   "shortcutPalette",
-  "storageUsage"
+  "storageUsage",
+  "tabCollections"
 ];
 export const VALID_WIDGET_KEYS = new Set(DEFAULT_WIDGET_ORDER);
 

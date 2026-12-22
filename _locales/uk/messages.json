@@ -2525,5 +2525,113 @@
   },
   "syncCredentialsLockedTooltip": {
     "message": "Спочатку відкрийте налаштування та введіть головний пароль"
+  },
+  "experimentalSaveTabBookmark": {
+    "message": "Зберігати URL активної вкладки в закладки зі спливаючого вікна (потрібен дозвіл Вкладки)"
+  },
+  "experimentalTabCollections": {
+    "message": "Віджет Колекції вкладок та інтеграція зі спливаючим вікном (потрібен дозвіл Вкладки)"
+  },
+  "experimentalBackgroundWorker": {
+    "message": "Фоновий процес для значка, нагадувань та оновлення RSS (потрібен дозвіл Будильники)"
+  },
+  "popupSaveTabBtn": {
+    "message": "Зберегти поточну вкладку"
+  },
+  "popupSaveTabTitle": {
+    "message": "Зберегти поточну вкладку"
+  },
+  "popupTabsPermissionMissing": {
+    "message": "Дозвіл Вкладки не надано. Увімкніть у Налаштування → Додатково → Експериментальні функції."
+  },
+  "popupNoGroupsAvailable": {
+    "message": "Немає доступних груп закладок."
+  },
+  "popupSaveTabNoSection": {
+    "message": "— Без розділу —"
+  },
+  "popupSaveTabUnsupportedUrl": {
+    "message": "Можна зберігати лише URL-адреси http:// та https://."
+  },
+  "popupSaveTabInvalidUrl": {
+    "message": "Введіть дійсну URL-адресу."
+  },
+  "popupSaveTabSaved": {
+    "message": "Збережено!"
+  },
+  "customWidgetModeCollections": {
+    "message": "Колекції вкладок (Експериментальне)"
+  },
+  "customCollectionsAddTitle": {
+    "message": "Додати віджет Колекції вкладок"
+  },
+  "collectionsDefaultName": {
+    "message": "Колекції вкладок"
+  },
+  "collectionsConfirmBulkRestore": {
+    "message": "Відкрити {count} вкладок одночасно?"
+  },
+  "collectionsNewNamePlaceholder": {
+    "message": "Назва нової колекції..."
+  },
+  "collectionsAllWindows": {
+    "message": "Усі вікна"
+  },
+  "collectionsCloseTabs": {
+    "message": "Закрити збережені вкладки"
+  },
+  "collectionsSaveOpenTabsBtn": {
+    "message": "+ Зберегти відкриті вкладки"
+  },
+  "collectionsEmptyHint": {
+    "message": "Ще немає збережених колекцій. Натисніть '+ Зберегти відкриті вкладки'."
+  },
+  "collectionsTabsLabel": {
+    "message": "вкладок"
+  },
+  "collectionsRestoreBtn": {
+    "message": "Відкрити"
+  },
+  "collectionsRestoreHereTitle": {
+    "message": "Відкрити всі вкладки в поточному вікні"
+  },
+  "collectionsRestoreNewWindowTitle": {
+    "message": "Відкрити у новому вікні"
+  },
+  "collectionsAppendTabsTitle": {
+    "message": "Додати відкриті вкладки до цієї колекції"
+  },
+  "collectionsTabsPermissionMissing": {
+    "message": "Для збереження відкритих вкладок потрібен дозвіл Вкладки."
+  },
+  "collectionsNoNewTabs": {
+    "message": "Немає нових вкладок http/https для додавання."
+  },
+  "collectionsRenamePrompt": {
+    "message": "Назва колекції:"
+  },
+  "collectionsMaxReached": {
+    "message": "Досягнуто максимальної кількості колекцій (50)."
+  },
+  "collectionsNoEligibleTabs": {
+    "message": "Не знайдено відповідних вкладок http/https."
+  },
+  "popupCategoryCollections": {
+    "message": "Колекції"
+  },
+  "popupCreateCollectionBtn": {
+    "message": "Створити колекцію вкладок"
+  },
+  "popupCreateCollectionTitle": {
+    "message": "Створити колекцію вкладок"
+  },
+  "collectionsHttpOnlyWarning": {
+    "message": "Будуть збережені лише вкладки http:// та https:// (внутрішні сторінки браузера пропускаються)."
+  },
+  "popupCreateCollectionNamePlaceholder": {
+    "message": "Назва колекції (порожнє = дата і час)"
+  },
+  "widgetTabCollections": {
+    "message": "Колекції вкладок"
   }
 }

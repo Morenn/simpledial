@@ -12,6 +12,8 @@
       <span class="popup-title" data-i18n="extensionName">Simple SpeedDial</span>
     </div>
     <div class="popup-header-actions">
+      <button type="button" id="popup-save-tab-btn" class="icon-btn hidden" data-i18n-title="popupSaveTabBtn" title="Save current tab">🔖</button>
+      <button type="button" id="popup-create-collection-btn" class="icon-btn hidden" data-i18n-title="popupCreateCollectionBtn" title="Create tab collection">📚</button>
       <button type="button" id="popup-manage-btn" class="icon-btn" data-i18n-title="popupManageBtn" title="Customize popup">⚙️</button>
       <button type="button" id="popup-open-newtab-btn" class="icon-btn" data-i18n="popupOpenNewTab">Open New Tab</button>
     </div>
@@ -21,12 +23,15 @@
 
   <main id="popup-content" class="popup-content">
     <section id="popup-manage-section" class="popup-section hidden"></section>
+    <section id="popup-save-tab-section" class="popup-section hidden"></section>
+    <section id="popup-create-collection-section" class="popup-section hidden"></section>
     <section id="popup-reminders-section" class="popup-section hidden"></section>
     <section id="popup-search-section" class="popup-section hidden"></section>
     <section id="popup-timezone-section" class="popup-section hidden"></section>
     <section id="popup-weather-section" class="popup-section hidden"></section>
     <section id="popup-rss-section" class="popup-section hidden"></section>
     <section id="popup-notes-section" class="popup-section hidden"></section>
+    <section id="popup-collections-section" class="popup-section hidden"></section>
     <div id="popup-empty-state" class="popup-empty-state hidden">
       <p data-i18n="popupEmptyHint">No widgets pinned to the toolbar popup yet. Enable "Show in extension popup" on Search, TimeZone, or Notes widgets in Settings → Custom Widgets.</p>
       <button type="button" id="popup-empty-open-btn" class="icon-btn primary" data-i18n="popupOpenNewTab">Open New Tab</button>

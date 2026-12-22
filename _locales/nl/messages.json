@@ -2525,5 +2525,113 @@
   },
   "syncCredentialsLockedTooltip": {
     "message": "Open eerst de instellingen en voer het hoofdwachtwoord in"
+  },
+  "experimentalSaveTabBookmark": {
+    "message": "Actieve tab-URL opslaan als bladwijzer vanuit de werkbalkpop-up (vereist Tabbladen-machtiging)"
+  },
+  "experimentalTabCollections": {
+    "message": "Tabcollecties-widget en pop-upintegratie (vereist Tabbladen-machtiging)"
+  },
+  "experimentalBackgroundWorker": {
+    "message": "Achtergrondservice voor werkbalkbadge, herinneringen en RSS-controle (vereist Alarmen-machtiging)"
+  },
+  "popupSaveTabBtn": {
+    "message": "Huidig tabblad opslaan"
+  },
+  "popupSaveTabTitle": {
+    "message": "Huidig tabblad opslaan"
+  },
+  "popupTabsPermissionMissing": {
+    "message": "Tabbladen-machtiging niet verleend. Schakel deze in bij Instellingen → Geavanceerd → Experimentele functies."
+  },
+  "popupNoGroupsAvailable": {
+    "message": "Geen bladwijzergroepen beschikbaar."
+  },
+  "popupSaveTabNoSection": {
+    "message": "— Geen sectie —"
+  },
+  "popupSaveTabUnsupportedUrl": {
+    "message": "Alleen http:// en https:// URL's kunnen worden opgeslagen."
+  },
+  "popupSaveTabInvalidUrl": {
+    "message": "Voer een geldige URL in."
+  },
+  "popupSaveTabSaved": {
+    "message": "Opgeslagen!"
+  },
+  "customWidgetModeCollections": {
+    "message": "Tabcollecties (Experimenteel)"
+  },
+  "customCollectionsAddTitle": {
+    "message": "Tabcollecties-widget toevoegen"
+  },
+  "collectionsDefaultName": {
+    "message": "Tabcollecties"
+  },
+  "collectionsConfirmBulkRestore": {
+    "message": "{count} tabbladen tegelijk openen?"
+  },
+  "collectionsNewNamePlaceholder": {
+    "message": "Naam nieuwe collectie..."
+  },
+  "collectionsAllWindows": {
+    "message": "Alle vensters"
+  },
+  "collectionsCloseTabs": {
+    "message": "Opgeslagen tabbladen sluiten"
+  },
+  "collectionsSaveOpenTabsBtn": {
+    "message": "+ Open tabbladen opslaan"
+  },
+  "collectionsEmptyHint": {
+    "message": "Nog geen collecties opgeslagen. Klik op '+ Open tabbladen opslaan'."
+  },
+  "collectionsTabsLabel": {
+    "message": "tabbladen"
+  },
+  "collectionsRestoreBtn": {
+    "message": "Openen"
+  },
+  "collectionsRestoreHereTitle": {
+    "message": "Alle tabbladen in huidig venster openen"
+  },
+  "collectionsRestoreNewWindowTitle": {
+    "message": "Openen in nieuw venster"
+  },
+  "collectionsAppendTabsTitle": {
+    "message": "Open tabbladen toevoegen aan deze collectie"
+  },
+  "collectionsTabsPermissionMissing": {
+    "message": "Tabbladen-machtiging is vereist om open tabbladen vast te leggen."
+  },
+  "collectionsNoNewTabs": {
+    "message": "Geen nieuwe http/https-tabbladen om toe te voegen."
+  },
+  "collectionsRenamePrompt": {
+    "message": "Collectienaam:"
+  },
+  "collectionsMaxReached": {
+    "message": "Maximumaantal collecties bereikt (50)."
+  },
+  "collectionsNoEligibleTabs": {
+    "message": "Geen geschikte http/https-tabbladen gevonden."
+  },
+  "popupCategoryCollections": {
+    "message": "Collecties"
+  },
+  "popupCreateCollectionBtn": {
+    "message": "Tabcollectie maken"
+  },
+  "popupCreateCollectionTitle": {
+    "message": "Tabcollectie maken"
+  },
+  "collectionsHttpOnlyWarning": {
+    "message": "Alleen http:// en https:// tabbladen worden opgeslagen (interne browserpagina's worden overgeslagen)."
+  },
+  "popupCreateCollectionNamePlaceholder": {
+    "message": "Collectienaam (leeg = datum & tijd)"
+  },
+  "widgetTabCollections": {
+    "message": "Tabcollecties"
   }
 }

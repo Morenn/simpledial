@@ -7517,3 +7517,233 @@ body.popup-body.is-two-column {
   margin: 0;
   opacity: 0.85;
 }
+
+.popup-save-tab-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.popup-save-tab-input,
+.popup-save-tab-select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.4rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.popup-save-tab-actions {
+  display: flex;
+  gap: 0.45rem;
+  justify-content: flex-end;
+}
+
+.popup-save-tab-status {
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.popup-save-tab-status.is-error {
+  color: #ef4444;
+}
+
+.popup-save-tab-status.is-success {
+  color: #22c55e;
+}
+
+.custom-collections-widget {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.custom-collections-widget:hover {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+}
+
+.custom-collections-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text, #fff);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.collections-modal-content {
+  width: min(680px, 94vw);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.collections-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.collections-modal-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.collections-capture-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.collections-capture-bar .sync-compact-input {
+  flex: 1 1 180px;
+}
+
+.collections-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  overflow-y: auto;
+  max-height: 56vh;
+}
+
+.collection-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg2);
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.collection-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.collection-card-info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.collection-card-meta {
+  font-size: 0.78rem;
+  opacity: 0.72;
+}
+
+.collection-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.collection-tabs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.collection-tab-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.collection-tab-link {
+  color: var(--text);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.collection-tab-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.collection-tab-remove-btn {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  opacity: 0.6;
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+}
+
+.collection-tab-remove-btn:hover {
+  opacity: 1;
+  color: #ef4444;
+}
+
+.popup-collection-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.popup-collection-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collections-modal-status {
+  font-size: 0.84rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+}
+
+.collections-modal-status.is-error {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.collections-modal-status.is-success {
+  border-color: #22c55e;
+  color: #22c55e;
+}
+
+.collections-empty-hint {
+  font-size: 0.85rem;
+  opacity: 0.78;
+  padding: 0.75rem;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}

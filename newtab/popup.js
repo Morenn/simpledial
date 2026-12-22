@@ -1,5 +1,5 @@
 import { loadConfig, saveConfig } from "./config.js";
-import { THEME_KEY } from "./state.js";
+import { THEME_KEY, state, loadState, saveState } from "./state.js";
 import { getStorageValue } from "./storage-cache.js";
 import { t, initLanguage, getCurrentLanguage } from "./i18n.js";
 import { applyThemeStyle } from "./theme.js";
@@ -16,14 +16,317 @@ import {
 } from "./widgets/notes-widget.js";
 import { groupRssFeedWidgets } from "./widgets/rss-widget.js";
 import { syncCustomWeatherWidgetElements } from "./widgets/weather-widget.js";
+import {
+  MAX_COLLECTIONS,
+  MAX_COLLECTION_NAME_LENGTH,
+  RESTORE_CONFIRM_THRESHOLD,
+  captureOpenTabs,
+  ensureTabCollectionsActivated,
+  loadCollectionsStore,
+  restoreCollectionTabs,
+  saveCollectionsStore
+} from "./widgets/collections-widget.js";
 import { setActionBadge, countUnreadRssItems, refreshActionBadgeFromStorage } from "./action-badge.js";
 
 const NOTES_STORAGE_KEY = "myspeeddial-widget-notes";
 const RSS_CACHE_KEY = "myspeeddial-rss-cache";
 const RSS_READ_KEY = "myspeeddial-rss-read";
-const POPUP_SUPPORTED_TYPES = new Set(["custom-search", "timezone", "notes", "rss-feed", "weather"]);
-const POPUP_CATEGORY_ORDER = ["custom-search", "timezone", "weather", "rss-feed", "notes"];
+const POPUP_SUPPORTED_TYPES = new Set(["custom-search", "timezone", "notes", "rss-feed", "weather", "collections"]);
+const POPUP_CATEGORY_ORDER = ["custom-search", "timezone", "weather", "rss-feed", "notes", "collections"];
 const POPUP_ACTIVE_TAB_KEY = "myspeeddial-popup-active-tab";
+
+export function validateAndBuildTabBookmark({ title = "", url = "", sectionId = null } = {}) {
+  const rawUrl = String(url || "").trim();
+  if (!rawUrl || rawUrl.length > 2048) return { error: "invalidUrl" };
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return { error: "invalidUrl" };
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return { error: "unsupportedProtocol" };
+  }
+  const cleanTitle = String(title || "").trim().slice(0, 200) || parsed.hostname || parsed.href;
+  const now = Date.now();
+  return {
+    bookmark: {
+      id: `b_${now}_${Math.random().toString(36).slice(2, 7)}`,
+      title: cleanTitle,
+      url: parsed.href,
+      icon: "",
+      tags: [],
+      sectionId: sectionId || null,
+      updatedAt: now,
+      deleted: false,
+      deletedAt: null
+    }
+  };
+}
+
+async function renderSaveTabSection(sectionEl, config, onClose) {
+  if (!sectionEl) return;
+  sectionEl.innerHTML = "";
+  const extApi = typeof browser !== "undefined" ? browser : chrome;
+
+  const headerRow = document.createElement("div");
+  headerRow.className = "popup-manage-header";
+  const heading = document.createElement("span");
+  heading.className = "popup-section-title";
+  heading.textContent = t("popupSaveTabTitle") || "Save Current Tab";
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "icon-btn";
+  closeBtn.textContent = "✕";
+  closeBtn.addEventListener("click", () => onClose?.());
+  headerRow.append(heading, closeBtn);
+  sectionEl.appendChild(headerRow);
+
+  let hasTabsPerm = false;
+  try {
+    hasTabsPerm = !!(await extApi?.permissions?.contains?.({ permissions: ["tabs"] }));
+  } catch {
+    hasTabsPerm = false;
+  }
+
+  if (!hasTabsPerm) {
+    const msg = document.createElement("div");
+    msg.className = "popup-save-tab-status is-error";
+    msg.textContent = t("popupTabsPermissionMissing") || "Tabs permission is not granted. Enable it in Settings → Advanced → Experimental Features.";
+    sectionEl.appendChild(msg);
+    return;
+  }
+
+  let activeTab = null;
+  try {
+    const tabs = await extApi?.tabs?.query?.({ active: true, currentWindow: true });
+    activeTab = Array.isArray(tabs) ? tabs[0] : null;
+  } catch {
+    activeTab = null;
+  }
+
+  await loadState();
+  const activeGroups = (state.groups || []).filter(g => g && !g.deleted);
+  if (activeGroups.length === 0) {
+    const msg = document.createElement("div");
+    msg.className = "popup-save-tab-status is-error";
+    msg.textContent = t("popupNoGroupsAvailable") || "No bookmark groups available.";
+    sectionEl.appendChild(msg);
+    return;
+  }
+
+  const form = document.createElement("div");
+  form.className = "popup-save-tab-form";
+
+  const titleInput = document.createElement("input");
+  titleInput.type = "text";
+  titleInput.className = "popup-save-tab-input";
+  titleInput.placeholder = t("bookmarkTitle") || "Title";
+  titleInput.value = activeTab?.title || "";
+
+  const urlInput = document.createElement("input");
+  urlInput.type = "url";
+  urlInput.className = "popup-save-tab-input";
+  urlInput.placeholder = t("bookmarkUrl") || "URL";
+  urlInput.value = activeTab?.url || "";
+
+  const groupSelect = document.createElement("select");
+  groupSelect.className = "popup-save-tab-select";
+  for (const g of activeGroups) {
+    const opt = document.createElement("option");
+    opt.value = g.id;
+    opt.textContent = g.name || "Group";
+    groupSelect.appendChild(opt);
+  }
+  const preferredGroupId = typeof window !== "undefined" && activeGroups.some(g => g.id === window.activeGroupId)
+    ? window.activeGroupId
+    : activeGroups[0].id;
+  groupSelect.value = preferredGroupId;
+
+  const sectionSelect = document.createElement("select");
+  sectionSelect.className = "popup-save-tab-select";
+
+  const populateSections = () => {
+    sectionSelect.innerHTML = "";
+    const noneOpt = document.createElement("option");
+    noneOpt.value = "";
+    noneOpt.textContent = t("popupSaveTabNoSection") || "— No section —";
+    sectionSelect.appendChild(noneOpt);
+    const grp = activeGroups.find(g => g.id === groupSelect.value);
+    const secs = Array.isArray(grp?.sections) ? grp.sections.filter(s => s && !s.deleted) : [];
+    for (const s of secs) {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.name || "Section";
+      sectionSelect.appendChild(opt);
+    }
+  };
+  populateSections();
+  groupSelect.addEventListener("change", populateSections);
+
+  const statusEl = document.createElement("div");
+  statusEl.className = "popup-save-tab-status hidden";
+
+  const actions = document.createElement("div");
+  actions.className = "popup-save-tab-actions";
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "button";
+  saveBtn.className = "icon-btn primary";
+  saveBtn.textContent = t("save") || "Save";
+  const cancelBtn = document.createElement("button");
+  cancelBtn.type = "button";
+  cancelBtn.className = "icon-btn";
+  cancelBtn.textContent = t("cancel") || "Cancel";
+  cancelBtn.addEventListener("click", () => onClose?.());
+
+  saveBtn.addEventListener("click", async () => {
+    if (saveBtn.disabled) return;
+    saveBtn.disabled = true;
+    const built = validateAndBuildTabBookmark({
+      title: titleInput.value,
+      url: urlInput.value,
+      sectionId: sectionSelect.value || null
+    });
+    if (built.error) {
+      saveBtn.disabled = false;
+      statusEl.textContent = built.error === "unsupportedProtocol"
+        ? (t("popupSaveTabUnsupportedUrl") || "Only http:// and https:// URLs can be saved.")
+        : (t("popupSaveTabInvalidUrl") || "Please enter a valid URL.");
+      statusEl.className = "popup-save-tab-status is-error";
+      return;
+    }
+    const targetGroup = (state.groups || []).find(g => g && !g.deleted && g.id === groupSelect.value);
+    if (!targetGroup) {
+      saveBtn.disabled = false;
+      return;
+    }
+    if (!Array.isArray(targetGroup.items)) targetGroup.items = [];
+    targetGroup.items.push(built.bookmark);
+    targetGroup.updatedAt = Date.now();
+    await saveState();
+    if (config?.sync?.enabled) {
+      import("./sync.js").then(m => m.queueSyncWrite?.()).catch(() => {});
+    }
+    statusEl.textContent = "✅ " + (t("popupSaveTabSaved") || "Saved!");
+    statusEl.className = "popup-save-tab-status is-success";
+    setTimeout(() => {
+      if (!sectionEl.classList.contains("hidden")) onClose?.();
+    }, 650);
+  });
+
+  actions.append(saveBtn, cancelBtn);
+  form.append(titleInput, urlInput, groupSelect, sectionSelect, statusEl, actions);
+  sectionEl.appendChild(form);
+}
+
+async function renderCreateCollectionSection(sectionEl, config, onCreated, onClose) {
+  if (!sectionEl) return;
+  sectionEl.innerHTML = "";
+
+  const headerRow = document.createElement("div");
+  headerRow.className = "popup-manage-header";
+  const heading = document.createElement("span");
+  heading.className = "popup-section-title";
+  heading.textContent = t("popupCreateCollectionTitle") || "Create Tab Collection";
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "icon-btn";
+  closeBtn.textContent = "✕";
+  closeBtn.addEventListener("click", () => onClose?.());
+  headerRow.append(heading, closeBtn);
+  sectionEl.appendChild(headerRow);
+
+  const form = document.createElement("div");
+  form.className = "popup-save-tab-form";
+
+  const warningEl = document.createElement("div");
+  warningEl.className = "popup-save-tab-status";
+  warningEl.textContent = "⚠️ " + (t("collectionsHttpOnlyWarning") || "Only http:// and https:// tabs will be stored (internal browser pages are skipped).");
+
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.className = "popup-save-tab-input";
+  nameInput.maxLength = MAX_COLLECTION_NAME_LENGTH;
+  nameInput.placeholder = t("popupCreateCollectionNamePlaceholder") || "Collection name (empty = date & time)";
+
+  const allWinRow = document.createElement("label");
+  allWinRow.className = "checkbox-row";
+  const allWinCb = document.createElement("input");
+  allWinCb.type = "checkbox";
+  const allWinSpan = document.createElement("span");
+  allWinSpan.textContent = t("collectionsAllWindows") || "All windows";
+  allWinRow.append(allWinCb, allWinSpan);
+
+  const statusEl = document.createElement("div");
+  statusEl.className = "popup-save-tab-status hidden";
+
+  const actions = document.createElement("div");
+  actions.className = "popup-save-tab-actions";
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "button";
+  saveBtn.className = "icon-btn primary";
+  saveBtn.textContent = t("save") || "Save";
+  const cancelBtn = document.createElement("button");
+  cancelBtn.type = "button";
+  cancelBtn.className = "icon-btn";
+  cancelBtn.textContent = t("cancel") || "Cancel";
+  cancelBtn.addEventListener("click", () => onClose?.());
+
+  saveBtn.addEventListener("click", async () => {
+    if (saveBtn.disabled) return;
+    saveBtn.disabled = true;
+    const store = await loadCollectionsStore();
+    if (store.collections.length >= MAX_COLLECTIONS) {
+      saveBtn.disabled = false;
+      statusEl.textContent = t("collectionsMaxReached") || "Maximum number of collections reached (50).";
+      statusEl.className = "popup-save-tab-status is-error";
+      return;
+    }
+    const res = await captureOpenTabs({
+      allWindows: !!allWinCb.checked,
+      existingTabs: [],
+      closeCaptured: false
+    });
+    if (!res.ok) {
+      saveBtn.disabled = false;
+      statusEl.textContent = t("collectionsTabsPermissionMissing") || "Tabs permission is required to capture open tabs.";
+      statusEl.className = "popup-save-tab-status is-error";
+      return;
+    }
+    if (res.tabs.length === 0) {
+      saveBtn.disabled = false;
+      statusEl.textContent = t("collectionsNoEligibleTabs") || "No eligible http/https tabs found to save.";
+      statusEl.className = "popup-save-tab-status is-error";
+      return;
+    }
+    const now = Date.now();
+    const rawName = (nameInput.value || "").trim();
+    const colName = (rawName || new Date(now).toLocaleString()).slice(0, MAX_COLLECTION_NAME_LENGTH);
+    const newCol = {
+      id: `col_${now.toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      name: colName,
+      createdAt: now,
+      updatedAt: now,
+      tabs: res.tabs
+    };
+    await saveCollectionsStore({
+      ...store,
+      collections: [newCol, ...store.collections].slice(0, MAX_COLLECTIONS)
+    });
+    await ensureTabCollectionsActivated(config);
+    statusEl.textContent = `✅ ${colName} (${res.tabs.length})`;
+    statusEl.className = "popup-save-tab-status is-success";
+    await onCreated?.();
+    setTimeout(() => {
+      if (!sectionEl.classList.contains("hidden")) onClose?.();
+    }, 650);
+  });
+
+  actions.append(saveBtn, cancelBtn);
+  form.append(warningEl, nameInput, allWinRow, statusEl, actions);
+  sectionEl.appendChild(form);
+  nameInput.focus();
+}
 
 export function normalizePopupTabbedCategories(raw) {
   if (!Array.isArray(raw)) return [];
@@ -44,7 +347,8 @@ export function buildPopupTabsModel(selected, tabbedCategories = [], requestedTa
     "timezone": (selected?.timezoneWidgets || []).filter(w => normalizeCustomTimeZones(w?.timeZones).length > 0).length,
     "weather": (selected?.weatherWidgets || []).length,
     "rss-feed": groupRssFeedWidgets(selected?.rssWidgets || []).length,
-    "notes": (selected?.notesWidgets || []).length
+    "notes": (selected?.notesWidgets || []).length,
+    "collections": (selected?.collectionsWidgets || []).length
   };
   const visibleCategories = POPUP_CATEGORY_ORDER.filter(c => counts[c] > 0);
   const tabbedSet = new Set(normalizePopupTabbedCategories(tabbedCategories).filter(c => counts[c] > 0));
@@ -97,7 +401,8 @@ export function countPopupWidgetSlots(selected) {
   const tzCount = (selected.timezoneWidgets || []).filter(w => normalizeCustomTimeZones(w?.timeZones).length > 0).length;
   const weatherCount = (selected.weatherWidgets || []).length;
   const notesCount = (selected.notesWidgets || []).length;
-  return searchCount + rssCount + tzCount + weatherCount + notesCount;
+  const collectionsCount = (selected.collectionsWidgets || []).length;
+  return searchCount + rssCount + tzCount + weatherCount + notesCount + collectionsCount;
 }
 
 export function buildPopupManageGroups(customWidgets = []) {
@@ -128,7 +433,7 @@ export function buildPopupManageGroups(customWidgets = []) {
 
     const fallbackIcon = w.type === "timezone"
       ? "🕒"
-      : (w.type === "weather" ? "🌤️" : (w.type === "notes" ? "📝" : (w.type === "rss-feed" ? "📰" : "🔎")));
+      : (w.type === "weather" ? "🌤️" : (w.type === "notes" ? "📝" : (w.type === "rss-feed" ? "📰" : (w.type === "collections" ? "📚" : "🔎"))));
     items.push({
       type: w.type,
       label: w.name || w.type,
@@ -164,7 +469,8 @@ export function selectPopupWidgets(customWidgets = []) {
     timezoneWidgets: enabledSupported.filter(w => w.type === "timezone" && !!w.showInPopup),
     notesWidgets: enabledSupported.filter(w => w.type === "notes" && !!w.showInPopup),
     rssWidgets: filterGroupedType("rss-feed", pinnedRssGroupKeys),
-    weatherWidgets: enabledSupported.filter(w => w.type === "weather" && !!w.showInPopup)
+    weatherWidgets: enabledSupported.filter(w => w.type === "weather" && !!w.showInPopup),
+    collectionsWidgets: enabledSupported.filter(w => w.type === "collections" && !!w.showInPopup)
   };
 }
 
@@ -519,6 +825,7 @@ function getCategoryLabel(type) {
   if (type === "weather") return t("popupCategoryWeather") || "Weather";
   if (type === "rss-feed") return t("popupCategoryRss") || "RSS / Atom";
   if (type === "notes") return t("popupCategoryNotes") || "Tasks & Reminders";
+  if (type === "collections") return t("popupCategoryCollections") || "Collections";
   return type;
 }
 
@@ -541,8 +848,9 @@ function renderManageSection(sectionEl, config, onChanged, onClose) {
 
   const customWidgets = Array.isArray(config?.appearance?.customWidgets) ? config.appearance.customWidgets : [];
   const items = buildPopupManageGroups(customWidgets);
+  const showCollectionsToggle = !!config?.advanced?.experimentalTabCollections;
 
-  if (items.length === 0) {
+  if (items.length === 0 && !showCollectionsToggle) {
     const empty = document.createElement("div");
     empty.className = "popup-notes-empty";
     empty.textContent = t("popupManageEmpty") || "No eligible custom widgets found. Add Search, TimeZone, Weather, RSS, or Notes widgets in Settings first.";
@@ -552,6 +860,28 @@ function renderManageSection(sectionEl, config, onChanged, onClose) {
 
   const listEl = document.createElement("div");
   listEl.className = "popup-manage-list";
+  if (showCollectionsToggle) {
+    const row = document.createElement("label");
+    row.className = "popup-manage-row";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = config?.appearance?.popupShowCollections !== false;
+    cb.addEventListener("change", async () => {
+      config.appearance.popupShowCollections = cb.checked;
+      if (cb.checked && (!config.appearance.tabCollectionsSpace || config.appearance.tabCollectionsSpace === "disabled")) {
+        config.appearance.tabCollectionsSpace = "footer";
+      }
+      await saveConfig(config);
+      await onChanged();
+    });
+    const title = document.createElement("span");
+    title.textContent = `📚 ${t("collectionsDefaultName") || "Tab Collections"}`;
+    const typeSpan = document.createElement("span");
+    typeSpan.className = "popup-manage-row-type";
+    typeSpan.textContent = getCategoryLabel("collections");
+    row.append(cb, title, typeSpan);
+    listEl.appendChild(row);
+  }
   for (const item of items) {
     const row = document.createElement("label");
     row.className = "popup-manage-row";
@@ -578,7 +908,9 @@ function renderManageSection(sectionEl, config, onChanged, onClose) {
   }
   sectionEl.appendChild(listEl);
 
-  const availableCategories = POPUP_CATEGORY_ORDER.filter(cat => items.some(i => i.type === cat));
+  const availableCategories = POPUP_CATEGORY_ORDER.filter(cat =>
+    (cat === "collections" && showCollectionsToggle) || items.some(i => i.type === cat)
+  );
   if (availableCategories.length > 0) {
     const tabsHeading = document.createElement("div");
     tabsHeading.className = "popup-section-title";
@@ -634,18 +966,32 @@ async function initPopup() {
 
   const manageBtn = document.getElementById("popup-manage-btn");
   const manageSection = document.getElementById("popup-manage-section");
+  const saveTabBtn = document.getElementById("popup-save-tab-btn");
+  const saveTabSection = document.getElementById("popup-save-tab-section");
+  const createCollectionBtn = document.getElementById("popup-create-collection-btn");
+  const createCollectionSection = document.getElementById("popup-create-collection-section");
   const tabsNav = document.getElementById("popup-tabs");
   const searchSection = document.getElementById("popup-search-section");
   const timezoneSection = document.getElementById("popup-timezone-section");
   const weatherSection = document.getElementById("popup-weather-section");
   const rssSection = document.getElementById("popup-rss-section");
   const notesSection = document.getElementById("popup-notes-section");
+  const collectionsSection = document.getElementById("popup-collections-section");
   const remindersSection = document.getElementById("popup-reminders-section");
   const emptyState = document.getElementById("popup-empty-state");
 
   let tzIntervalId = 0;
   let renderSeq = 0;
   let isManageOpen = false;
+  let isSaveTabOpen = false;
+  let isCreateCollectionOpen = false;
+  let hasPopupTabs = false;
+  if (saveTabBtn && config?.advanced?.experimentalSaveTabBookmark) {
+    saveTabBtn.classList.remove("hidden");
+  }
+  if (createCollectionBtn && config?.advanced?.experimentalTabCollections) {
+    createCollectionBtn.classList.remove("hidden");
+  }
   let activePopupTab = (() => {
     try { return localStorage.getItem(POPUP_ACTIVE_TAB_KEY) || "main"; } catch { return "main"; }
   })();
@@ -658,9 +1004,15 @@ async function initPopup() {
     const seq = ++renderSeq;
     const customWidgets = Array.isArray(config?.appearance?.customWidgets) ? config.appearance.customWidgets : [];
     const selected = selectPopupWidgets(customWidgets);
-    const { searchWidgets, timezoneWidgets, notesWidgets, rssWidgets, weatherWidgets } = selected;
+    const hasActiveSystemCollections = !!config?.advanced?.experimentalTabCollections
+      && config?.appearance?.popupShowCollections !== false
+      && !!config?.appearance?.tabCollectionsSpace
+      && config.appearance.tabCollectionsSpace !== "disabled";
+    selected.collectionsWidgets = hasActiveSystemCollections ? [{ id: "tabCollections" }] : [];
+    const { searchWidgets, timezoneWidgets, notesWidgets, rssWidgets, weatherWidgets, collectionsWidgets = [] } = selected;
     const tabsModel = buildPopupTabsModel(selected, config?.appearance?.popupTabbedCategories, activePopupTab);
     activePopupTab = tabsModel.activeTab;
+    hasPopupTabs = tabsModel.tabs.length > 0;
 
     if (tabsNav) {
       tabsNav.innerHTML = "";
@@ -694,7 +1046,7 @@ async function initPopup() {
     popupContent?.classList.toggle("is-single-category-wide", singleCategoryTab);
     popupContent?.classList.toggle("is-single-category-two-col", singleCategoryTab && tabsModel.tabSlotCount >= 2);
 
-    for (const sec of [searchSection, timezoneSection, weatherSection, rssSection, notesSection]) {
+    for (const sec of [searchSection, timezoneSection, weatherSection, rssSection, notesSection, collectionsSection]) {
       if (sec) {
         sec.innerHTML = "";
         sec.classList.add("hidden");
@@ -722,7 +1074,7 @@ async function initPopup() {
         }
         searchSection.classList.remove("hidden");
         hasAnyContent = true;
-        if (!isManageOpen) {
+        if (!isManageOpen && !isSaveTabOpen && !isCreateCollectionOpen) {
           searchSection.querySelector(".custom-search-input")?.focus();
         }
       }
@@ -810,18 +1162,126 @@ async function initPopup() {
     if (showCategory("notes") && renderNotesSection(notesSection, notesWidgets, notesByWidgetId, handlePopupNotesStateMutated)) {
       hasAnyContent = true;
     }
+    if (showCategory("collections") && collectionsWidgets.length > 0 && collectionsSection) {
+      const colStore = await loadCollectionsStore();
+      if (seq !== renderSeq) return;
+      if (colStore.collections.length > 0) {
+        appendSectionHeading(collectionsSection, t("popupCategoryCollections") || "Collections");
+        const card = document.createElement("div");
+        card.className = "popup-notes-card";
+        const hdr = document.createElement("button");
+        hdr.type = "button";
+        hdr.className = "popup-notes-card-header";
+        hdr.textContent = `📚 ${t("collectionsDefaultName") || "Tab Collections"} (${colStore.collections.length})`;
+        hdr.addEventListener("click", () => openNewTabPage("openCollectionsWidget=1"));
+        card.appendChild(hdr);
+        for (const col of colStore.collections.slice(0, 5)) {
+          const row = document.createElement("div");
+          row.className = "popup-collection-row";
+          const lbl = document.createElement("span");
+          lbl.className = "popup-collection-name";
+          lbl.textContent = `${col.name} (${col.tabs.length})`;
+          const openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = "icon-btn";
+          openBtn.textContent = t("collectionsRestoreBtn") || "Open";
+          let confirmPending = false;
+          openBtn.addEventListener("click", () => {
+            if (col.tabs.length > RESTORE_CONFIRM_THRESHOLD && !confirmPending) {
+              confirmPending = true;
+              openBtn.textContent = `${t("collectionsRestoreBtn") || "Open"} (${col.tabs.length})?`;
+              setTimeout(() => {
+                confirmPending = false;
+                openBtn.textContent = t("collectionsRestoreBtn") || "Open";
+              }, 3000);
+              return;
+            }
+            void restoreCollectionTabs(col, { newWindow: false, confirmFn: () => true });
+          });
+          row.append(lbl, openBtn);
+          card.appendChild(row);
+        }
+        collectionsSection.appendChild(card);
+        collectionsSection.classList.remove("hidden");
+        hasAnyContent = true;
+      }
+    }
 
     const dueRemindersCount = findDueNoteReminders(notesByWidgetId).length + (Array.isArray(dueCalendarReminders) ? dueCalendarReminders.length : 0);
     const unreadRssCount = countUnreadRssItems(customWidgets, rssStore.cacheByWidget, rssStore.readByWidget);
     void setActionBadge({ dueRemindersCount, unreadRssCount });
 
     if (emptyState) {
-      emptyState.classList.toggle("hidden", hasAnyContent || tabsModel.tabs.length > 0 || isManageOpen);
+      emptyState.classList.toggle("hidden", hasAnyContent || tabsModel.tabs.length > 0 || isManageOpen || isSaveTabOpen || isCreateCollectionOpen);
     }
+  };
+
+  const syncEmptyStateVisibility = () => {
+    if (!emptyState) return;
+    const hasVisible = [searchSection, timezoneSection, weatherSection, rssSection, notesSection, collectionsSection, remindersSection]
+      .some(s => s && !s.classList.contains("hidden"));
+    emptyState.classList.toggle("hidden", hasVisible || hasPopupTabs || isManageOpen || isSaveTabOpen || isCreateCollectionOpen);
+  };
+
+  const switchToCollectionsCategoryTab = async () => {
+    const tabbedSet = new Set(normalizePopupTabbedCategories(config?.appearance?.popupTabbedCategories));
+    if (tabbedSet.has("collections")) {
+      activePopupTab = "collections";
+      try { localStorage.setItem(POPUP_ACTIVE_TAB_KEY, "collections"); } catch {}
+    }
+    await renderAllSections();
+  };
+
+  const setCreateCollectionOpen = (open) => {
+    isCreateCollectionOpen = !!open;
+    if (isCreateCollectionOpen) {
+      if (isManageOpen) setManageOpen(false);
+      if (isSaveTabOpen) setSaveTabOpen(false);
+      void switchToCollectionsCategoryTab();
+    }
+    if (createCollectionBtn) {
+      createCollectionBtn.classList.toggle("active", isCreateCollectionOpen);
+      createCollectionBtn.setAttribute("aria-pressed", String(isCreateCollectionOpen));
+    }
+    if (createCollectionSection) {
+      createCollectionSection.classList.toggle("hidden", !isCreateCollectionOpen);
+      if (isCreateCollectionOpen) {
+        void renderCreateCollectionSection(
+          createCollectionSection,
+          config,
+          switchToCollectionsCategoryTab,
+          () => setCreateCollectionOpen(false)
+        );
+      }
+    }
+    syncEmptyStateVisibility();
+  };
+
+  const setSaveTabOpen = (open) => {
+    isSaveTabOpen = !!open;
+    if (isSaveTabOpen) {
+      if (isManageOpen) setManageOpen(false);
+      if (isCreateCollectionOpen) setCreateCollectionOpen(false);
+    }
+    if (saveTabBtn) {
+      saveTabBtn.classList.toggle("active", isSaveTabOpen);
+      saveTabBtn.setAttribute("aria-pressed", String(isSaveTabOpen));
+    }
+    if (saveTabSection) {
+      saveTabSection.classList.toggle("hidden", !isSaveTabOpen);
+      if (isSaveTabOpen) {
+        void renderSaveTabSection(saveTabSection, config, () => setSaveTabOpen(false));
+      }
+    }
+    syncEmptyStateVisibility();
   };
 
   const setManageOpen = (open) => {
     isManageOpen = !!open;
+    if (isManageOpen) {
+      if (isSaveTabOpen) setSaveTabOpen(false);
+      if (isCreateCollectionOpen) setCreateCollectionOpen(false);
+    }
     if (manageBtn) {
       manageBtn.classList.toggle("active", isManageOpen);
       manageBtn.setAttribute("aria-pressed", String(isManageOpen));
@@ -832,13 +1292,11 @@ async function initPopup() {
         renderManageSection(manageSection, config, renderAllSections, () => setManageOpen(false));
       }
     }
-    if (emptyState) {
-      const hasVisible = [searchSection, timezoneSection, weatherSection, rssSection, notesSection, remindersSection]
-        .some(s => s && !s.classList.contains("hidden"));
-      emptyState.classList.toggle("hidden", hasVisible || isManageOpen);
-    }
+    syncEmptyStateVisibility();
   };
 
+  createCollectionBtn?.addEventListener("click", () => setCreateCollectionOpen(!isCreateCollectionOpen));
+  saveTabBtn?.addEventListener("click", () => setSaveTabOpen(!isSaveTabOpen));
   manageBtn?.addEventListener("click", () => setManageOpen(!isManageOpen));
 
   await renderAllSections();
