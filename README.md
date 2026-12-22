@@ -24,6 +24,8 @@ A clean, privacy-focused, and customizable Speed Dial new-tab browser extension 
   - **Weather** — Current conditions and forecasts via Open-Meteo (default) or OpenWeatherMap (optional Secrets Vault-encrypted API key), with `pill`, `small`, `medium`, and detailed modal views.
   - **RSS / Atom Feed** — Subscribe to RSS/Atom feeds with unread counters, item read/unread toggles, and widget grouping.
 - **Workspace Layout & Widget Placement** — Place built-in and custom widgets across **Header**, **Left**, **Center**, **Right**, and **Footer** spaces with drag-and-drop and `↑`/`↓` per-widget ordering, alignment, and row-break controls, plus a footer status bar and movable Date & Time display with a click-to-open **Mini Calendar** (ISO week numbers, Notepad reminder highlights, and **WebCAL** / **CalDAV** integration).
+- **Extension Toolbar Popup** — Pin Search, TimeZone, Weather, RSS/Atom, and Notes (Tasks & Reminders) widgets or groups to the browser toolbar popup with optional per-category tabs, unread/reminder badge indicators, and one-click deep-linking to New Tab modals.
+- **Experimental Features (Opt-In)** — Disabled by default under **Settings → Advanced → Experimental Features** and gated behind optional browser permissions (`tabs` / `alarms`): **Save Current Tab** to bookmarks from the popup, **Tab Collections** (`http:`/`https:` tab capture & restore), and a **Background Worker** for toolbar badge and reminder/RSS polling.
 - **Keyboard Navigation & Shortcuts** — Navigate groups, tiles, and search with the keyboard and view the built-in shortcut palette.
 - **Themes & Appearance** — Switch between Dark and Light modes, built-in seasonal themes (**Spring**, **Summer**, **Autumn**, **Winter**), or load custom CSS from a file or URL. Customize background images (file or URL, with automatic native WebP/JPEG downscaling up to `1920×1080` / `2 MB`), background dim overlay, header/footer and tile transparency, and independent tile/group sizes.
 - **Synchronization** — Sync bookmarks via built-in browser sync, Direct HTTP/HTTPS endpoints, or WebDAV (including **WebDAV Folder Sync** for config, custom widgets, backups, and background) with optional Secrets Vault credential encryption, `ETag` `If-Match` concurrency, permanent-delete tombstones, `dbuid`/stale-device conflict detection, per-part conflict resolution, and an interactive **Merge Wizard**.
@@ -49,6 +51,7 @@ Widgets can be placed in **Header**, **Left**, **Center**, **Right**, or **Foote
 | Shortcut palette | `footer` | Can be disabled |
 | Bookmarks count | `footer` | Can be disabled |
 | Storage usage | `disabled` | Optional local/sync storage meter |
+| Tab Collections | `disabled` | Experimental; auto-activated when a collection is created |
 
 ### Custom Widget Types
 
