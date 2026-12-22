@@ -2453,5 +2453,77 @@
   },
   "customWidgetUrlUpdatesAllBlocked": {
     "message": "Tous les widgets liés à une URL sont verrouillés contre les mises à jour."
+  },
+  "customWidgetShowInPopup": {
+    "message": "Afficher dans le popup de l’extension"
+  },
+  "popupOpenNewTab": {
+    "message": "Ouvrir un nouvel onglet"
+  },
+  "popupEmptyHint": {
+    "message": "Aucun widget épinglé dans le popup de la barre d’outils. Activez « Afficher dans le popup de l’extension » sur les widgets Recherche, Fuseaux horaires, Météo, RSS ou Notes dans Paramètres -> Widgets personnalisés."
+  },
+  "popupRemindersTitle": {
+    "message": "Rappels"
+  },
+  "popupDismissReminder": {
+    "message": "Ignorer"
+  },
+  "popupCategorySearch": {
+    "message": "Recherche"
+  },
+  "popupCategoryTimeZones": {
+    "message": "Fuseaux horaires"
+  },
+  "popupCategoryNotes": {
+    "message": "Tâches et rappels"
+  },
+  "popupCategoryWeather": {
+    "message": "Météo"
+  },
+  "popupCategoryRss": {
+    "message": "RSS / Atom"
+  },
+  "popupRssNewCount": {
+    "message": "{0} nouveaux"
+  },
+  "popupRssAllRead": {
+    "message": "À jour"
+  },
+  "notesEmpty": {
+    "message": "Aucune tâche ni rappel."
+  },
+  "notesTodoDone": {
+    "message": "Terminé"
+  },
+  "popupManageBtn": {
+    "message": "Personnaliser le popup"
+  },
+  "popupManageEmpty": {
+    "message": "Aucun widget personnalisé compatible trouvé. Ajoutez d’abord des widgets Recherche, Fuseaux horaires, Météo, RSS ou Notes dans les Paramètres."
+  },
+  "popupTabMain": {
+    "message": "Aperçu"
+  },
+  "popupSplitTabsTitle": {
+    "message": "Onglet séparé par catégorie"
+  },
+  "rssUnreadOnly": {
+    "message": "Non lus uniquement"
+  },
+  "rssSaveToBookmarks": {
+    "message": "Enregistrer dans les favoris"
+  },
+  "rssLockArticle": {
+    "message": "Verrouiller l’article"
+  },
+  "rssUnlockArticle": {
+    "message": "Déverrouiller l’article"
+  },
+  "syncCredentialsLockedShort": {
+    "message": "Les identifiants enregistrés sont verrouillés"
+  },
+  "syncCredentialsLockedTooltip": {
+    "message": "Ouvrez d’abord les paramètres et saisissez le mot de passe principal"
   }
 }

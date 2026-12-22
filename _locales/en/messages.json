@@ -2453,5 +2453,77 @@
   },
   "customWidgetUrlUpdatesAllBlocked": {
     "message": "All URL-linked widgets are locked against updates."
+  },
+  "customWidgetShowInPopup": {
+    "message": "Show in extension popup"
+  },
+  "popupOpenNewTab": {
+    "message": "Open New Tab"
+  },
+  "popupEmptyHint": {
+    "message": "No widgets pinned to the toolbar popup yet. Enable \"Show in extension popup\" on Search, TimeZone, Weather, RSS, or Notes widgets in Settings -> Custom Widgets."
+  },
+  "popupRemindersTitle": {
+    "message": "Reminders"
+  },
+  "popupDismissReminder": {
+    "message": "Dismiss"
+  },
+  "popupCategorySearch": {
+    "message": "Search"
+  },
+  "popupCategoryTimeZones": {
+    "message": "Time Zones"
+  },
+  "popupCategoryNotes": {
+    "message": "Tasks & Reminders"
+  },
+  "popupCategoryWeather": {
+    "message": "Weather"
+  },
+  "popupCategoryRss": {
+    "message": "RSS / Atom"
+  },
+  "popupRssNewCount": {
+    "message": "{0} new"
+  },
+  "popupRssAllRead": {
+    "message": "Up to date"
+  },
+  "notesEmpty": {
+    "message": "No todos or reminders."
+  },
+  "notesTodoDone": {
+    "message": "Done"
+  },
+  "popupManageBtn": {
+    "message": "Customize popup"
+  },
+  "popupManageEmpty": {
+    "message": "No eligible custom widgets found. Add Search, TimeZone, Weather, RSS, or Notes widgets in Settings first."
+  },
+  "popupTabMain": {
+    "message": "Overview"
+  },
+  "popupSplitTabsTitle": {
+    "message": "Separate tab per category"
+  },
+  "rssUnreadOnly": {
+    "message": "Unread only"
+  },
+  "rssSaveToBookmarks": {
+    "message": "Save to bookmarks"
+  },
+  "rssLockArticle": {
+    "message": "Lock article"
+  },
+  "rssUnlockArticle": {
+    "message": "Unlock article"
+  },
+  "syncCredentialsLockedShort": {
+    "message": "Saved credentials are locked"
+  },
+  "syncCredentialsLockedTooltip": {
+    "message": "Open settings and enter master password first"
   }
 }

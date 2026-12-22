@@ -77,6 +77,33 @@ function startActiveCustomWidgets(config) {
       void weatherWidgetMod.pollAllWeatherWidgets({ force: false });
     }
   }
+  void import("./action-badge.js").then(m => m.refreshActionBadgeFromStorage()).catch(() => {});
+}
+
+if (typeof chrome !== "undefined" && chrome.storage?.onChanged?.addListener) {
+  const BADGE_WATCH_KEYS = new Set([
+    "myspeeddial-widget-notes",
+    "myspeeddial-rss-cache",
+    "myspeeddial-rss-read",
+    "myspeeddial-caldav-notified"
+  ]);
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "local" || !changes) return;
+    let shouldRefresh = Object.keys(changes).some(k => BADGE_WATCH_KEYS.has(k));
+    if (!shouldRefresh && changes["myspeeddial-config"]) {
+      const oldApp = changes["myspeeddial-config"].oldValue?.appearance || {};
+      const newApp = changes["myspeeddial-config"].newValue?.appearance || {};
+      if (
+        JSON.stringify(oldApp.customWidgets || []) !== JSON.stringify(newApp.customWidgets || []) ||
+        JSON.stringify(oldApp.calendarSources || []) !== JSON.stringify(newApp.calendarSources || [])
+      ) {
+        shouldRefresh = true;
+      }
+    }
+    if (shouldRefresh) {
+      void import("./action-badge.js").then(m => m.refreshActionBadgeFromStorage()).catch(() => {});
+    }
+  });
 }
 
 // Make t global for modules that don't import it
@@ -592,6 +619,58 @@ export function updateShowDeletedButtonAppearance() {
 
   // Defer background startup work until after the first paint completes.
   scheduleAfterFirstPaint(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const requestedRssWidgetId = searchParams.get("openRssWidget");
+    const requestedWeatherWidgetId = searchParams.get("openWeatherWidget");
+    const requestedNotesWidgetId = searchParams.get("openNotesWidget");
+    if (requestedRssWidgetId || requestedWeatherWidgetId || requestedNotesWidgetId) {
+      try {
+        window.history?.replaceState?.(null, "", "newtab.html");
+      } catch {
+        // Ignore history errors
+      }
+      if (requestedRssWidgetId) {
+        void (async () => {
+          const [latestCfg, rssMod] = await Promise.all([
+            loadConfig(),
+            import("./widgets/rss-widget.js")
+          ]);
+          const list = Array.isArray(latestCfg?.appearance?.customWidgets) ? latestCfg.appearance.customWidgets : [];
+          const groups = rssMod.groupRssFeedWidgets(list);
+          const targetGroup = groups.find(g =>
+            g.representative?.id === requestedRssWidgetId || g.members.some(m => m.id === requestedRssWidgetId)
+          );
+          if (targetGroup) {
+            const barEl = document.querySelector(`.custom-rss-widget[data-widget-id="${CSS.escape(targetGroup.representative.id)}"]`);
+            await rssMod.openRssFeedModal(targetGroup, barEl);
+          }
+        })();
+      } else if (requestedWeatherWidgetId) {
+        void (async () => {
+          const [latestCfg, weatherMod] = await Promise.all([
+            loadConfig(),
+            import("./widgets/weather-widget.js")
+          ]);
+          const list = Array.isArray(latestCfg?.appearance?.customWidgets) ? latestCfg.appearance.customWidgets : [];
+          const targetWidget = list.find(w => w?.type === "weather" && w.id === requestedWeatherWidgetId);
+          if (targetWidget) {
+            const barEl = document.querySelector(`.custom-weather-widget[data-widget-id="${CSS.escape(targetWidget.id)}"]`);
+            weatherMod.openWeatherModal(barEl, targetWidget);
+          }
+        })();
+      } else if (requestedNotesWidgetId) {
+        void (async () => {
+          const [latestCfg, notesMod] = await Promise.all([
+            loadConfig(),
+            import("./widgets/notes-widget.js")
+          ]);
+          const list = Array.isArray(latestCfg?.appearance?.customWidgets) ? latestCfg.appearance.customWidgets : [];
+          if (list.some(w => w?.type === "notes" && w.id === requestedNotesWidgetId)) {
+            await notesMod.openNotesWidgetModal(requestedNotesWidgetId);
+          }
+        })();
+      }
+    }
     updateSettingsModalText();
     void updateFooter(null, { allowLazyLoad: true });
     setTimeout(() => {

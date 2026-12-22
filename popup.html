@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple SpeedDial</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark popup-body">
+  <header class="popup-header">
+    <div class="popup-title-row">
+      <img src="icons/icon-48.png" alt="" class="popup-logo">
+      <span class="popup-title" data-i18n="extensionName">Simple SpeedDial</span>
+    </div>
+    <div class="popup-header-actions">
+      <button type="button" id="popup-manage-btn" class="icon-btn" data-i18n-title="popupManageBtn" title="Customize popup">⚙️</button>
+      <button type="button" id="popup-open-newtab-btn" class="icon-btn" data-i18n="popupOpenNewTab">Open New Tab</button>
+    </div>
+  </header>
+
+  <nav id="popup-tabs" class="popup-tabs hidden" role="tablist"></nav>
+
+  <main id="popup-content" class="popup-content">
+    <section id="popup-manage-section" class="popup-section hidden"></section>
+    <section id="popup-reminders-section" class="popup-section hidden"></section>
+    <section id="popup-search-section" class="popup-section hidden"></section>
+    <section id="popup-timezone-section" class="popup-section hidden"></section>
+    <section id="popup-weather-section" class="popup-section hidden"></section>
+    <section id="popup-rss-section" class="popup-section hidden"></section>
+    <section id="popup-notes-section" class="popup-section hidden"></section>
+    <div id="popup-empty-state" class="popup-empty-state hidden">
+      <p data-i18n="popupEmptyHint">No widgets pinned to the toolbar popup yet. Enable "Show in extension popup" on Search, TimeZone, or Notes widgets in Settings → Custom Widgets.</p>
+      <button type="button" id="popup-empty-open-btn" class="icon-btn primary" data-i18n="popupOpenNewTab">Open New Tab</button>
+    </div>
+  </main>
+
+  <script type="module" src="newtab/popup.js"></script>
+</body>
+</html>

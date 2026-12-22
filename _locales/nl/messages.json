@@ -2453,5 +2453,77 @@
   },
   "customWidgetUrlUpdatesAllBlocked": {
     "message": "Alle URL-gekoppelde widgets zijn vergrendeld tegen updates."
+  },
+  "customWidgetShowInPopup": {
+    "message": "Weergeven in extensiepop-up"
+  },
+  "popupOpenNewTab": {
+    "message": "Nieuw tabblad openen"
+  },
+  "popupEmptyHint": {
+    "message": "Nog geen widgets vastgemaakt aan de werkbalkpop-up. Schakel \"Weergeven in extensiepop-up\" in bij Zoek-, Tijdzone-, Weer-, RSS- of Notitiewidgets in Instellingen -> Aangepaste widgets."
+  },
+  "popupRemindersTitle": {
+    "message": "Herinneringen"
+  },
+  "popupDismissReminder": {
+    "message": "Sluiten"
+  },
+  "popupCategorySearch": {
+    "message": "Zoeken"
+  },
+  "popupCategoryTimeZones": {
+    "message": "Tijdzones"
+  },
+  "popupCategoryNotes": {
+    "message": "Taken en herinneringen"
+  },
+  "popupCategoryWeather": {
+    "message": "Weer"
+  },
+  "popupCategoryRss": {
+    "message": "RSS / Atom"
+  },
+  "popupRssNewCount": {
+    "message": "{0} nieuw"
+  },
+  "popupRssAllRead": {
+    "message": "Bijgewerkt"
+  },
+  "notesEmpty": {
+    "message": "Geen taken of herinneringen."
+  },
+  "notesTodoDone": {
+    "message": "Voltooid"
+  },
+  "popupManageBtn": {
+    "message": "Pop-up aanpassen"
+  },
+  "popupManageEmpty": {
+    "message": "Geen geschikte aangepaste widgets gevonden. Voeg eerst Zoek-, Tijdzone-, Weer-, RSS- of Notitiewidgets toe in Instellingen."
+  },
+  "popupTabMain": {
+    "message": "Overzicht"
+  },
+  "popupSplitTabsTitle": {
+    "message": "Apart tabblad per categorie"
+  },
+  "rssUnreadOnly": {
+    "message": "Alleen ongelezen"
+  },
+  "rssSaveToBookmarks": {
+    "message": "Opslaan in bladwijzers"
+  },
+  "rssLockArticle": {
+    "message": "Artikel vergrendelen"
+  },
+  "rssUnlockArticle": {
+    "message": "Artikel ontgrendelen"
+  },
+  "syncCredentialsLockedShort": {
+    "message": "Opgeslagen inloggegevens zijn vergrendeld"
+  },
+  "syncCredentialsLockedTooltip": {
+    "message": "Open eerst de instellingen en voer het hoofdwachtwoord in"
   }
 }

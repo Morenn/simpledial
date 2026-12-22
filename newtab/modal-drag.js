@@ -57,12 +57,17 @@ export function clampModalDragOffset({
   };
 }
 
+const activeDragCancelListeners = new Set();
+
 export function resetModalPosition(modalEl) {
   if (!modalEl) return;
   const contents = (modalEl.classList?.contains("modal-content") || modalEl.classList?.contains("stack-popover-card"))
     ? [modalEl]
     : [...modalEl.querySelectorAll(".modal-content, .stack-popover-card")];
   for (const content of contents) {
+    for (const cancelActive of activeDragCancelListeners) {
+      cancelActive(content);
+    }
     if (content.style.transform) content.style.transform = "";
     if (content.classList.contains("is-dragging")) {
       content.classList.remove("is-dragging");
@@ -92,6 +97,20 @@ export function initDraggableModals() {
 
   let activeDrag = null;
   let suppressNextBackdropClick = false;
+
+  activeDragCancelListeners.add((resetContent) => {
+    if (!activeDrag || activeDrag.modalContent !== resetContent) return;
+    try {
+      if (activeDrag.handle.hasPointerCapture?.(activeDrag.pointerId)) {
+        activeDrag.handle.releasePointerCapture(activeDrag.pointerId);
+      }
+    } catch {
+      // Ignore if pointer capture already released
+    }
+    activeDrag = null;
+    suppressNextBackdropClick = false;
+    document.body?.classList?.remove("modal-dragging");
+  });
 
   const findHandle = (target, event = null) => {
     if (!(target instanceof Element)) return null;

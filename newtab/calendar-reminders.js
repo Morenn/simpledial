@@ -31,7 +31,7 @@ function updateNotifiedStorage(mutator) {
   return run;
 }
 
-async function dismissCalendarReminder(reminder) {
+export async function dismissCalendarReminder(reminder) {
   if (!reminder?.key) return;
   await updateNotifiedStorage((current) => {
     current[reminder.key] = reminder.triggerMs;
@@ -95,6 +95,58 @@ function showCalendarReminderToast(reminder) {
   host.appendChild(toast);
 }
 
+export async function getDueCalendarReminders({ prune = true } = {}) {
+  if (typeof chrome === "undefined" || !chrome.storage?.local) return [];
+  const config = await loadConfig();
+  const sources = Array.isArray(config?.appearance?.calendarSources)
+    ? config.appearance.calendarSources
+    : [];
+  const reminderSources = sources.filter(
+    (s) =>
+      s &&
+      (s.type === "caldav" || s.type === "webcal") &&
+      (Boolean(s.url) || Boolean(s.privateUrl)) &&
+      s.enabled !== false &&
+      (s.enableReminders !== undefined ? Boolean(s.enableReminders) : s.type === "caldav"),
+  );
+  if (reminderSources.length === 0) return [];
+
+  const nowMs = Date.now();
+  const rangeStartMs = nowMs - EXTERNAL_REMINDER_PAST_MS;
+  const rangeEndMs = nowMs + EXTERNAL_REMINDER_FUTURE_MS;
+
+  const events = await loadExternalCalendarEvents({
+    sources: reminderSources,
+    rangeStartMs,
+    rangeEndMs,
+    nowMs,
+  });
+  const storedNotified = await chrome.storage.local.get(CALDAV_NOTIFIED_KEY);
+
+  const notifiedMap = storedNotified?.[CALDAV_NOTIFIED_KEY] || {};
+  const { dueReminders, changed } = findDueExternalCalendarReminders(
+    events,
+    notifiedMap,
+    nowMs,
+  );
+
+  if (prune && changed) {
+    await updateNotifiedStorage((current) => {
+      const minTriggerMs = nowMs - EXTERNAL_REMINDER_PAST_MS;
+      let mutated = false;
+      for (const [key, ts] of Object.entries(current)) {
+        if (!Number.isFinite(Number(ts)) || Number(ts) < minTriggerMs) {
+          delete current[key];
+          mutated = true;
+        }
+      }
+      return mutated;
+    });
+  }
+
+  return dueReminders;
+}
+
 /**
  * Pull CalDAV events in [-1 day, +7 days], show bottom-right toast notifications for any due
  * or missed reminders within that window, and prune older entries from storage.
@@ -103,56 +155,12 @@ export async function checkDueCalendarReminders() {
   if (checkInFlight || typeof chrome === "undefined" || !chrome.storage?.local) return;
   checkInFlight = true;
   try {
-    const config = await loadConfig();
-    const sources = Array.isArray(config?.appearance?.calendarSources)
-      ? config.appearance.calendarSources
-      : [];
-    const reminderSources = sources.filter(
-      (s) =>
-        s &&
-        (s.type === "caldav" || s.type === "webcal") &&
-        (Boolean(s.url) || Boolean(s.privateUrl)) &&
-        s.enabled !== false &&
-        (s.enableReminders !== undefined ? Boolean(s.enableReminders) : s.type === "caldav"),
-    );
-    if (reminderSources.length === 0) return;
-
-    const nowMs = Date.now();
-    const rangeStartMs = nowMs - EXTERNAL_REMINDER_PAST_MS;
-    const rangeEndMs = nowMs + EXTERNAL_REMINDER_FUTURE_MS;
-
-    const [events, storedNotified] = await Promise.all([
-      loadExternalCalendarEvents({
-        sources: reminderSources,
-        rangeStartMs,
-        rangeEndMs,
-        nowMs,
-      }),
-      chrome.storage.local.get(CALDAV_NOTIFIED_KEY),
-    ]);
-
-    const notifiedMap = storedNotified?.[CALDAV_NOTIFIED_KEY] || {};
-    const { dueReminders, prunedNotifiedMap, changed } = findDueExternalCalendarReminders(
-      events,
-      notifiedMap,
-      nowMs,
-    );
-
+    const dueReminders = await getDueCalendarReminders({ prune: true });
     for (const reminder of dueReminders) {
       showCalendarReminderToast(reminder);
     }
-    if (changed) {
-      await updateNotifiedStorage((current) => {
-        const minTriggerMs = nowMs - EXTERNAL_REMINDER_PAST_MS;
-        let mutated = false;
-        for (const [key, ts] of Object.entries(current)) {
-          if (!Number.isFinite(Number(ts)) || Number(ts) < minTriggerMs) {
-            delete current[key];
-            mutated = true;
-          }
-        }
-        return mutated;
-      });
+    if (dueReminders.length > 0) {
+      void import("./action-badge.js").then(m => m.refreshActionBadgeFromStorage()).catch(() => {});
     }
   } finally {
     checkInFlight = false;

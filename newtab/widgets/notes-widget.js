@@ -173,6 +173,18 @@ function ensureNotesStorageSyncListener() {
     for (const w of activeNotesWidgets) {
       refreshNotesWidgetDom(w.id);
     }
+    if (typeof document !== "undefined") {
+      const host = document.getElementById("notes-reminder-toast-host");
+      if (host) {
+        const stillDueIds = new Set(findDueNoteReminders(notesDataCache, Date.now()).map(d => d.todo?.id).filter(Boolean));
+        for (const node of Array.from(host.children)) {
+          const todoId = node?.dataset?.todoId;
+          if (todoId && !stillDueIds.has(todoId)) {
+            node.remove();
+          }
+        }
+      }
+    }
     if (activeModalWidgetId) {
       renderNotesModalContent(activeModalWidgetId);
     }
@@ -297,8 +309,13 @@ function showDueReminderToast(widget, entryId, entryTitle, todo) {
     document.body.appendChild(host);
   }
 
+  if (Array.from(host.children).some(node => node?.dataset?.todoId === todo.id)) {
+    return;
+  }
+
   const toast = document.createElement("div");
   toast.className = "notes-reminder-toast";
+  toast.dataset.todoId = todo.id;
 
   const title = document.createElement("div");
   title.className = "notes-reminder-toast-title";
@@ -326,7 +343,7 @@ function showDueReminderToast(widget, entryId, entryTitle, todo) {
   doneBtn.textContent = `✓ ${t("notesDoneBtn") || "Done"}`;
   doneBtn.addEventListener("click", async () => {
     await updateNotesData(widget.id, data =>
-      mutateTodoInEntry(data, entryId, todo.id, item => ({ ...item, done: true }))
+      mutateTodoInEntry(data, entryId, todo.id, item => ({ ...item, done: true, notified: true }))
     );
     toast.remove();
   });
@@ -355,7 +372,12 @@ function showDueReminderToast(widget, entryId, entryTitle, todo) {
   dismissBtn.type = "button";
   dismissBtn.className = "icon-btn";
   dismissBtn.textContent = "✕";
-  dismissBtn.addEventListener("click", () => toast.remove());
+  dismissBtn.addEventListener("click", async () => {
+    await updateNotesData(widget.id, data =>
+      mutateTodoInEntry(data, entryId, todo.id, item => ({ ...item, notified: true }))
+    );
+    toast.remove();
+  });
 
   actions.append(openBtn, doneBtn, snoozeBtn, dismissBtn);
   toast.append(title, body, actions);
@@ -369,28 +391,14 @@ export function checkDueNoteReminders() {
     if (dueList.length === 0) return;
 
     const byWidgetId = new Map(activeNotesWidgets.map(w => [w.id, w]));
-    const dueTodoIdsByWidget = new Map();
     for (const { widgetId, entryId, entryTitle, todo } of dueList) {
-      if (!dueTodoIdsByWidget.has(widgetId)) dueTodoIdsByWidget.set(widgetId, new Set());
-      dueTodoIdsByWidget.get(widgetId).add(todo.id);
       const widget = byWidgetId.get(widgetId);
       if (widget && widget.space !== "disabled") {
         showDueReminderToast(widget, entryId, entryTitle, todo);
       }
     }
 
-    for (const [widgetId, todoIds] of dueTodoIdsByWidget.entries()) {
-      const data = getNotesDataSync(widgetId);
-      data.entries = data.entries.map(entry => ({
-        ...entry,
-        todos: entry.todos.map(item => todoIds.has(item.id) ? { ...item, notified: true } : item)
-      }));
-      refreshNotesWidgetDom(widgetId);
-      if (activeModalWidgetId === widgetId) {
-        renderNotesModalContent(widgetId);
-      }
-    }
-    await persistNotesStore();
+    void import("../action-badge.js").then(m => m.refreshActionBadgeFromStorage()).catch(() => {});
   };
   const task = notesWriteQueue.then(run, run);
   notesWriteQueue = task.catch(() => {});

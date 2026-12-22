@@ -2453,5 +2453,77 @@
   },
   "customWidgetUrlUpdatesAllBlocked": {
     "message": "Alle URL-verknüpften Widgets sind gegen Updates gesperrt."
+  },
+  "customWidgetShowInPopup": {
+    "message": "Im Erweiterungs-Popup anzeigen"
+  },
+  "popupOpenNewTab": {
+    "message": "Neuen Tab öffnen"
+  },
+  "popupEmptyHint": {
+    "message": "Noch keine Widgets im Symbolleisten-Popup angeheftet. Aktivieren Sie „Im Erweiterungs-Popup anzeigen“ bei Suche-, Zeitzonen-, Wetter-, RSS- oder Notiz-Widgets unter Einstellungen -> Benutzerdefinierte Widgets."
+  },
+  "popupRemindersTitle": {
+    "message": "Erinnerungen"
+  },
+  "popupDismissReminder": {
+    "message": "Verwerfen"
+  },
+  "popupCategorySearch": {
+    "message": "Suche"
+  },
+  "popupCategoryTimeZones": {
+    "message": "Zeitzonen"
+  },
+  "popupCategoryNotes": {
+    "message": "Aufgaben & Erinnerungen"
+  },
+  "popupCategoryWeather": {
+    "message": "Wetter"
+  },
+  "popupCategoryRss": {
+    "message": "RSS / Atom"
+  },
+  "popupRssNewCount": {
+    "message": "{0} neu"
+  },
+  "popupRssAllRead": {
+    "message": "Aktuell"
+  },
+  "notesEmpty": {
+    "message": "Keine Aufgaben oder Erinnerungen."
+  },
+  "notesTodoDone": {
+    "message": "Erledigt"
+  },
+  "popupManageBtn": {
+    "message": "Popup anpassen"
+  },
+  "popupManageEmpty": {
+    "message": "Keine passenden benutzerdefinierten Widgets gefunden. Fügen Sie zuerst Suche-, Zeitzonen-, Wetter-, RSS- oder Notiz-Widgets in den Einstellungen hinzu."
+  },
+  "popupTabMain": {
+    "message": "Übersicht"
+  },
+  "popupSplitTabsTitle": {
+    "message": "Eigener Tab pro Kategorie"
+  },
+  "rssUnreadOnly": {
+    "message": "Nur ungelesene"
+  },
+  "rssSaveToBookmarks": {
+    "message": "In Lesezeichen speichern"
+  },
+  "rssLockArticle": {
+    "message": "Artikel sperren"
+  },
+  "rssUnlockArticle": {
+    "message": "Artikel entsperren"
+  },
+  "syncCredentialsLockedShort": {
+    "message": "Gespeicherte Zugangsdaten sind gesperrt"
+  },
+  "syncCredentialsLockedTooltip": {
+    "message": "Öffnen Sie zuerst die Einstellungen und geben Sie das Master-Passwort ein"
   }
 }

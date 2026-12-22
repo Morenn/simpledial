@@ -784,7 +784,17 @@ export function syncCustomSearchWidgetElements(customWidgets = [], autoRouteDefa
         if (!isValidCustomSearchUrlTemplate(targetWidget.urlTemplate)) return;
         if (targetWidget.mode === "json" && !isValidCustomSearchJsonTemplate(targetWidget.jsonTemplate)) return;
         const targetUrl = buildCustomSearchTargetUrl(targetWidget, targetValuesMap);
-        if (targetWidget.openInNewTab) {
+        if (document.body?.classList?.contains("popup-body")) {
+          const tabsApi = typeof browser !== "undefined" ? browser.tabs : chrome?.tabs;
+          if (tabsApi?.create) {
+            Promise.resolve(tabsApi.create({ url: targetUrl }))
+              .catch(() => window.open(targetUrl, "_blank", "noopener,noreferrer"))
+              .finally(() => window.close());
+          } else {
+            window.open(targetUrl, "_blank", "noopener,noreferrer");
+            window.close();
+          }
+        } else if (targetWidget.openInNewTab) {
           window.open(targetUrl, "_blank", "noopener,noreferrer");
         } else {
           window.location.href = targetUrl;

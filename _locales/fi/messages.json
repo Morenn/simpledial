@@ -2453,5 +2453,77 @@
   },
   "customWidgetUrlUpdatesAllBlocked": {
     "message": "Kaikki URL-linkitetyt widgetit on lukittu päivityksiltä."
+  },
+  "customWidgetShowInPopup": {
+    "message": "Näytä laajennuksen ponnahdusikkunassa"
+  },
+  "popupOpenNewTab": {
+    "message": "Avaa uusi välilehti"
+  },
+  "popupEmptyHint": {
+    "message": "Työkalupalkin ponnahdusikkunaan ei ole vielä kiinnitetty widgettejä. Ota käyttöön \"Näytä laajennuksen ponnahdusikkunassa\" Haku-, Aikavyöhyke-, Sää-, RSS- tai Muistiinpanot-widgeteissä kohdassa Asetukset -> Mukautetut widgetit."
+  },
+  "popupRemindersTitle": {
+    "message": "Muistutukset"
+  },
+  "popupDismissReminder": {
+    "message": "Ohita"
+  },
+  "popupCategorySearch": {
+    "message": "Haku"
+  },
+  "popupCategoryTimeZones": {
+    "message": "Aikavyöhykkeet"
+  },
+  "popupCategoryNotes": {
+    "message": "Tehtävät ja muistutukset"
+  },
+  "popupCategoryWeather": {
+    "message": "Sää"
+  },
+  "popupCategoryRss": {
+    "message": "RSS / Atom"
+  },
+  "popupRssNewCount": {
+    "message": "{0} uutta"
+  },
+  "popupRssAllRead": {
+    "message": "Ajan tasalla"
+  },
+  "notesEmpty": {
+    "message": "Ei tehtäviä tai muistutuksia."
+  },
+  "notesTodoDone": {
+    "message": "Valmis"
+  },
+  "popupManageBtn": {
+    "message": "Mukauta ponnahdusikkunaa"
+  },
+  "popupManageEmpty": {
+    "message": "Sopivia mukautettuja widgettejä ei löytynyt. Lisää ensin Haku-, Aikavyöhyke-, Sää-, RSS- tai Muistiinpanot-widgetit asetuksista."
+  },
+  "popupTabMain": {
+    "message": "Yleiskatsaus"
+  },
+  "popupSplitTabsTitle": {
+    "message": "Oma välilehti kategorialle"
+  },
+  "rssUnreadOnly": {
+    "message": "Vain lukemattomat"
+  },
+  "rssSaveToBookmarks": {
+    "message": "Tallenna kirjanmerkkeihin"
+  },
+  "rssLockArticle": {
+    "message": "Lukitse artikkeli"
+  },
+  "rssUnlockArticle": {
+    "message": "Avaa artikkelin lukitus"
+  },
+  "syncCredentialsLockedShort": {
+    "message": "Tallennetut tunnukset on lukittu"
+  },
+  "syncCredentialsLockedTooltip": {
+    "message": "Avaa ensin asetukset ja syötä pääsalasana"
   }
 }

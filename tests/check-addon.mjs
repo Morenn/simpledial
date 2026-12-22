@@ -46,6 +46,10 @@ for (const file of manifests) {
   if (!newTabPage || !(await stat(path.join(root, newTabPage))).isFile()) {
     throw new Error(`${file} references a missing new-tab page`);
   }
+  const popupPage = manifest.action?.default_popup;
+  if (popupPage && !(await stat(path.join(root, popupPage))).isFile()) {
+    throw new Error(`${file} references a missing popup page: ${popupPage}`);
+  }
   for (const iconPath of Object.values(manifest.icons || {})) {
     if (!(await stat(path.join(root, iconPath))).isFile()) {
       throw new Error(`${file} references a missing icon: ${iconPath}`);

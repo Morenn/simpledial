@@ -245,14 +245,16 @@ export function serializeCustomWidgetsExport(widgets = [], {
           type: "timezone",
           timeZones: normalizeCustomTimeZones(w.timeZones),
           showSeconds: !!w.showSeconds,
-          use24Hour: w.use24Hour !== false
+          use24Hour: w.use24Hour !== false,
+          ...(w.showInPopup ? { showInPopup: true } : {})
         };
       }
       if (w?.type === "notes") {
         return {
           ...base,
           type: "notes",
-          compactMode: !!w.compactMode
+          compactMode: !!w.compactMode,
+          ...(w.showInPopup ? { showInPopup: true } : {})
         };
       }
       if (w?.type === "rss-feed") {
@@ -263,7 +265,8 @@ export function serializeCustomWidgetsExport(widgets = [], {
           feedUrl: isValidRssFeedUrl(w.feedUrl) ? w.feedUrl.trim() : "",
           refreshMinutes: normalizeRssRefreshMinutes(w.refreshMinutes),
           maxItems: normalizeRssMaxItems(w.maxItems),
-          groupName: typeof w.groupName === "string" ? w.groupName.trim() : ""
+          groupName: typeof w.groupName === "string" ? w.groupName.trim() : "",
+          ...(w.showInPopup ? { showInPopup: true } : {})
         };
       }
       if (w?.type === "weather") {
@@ -280,7 +283,8 @@ export function serializeCustomWidgetsExport(widgets = [], {
           unit: normalizeWeatherUnit(w.unit),
           refreshMinutes: normalizeWeatherRefreshMinutes(w.refreshMinutes),
           apiKey: includeSecrets && hasKey && !w.apiKey.startsWith("enc:v1:") ? w.apiKey : "",
-          ...(hasKey ? { hadSecret: true } : {})
+          ...(hasKey ? { hadSecret: true } : {}),
+          ...(w.showInPopup ? { showInPopup: true } : {})
         };
       }
       if (w?.type === "rest-status") {
@@ -318,7 +322,8 @@ export function serializeCustomWidgetsExport(widgets = [], {
         variables: normalizeCustomWidgetVariables(w),
         groupName: typeof w?.groupName === "string" ? w.groupName.trim() : "",
         isDefault: !!w?.isDefault,
-        routePrefixes: normalizeCustomSearchRoutePrefixes(w?.routePrefixes)
+        routePrefixes: normalizeCustomSearchRoutePrefixes(w?.routePrefixes),
+        ...(w?.showInPopup ? { showInPopup: true } : {})
       };
     })
   };
@@ -387,6 +392,7 @@ export function parseImportedCustomWidgets(parsed) {
         icon: emoji.slice(0, 4),
         customIcon,
         compactMode: !!raw.compactMode,
+        showInPopup: !!raw.showInPopup,
         space: VALID_WIDGET_SPACES.has(raw.space) ? raw.space : "right",
         align: VALID_WIDGET_ALIGNS.has(raw.align) ? raw.align : "auto",
         newRow: !!raw.newRow,
@@ -413,6 +419,7 @@ export function parseImportedCustomWidgets(parsed) {
         refreshMinutes: normalizeRssRefreshMinutes(raw.refreshMinutes),
         maxItems: normalizeRssMaxItems(raw.maxItems),
         groupName: typeof raw.groupName === "string" ? raw.groupName.trim() : "",
+        showInPopup: !!raw.showInPopup,
         space: VALID_WIDGET_SPACES.has(raw.space) ? raw.space : "left",
         align: VALID_WIDGET_ALIGNS.has(raw.align) ? raw.align : "auto",
         newRow: !!raw.newRow,
@@ -444,6 +451,7 @@ export function parseImportedCustomWidgets(parsed) {
         unit: normalizeWeatherUnit(raw.unit),
         refreshMinutes: normalizeWeatherRefreshMinutes(raw.refreshMinutes),
         apiKey: typeof raw.apiKey === "string" && !raw.apiKey.startsWith("enc:v1:") ? raw.apiKey : "",
+        showInPopup: !!raw.showInPopup,
         space: VALID_WIDGET_SPACES.has(raw.space) ? raw.space : "left",
         align: VALID_WIDGET_ALIGNS.has(raw.align) ? raw.align : "auto",
         newRow: !!raw.newRow,
@@ -511,6 +519,7 @@ export function parseImportedCustomWidgets(parsed) {
         timeZones,
         showSeconds: !!raw.showSeconds,
         use24Hour: raw.use24Hour !== false,
+        showInPopup: !!raw.showInPopup,
         space: VALID_WIDGET_SPACES.has(raw.space) ? raw.space : "right",
         align: VALID_WIDGET_ALIGNS.has(raw.align) ? raw.align : "auto",
         newRow: !!raw.newRow,
@@ -544,6 +553,7 @@ export function parseImportedCustomWidgets(parsed) {
       urlTemplate,
       jsonTemplate: mode === "json" ? jsonTemplate : "",
       openInNewTab: !!raw.openInNewTab,
+      showInPopup: !!raw.showInPopup,
       variables: normalizeCustomWidgetVariables(raw),
       groupName: typeof raw.groupName === "string" ? raw.groupName.trim() : "",
       isDefault: !!raw.isDefault,
@@ -588,6 +598,7 @@ export function applyCustomWidgetUpdate(existingWidget, incomingWidget, sourceUr
     space: VALID_WIDGET_SPACES.has(existingWidget?.space) ? existingWidget.space : incomingWidget.space,
     align: VALID_WIDGET_ALIGNS.has(existingWidget?.align) ? existingWidget.align : incomingWidget.align,
     newRow: typeof existingWidget?.newRow === "boolean" ? existingWidget.newRow : !!incomingWidget.newRow,
+    showInPopup: typeof existingWidget?.showInPopup === "boolean" ? existingWidget.showInPopup : !!incomingWidget.showInPopup,
     ...(incomingWidget?.type === "custom-search"
       ? { routePrefixes: incomingPrefixes.length > 0 ? incomingPrefixes : existingPrefixes }
       : {}),

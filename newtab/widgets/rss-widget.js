@@ -6,6 +6,7 @@ import { openModal, closeModal } from "../modal-drag.js";
 
 const RSS_CACHE_KEY = "myspeeddial-rss-cache";
 const RSS_READ_KEY = "myspeeddial-rss-read";
+const RSS_LOCKED_KEY = "myspeeddial-rss-locked";
 const RSS_REQUEST_TIMEOUT_MS = 10000;
 const RSS_MAX_STORED_READ_IDS = 120;
 
@@ -14,20 +15,28 @@ let rssCacheLoadPromise = null;
 let rssCacheByWidget = {};
 let rssReadLoaded = false;
 let rssReadByWidget = {};
+let rssLockedByWidget = {};
 let rssPollingIntervalId = null;
 
 if (typeof chrome !== "undefined" && chrome.storage?.onChanged?.addListener) {
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
     let updated = false;
-    if (changes[RSS_CACHE_KEY]?.newValue && typeof changes[RSS_CACHE_KEY].newValue === "object") {
-      rssCacheByWidget = changes[RSS_CACHE_KEY].newValue;
+    if (Object.prototype.hasOwnProperty.call(changes, RSS_CACHE_KEY)) {
+      const val = changes[RSS_CACHE_KEY]?.newValue;
+      rssCacheByWidget = val && typeof val === "object" ? val : {};
       rssCacheLoaded = true;
       updated = true;
     }
-    if (changes[RSS_READ_KEY]?.newValue && typeof changes[RSS_READ_KEY].newValue === "object") {
-      rssReadByWidget = changes[RSS_READ_KEY].newValue;
+    if (Object.prototype.hasOwnProperty.call(changes, RSS_READ_KEY)) {
+      const val = changes[RSS_READ_KEY]?.newValue;
+      rssReadByWidget = val && typeof val === "object" ? val : {};
       rssReadLoaded = true;
+      updated = true;
+    }
+    if (Object.prototype.hasOwnProperty.call(changes, RSS_LOCKED_KEY)) {
+      const val = changes[RSS_LOCKED_KEY]?.newValue;
+      rssLockedByWidget = val && typeof val === "object" ? val : {};
       updated = true;
     }
     if (updated && typeof document !== "undefined") {
@@ -262,12 +271,15 @@ async function ensureRssCacheLoaded() {
   rssCacheLoadPromise = (async () => {
     if (typeof chrome !== "undefined" && chrome.storage?.local) {
       try {
-        const res = await chrome.storage.local.get([RSS_CACHE_KEY, RSS_READ_KEY]);
+        const res = await chrome.storage.local.get([RSS_CACHE_KEY, RSS_READ_KEY, RSS_LOCKED_KEY]);
         if (res?.[RSS_CACHE_KEY] && typeof res[RSS_CACHE_KEY] === "object") {
           rssCacheByWidget = res[RSS_CACHE_KEY];
         }
         if (res?.[RSS_READ_KEY] && typeof res[RSS_READ_KEY] === "object") {
           rssReadByWidget = res[RSS_READ_KEY];
+        }
+        if (res?.[RSS_LOCKED_KEY] && typeof res[RSS_LOCKED_KEY] === "object") {
+          rssLockedByWidget = res[RSS_LOCKED_KEY];
         }
         rssReadLoaded = true;
         rssCacheLoaded = true;
@@ -302,6 +314,70 @@ async function persistRssReadState() {
       // ignore
     }
   }
+}
+
+async function persistRssLockedState() {
+  if (typeof chrome !== "undefined" && chrome.storage?.local) {
+    try {
+      await chrome.storage.local.set({ [RSS_LOCKED_KEY]: rssLockedByWidget });
+    } catch {
+      // ignore
+    }
+  }
+}
+
+function getLockedMapForWidget(widgetId) {
+  const list = rssLockedByWidget[widgetId];
+  const map = new Map();
+  if (Array.isArray(list)) {
+    for (const entry of list) {
+      if (entry && typeof entry.id === "string" && entry.id) {
+        map.set(entry.id, entry);
+      }
+    }
+  }
+  return map;
+}
+
+let rssLockedQueue = Promise.resolve();
+
+function enqueueRssLockedTask(fn) {
+  const task = rssLockedQueue.then(fn, fn);
+  rssLockedQueue = task.catch(() => {});
+  return task;
+}
+
+export function toggleRssItemLocked(widgetId, item) {
+  if (!widgetId || !item?.id) return Promise.resolve(false);
+  return enqueueRssLockedTask(async () => {
+    await ensureRssCacheLoaded();
+    if (typeof chrome !== "undefined" && chrome.storage?.local) {
+      try {
+        const res = await chrome.storage.local.get(RSS_LOCKED_KEY);
+        if (res?.[RSS_LOCKED_KEY] && typeof res[RSS_LOCKED_KEY] === "object") {
+          rssLockedByWidget = res[RSS_LOCKED_KEY];
+        }
+      } catch {
+        // ignore
+      }
+    }
+    const prev = Array.isArray(rssLockedByWidget[widgetId]) ? rssLockedByWidget[widgetId] : [];
+    const exists = prev.some(entry => entry?.id === item.id);
+    if (exists) {
+      rssLockedByWidget[widgetId] = prev.filter(entry => entry?.id !== item.id);
+    } else {
+      const snapshot = {
+        id: item.id,
+        title: String(item.title || ""),
+        link: String(item.link || ""),
+        publishedAt: Number(item.publishedAt) || 0,
+        lockedAt: Date.now()
+      };
+      rssLockedByWidget[widgetId] = [snapshot, ...prev];
+    }
+    await persistRssLockedState();
+    return !exists;
+  });
 }
 
 function getReadSetForWidget(widgetId) {
@@ -374,14 +450,17 @@ export function markAllRssItemsRead(widgets = []) {
     await refreshRssReadFromStorage({ includeCache: missingCache });
     let changed = false;
     for (const w of widgets) {
+      if (!w?.id) continue;
       const cache = rssCacheByWidget[w.id];
-      const items = Array.isArray(cache?.items) ? cache.items : [];
-      if (items.length === 0) continue;
+      const cachedIds = Array.isArray(cache?.items) ? cache.items.map(i => i?.id).filter(Boolean) : [];
+      const lockedIds = Array.from(getLockedMapForWidget(w.id).keys());
+      const allIds = [...new Set([...cachedIds, ...lockedIds])];
+      if (allIds.length === 0) continue;
       const prev = Array.isArray(rssReadByWidget[w.id]) ? rssReadByWidget[w.id] : [];
       const prevSet = new Set(prev);
-      const hasNew = items.some(i => i?.id && !prevSet.has(i.id));
+      const hasNew = allIds.some(id => !prevSet.has(id));
       if (!hasNew) continue;
-      const merged = [...new Set([...items.map(i => i.id), ...prev])].slice(0, RSS_MAX_STORED_READ_IDS);
+      const merged = [...new Set([...allIds, ...prev])].slice(0, Math.max(RSS_MAX_STORED_READ_IDS, allIds.length));
       rssReadByWidget[w.id] = merged;
       changed = true;
     }
@@ -400,6 +479,7 @@ export async function pruneRssStorageForWidgets(activeWidgets = []) {
   );
   let cacheChanged = false;
   let readChanged = false;
+  let lockedChanged = false;
   for (const id of Object.keys(rssCacheByWidget)) {
     if (!activeIds.has(id)) {
       delete rssCacheByWidget[id];
@@ -412,9 +492,16 @@ export async function pruneRssStorageForWidgets(activeWidgets = []) {
       readChanged = true;
     }
   }
+  for (const id of Object.keys(rssLockedByWidget)) {
+    if (!activeIds.has(id)) {
+      delete rssLockedByWidget[id];
+      lockedChanged = true;
+    }
+  }
   if (cacheChanged) await persistRssCache();
   if (readChanged) await persistRssReadState();
-  return cacheChanged || readChanged;
+  if (lockedChanged) await persistRssLockedState();
+  return cacheChanged || readChanged || lockedChanged;
 }
 
 export async function requestRssFeedPermission(feedUrl) {
@@ -467,14 +554,37 @@ export async function fetchRssFeedWidget(widget) {
 
 function getWidgetItemsWithReadState(widget) {
   const cache = rssCacheByWidget[widget.id];
-  const items = Array.isArray(cache?.items) ? cache.items : [];
+  const cachedItems = Array.isArray(cache?.items) ? cache.items : [];
   const readSet = getReadSetForWidget(widget.id);
-  return items.map(item => ({
-    ...item,
-    widgetId: widget.id,
-    widgetName: widget.name || cache?.feedTitle || "Feed",
-    read: readSet.has(item.id)
-  }));
+  const lockedMap = getLockedMapForWidget(widget.id);
+  const seenIds = new Set();
+  const merged = [];
+
+  for (const item of cachedItems) {
+    if (!item?.id || seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    merged.push({
+      ...item,
+      widgetId: widget.id,
+      widgetName: widget.name || cache?.feedTitle || "Feed",
+      read: readSet.has(item.id),
+      locked: lockedMap.has(item.id)
+    });
+  }
+
+  for (const lockedItem of lockedMap.values()) {
+    if (!lockedItem?.id || seenIds.has(lockedItem.id)) continue;
+    seenIds.add(lockedItem.id);
+    merged.push({
+      ...lockedItem,
+      widgetId: widget.id,
+      widgetName: widget.name || cache?.feedTitle || "Feed",
+      read: readSet.has(lockedItem.id),
+      locked: true
+    });
+  }
+
+  return merged;
 }
 
 function updateRssBarDom(barEl, groupEntry) {
@@ -539,10 +649,19 @@ function formatRelativeFeedTime(ms) {
   return `${Math.floor(diffHours / 24)}d`;
 }
 
-export function filterRssModalItems(items = [], query = "") {
+export function sortRssModalItems(items = []) {
+  return [...(Array.isArray(items) ? items : [])].sort((a, b) => {
+    const lockedDiff = Number(!!b?.locked) - Number(!!a?.locked);
+    if (lockedDiff !== 0) return lockedDiff;
+    return (b?.publishedAt || 0) - (a?.publishedAt || 0);
+  });
+}
+
+export function filterRssModalItems(items = [], query = "", { unreadOnly = false } = {}) {
   const q = String(query || "").trim().toLowerCase();
-  if (!q) return Array.isArray(items) ? items : [];
   return (Array.isArray(items) ? items : []).filter(item => {
+    if (unreadOnly && item?.read) return false;
+    if (!q) return true;
     const title = String(item?.title || "").toLowerCase();
     const widgetName = String(item?.widgetName || "").toLowerCase();
     const link = String(item?.link || "").toLowerCase();
@@ -575,6 +694,7 @@ function ensureRssModalElement() {
       <div class="rss-modal-search">
         <input type="text" class="rss-modal-search-input" autocomplete="off" spellcheck="false" />
         <button type="button" class="icon-btn rss-modal-search-clear hidden" aria-label="Clear">✕</button>
+        <button type="button" class="icon-btn rss-unread-filter-btn"></button>
       </div>
       <div class="rss-modal-list"></div>
     </div>
@@ -609,10 +729,12 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
   const titleText = groupEntry.groupName || rep.name || "Feed";
   let activeFilterWidgetId = "all";
   let searchQuery = "";
+  let unreadOnly = false;
 
   const iconEl = modal.querySelector(".rss-modal-icon");
   const titleEl = modal.querySelector(".rss-modal-title");
   const unreadBadge = modal.querySelector(".rss-modal-unread-badge");
+  const unreadFilterBtn = modal.querySelector(".rss-unread-filter-btn");
   const markAllBtn = modal.querySelector(".rss-mark-all-btn");
   const refreshBtn = modal.querySelector(".rss-refresh-btn");
   const tabsEl = modal.querySelector(".rss-modal-tabs");
@@ -625,6 +747,11 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
     iconEl.appendChild(createCustomWidgetIconElement(rep));
   }
   if (titleEl) titleEl.textContent = titleText;
+  if (unreadFilterBtn) {
+    unreadFilterBtn.textContent = t("rssUnreadOnly") || "Unread only";
+    unreadFilterBtn.classList.remove("active");
+    unreadFilterBtn.setAttribute("aria-pressed", "false");
+  }
   if (markAllBtn) markAllBtn.textContent = t("rssMarkAllRead") || "Mark all read";
   if (searchInput) {
     const placeholder = t("rssSearchPlaceholder") || "Search articles...";
@@ -644,8 +771,7 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
       if (activeFilterWidgetId !== "all" && w.id !== activeFilterWidgetId) continue;
       rawItems.push(...getWidgetItemsWithReadState(w));
     }
-    rawItems.sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
-    const items = filterRssModalItems(rawItems, searchQuery);
+    const items = filterRssModalItems(sortRssModalItems(rawItems), searchQuery, { unreadOnly });
 
     const totalUnread = groupEntry.members.reduce(
       (sum, w) => sum + getWidgetItemsWithReadState(w).filter(i => !i.read).length,
@@ -710,7 +836,7 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
       if (!needsPermission) {
         const empty = document.createElement("div");
         empty.className = "rss-modal-empty";
-        empty.textContent = searchQuery.trim()
+        empty.textContent = (searchQuery.trim() || unreadOnly)
           ? (t("rssNoSearchResults") || "No matching articles.")
           : (t("rssEmpty") || "No articles available.");
         listEl.appendChild(empty);
@@ -720,12 +846,14 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
 
     for (const item of items) {
       const row = document.createElement("div");
-      row.className = "rss-modal-item" + (item.read ? " is-read" : " is-unread");
+      row.className = "rss-modal-item" + (item.read ? " is-read" : " is-unread") + (item.locked ? " is-locked" : "");
 
-      const mainBtn = document.createElement("button");
-      mainBtn.type = "button";
-      mainBtn.className = "rss-item-main";
-      mainBtn.title = item.link;
+      const mainLink = document.createElement("a");
+      mainLink.className = "rss-item-main";
+      mainLink.href = isValidRssFeedUrl(item.link) ? item.link : "#";
+      mainLink.target = "_blank";
+      mainLink.rel = "noopener noreferrer";
+      mainLink.title = item.link;
 
       const dot = document.createElement("span");
       dot.className = "rss-item-dot";
@@ -741,26 +869,119 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
         ? (timeStr ? `${item.widgetName} · ${timeStr}` : item.widgetName)
         : timeStr;
 
-      mainBtn.append(dot, titleSpan, meta);
-      mainBtn.addEventListener("click", async () => {
-        await markRssItemRead(item.widgetId, item.id);
-        updateRssBarDom(barEl, groupEntry);
-        renderModalBody();
-        window.open(item.link, "_blank", "noopener,noreferrer");
+      mainLink.append(dot, titleSpan, meta);
+      const handleOpenMarkRead = () => {
+        void markRssItemRead(item.widgetId, item.id).then(() => {
+          updateRssBarDom(barEl, groupEntry);
+          renderModalBody();
+        });
+      };
+      mainLink.addEventListener("click", (e) => {
+        if (!isValidRssFeedUrl(item.link)) {
+          e.preventDefault();
+          return;
+        }
+        handleOpenMarkRead();
+      });
+      mainLink.addEventListener("auxclick", (e) => {
+        if (e.button !== 1) return;
+        if (!isValidRssFeedUrl(item.link)) {
+          e.preventDefault();
+          return;
+        }
+        handleOpenMarkRead();
+      });
+
+      const lockWrap = document.createElement("div");
+      lockWrap.className = "rss-item-lock-wrap";
+      let closeDialTimer = 0;
+      const openDialMenu = () => {
+        if (closeDialTimer) {
+          clearTimeout(closeDialTimer);
+          closeDialTimer = 0;
+        }
+        for (const other of listEl.querySelectorAll(".rss-item-lock-wrap.is-open")) {
+          if (other !== lockWrap) other.classList.remove("is-open");
+        }
+        lockWrap.classList.add("is-open");
+      };
+      const scheduleCloseDialMenu = () => {
+        if (closeDialTimer) clearTimeout(closeDialTimer);
+        closeDialTimer = setTimeout(() => {
+          closeDialTimer = 0;
+          lockWrap.classList.remove("is-open");
+        }, 350);
+      };
+      lockWrap.addEventListener("pointerenter", openDialMenu);
+      lockWrap.addEventListener("focusin", openDialMenu);
+      lockWrap.addEventListener("pointerleave", scheduleCloseDialMenu);
+      lockWrap.addEventListener("focusout", (e) => {
+        if (!lockWrap.contains(e.relatedTarget)) {
+          scheduleCloseDialMenu();
+        }
+      });
+
+      const lockBtn = document.createElement("button");
+      lockBtn.type = "button";
+      lockBtn.className = `rss-item-lock-btn${item.locked ? " is-locked" : ""}`;
+      lockBtn.textContent = item.locked ? "🔒" : "⋯";
+      lockBtn.title = item.locked ? (t("rssUnlockArticle") || "Unlock article") : (t("moreActions") || "More actions");
+      lockBtn.setAttribute("aria-label", lockBtn.title);
+
+      const lockMenu = document.createElement("div");
+      lockMenu.className = "rss-item-lock-menu";
+
+      const saveBookmarkBtn = document.createElement("button");
+      saveBookmarkBtn.type = "button";
+      saveBookmarkBtn.className = "rss-item-lock-option rss-dial-top";
+      const saveIcon = document.createElement("span");
+      saveIcon.textContent = "🔖";
+      saveBookmarkBtn.appendChild(saveIcon);
+      saveBookmarkBtn.title = t("rssSaveToBookmarks") || "Save to bookmarks";
+      saveBookmarkBtn.setAttribute("aria-label", saveBookmarkBtn.title);
+      saveBookmarkBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        closeModal(modal);
+        const bm = await import("../bookmarks.js");
+        bm.openBookmarkModal(null, { prefillTitle: item.title, prefillUrl: item.link });
+      });
+
+      const toggleLockBtn = document.createElement("button");
+      toggleLockBtn.type = "button";
+      toggleLockBtn.className = `rss-item-lock-option rss-dial-bl${item.locked ? " is-locked" : ""}`;
+      const lockIcon = document.createElement("span");
+      lockIcon.textContent = item.locked ? "🔓" : "🔒";
+      toggleLockBtn.appendChild(lockIcon);
+      toggleLockBtn.title = item.locked
+        ? (t("rssUnlockArticle") || "Unlock article")
+        : (t("rssLockArticle") || "Lock article");
+      toggleLockBtn.setAttribute("aria-label", toggleLockBtn.title);
+      toggleLockBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        toggleLockBtn.disabled = true;
+        try {
+          await toggleRssItemLocked(item.widgetId, item);
+          renderModalBody();
+        } finally {
+          toggleLockBtn.disabled = false;
+        }
       });
 
       const toggleReadBtn = document.createElement("button");
       toggleReadBtn.type = "button";
-      toggleReadBtn.className = "rss-item-toggle-read";
+      toggleReadBtn.className = "rss-item-lock-option rss-dial-br";
       const toggleLabel = item.read
         ? (t("rssMarkUnread") || "Mark as unread")
         : (t("rssMarkRead") || "Mark as read");
       toggleReadBtn.title = toggleLabel;
       toggleReadBtn.setAttribute("aria-label", toggleLabel);
-      toggleReadBtn.textContent = item.read ? "●" : "✓";
+      const readIcon = document.createElement("span");
+      readIcon.textContent = item.read ? "●" : "✓";
+      toggleReadBtn.appendChild(readIcon);
       const toggleKey = `${item.widgetId}:${item.id}`;
       toggleReadBtn.dataset.rssToggleKey = toggleKey;
-      toggleReadBtn.addEventListener("click", async () => {
+      toggleReadBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
         const hadFocus = document.activeElement === toggleReadBtn;
         toggleReadBtn.disabled = true;
         try {
@@ -776,7 +997,10 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
         }
       });
 
-      row.append(mainBtn, toggleReadBtn);
+      lockMenu.append(saveBookmarkBtn, toggleLockBtn, toggleReadBtn);
+      lockWrap.append(lockBtn, lockMenu);
+
+      row.append(mainLink, lockWrap);
       listEl.appendChild(row);
     }
 
@@ -784,15 +1008,30 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
       listEl.scrollTop = prevScrollTop;
     }
     if (focusToggleKey) {
-      for (const btn of listEl.querySelectorAll(".rss-item-toggle-read")) {
+      let focused = false;
+      for (const btn of listEl.querySelectorAll("[data-rss-toggle-key]")) {
         if (btn.dataset.rssToggleKey === focusToggleKey) {
           btn.focus();
+          focused = true;
           break;
         }
+      }
+      if (!focused) {
+        const fallbackBtn = listEl.querySelector("[data-rss-toggle-key]") || unreadFilterBtn;
+        fallbackBtn?.focus();
       }
     }
   };
 
+  if (unreadFilterBtn) {
+    unreadFilterBtn.onclick = () => {
+      unreadOnly = !unreadOnly;
+      unreadFilterBtn.classList.toggle("active", unreadOnly);
+      unreadFilterBtn.setAttribute("aria-pressed", String(unreadOnly));
+      if (listEl) listEl.scrollTop = 0;
+      renderModalBody();
+    };
+  }
   if (markAllBtn) {
     markAllBtn.onclick = async () => {
       await markAllRssItemsRead(groupEntry.members);

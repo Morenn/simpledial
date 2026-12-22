@@ -127,6 +127,8 @@ const customWidgetSearchAdvanced = document.getElementById("custom-widget-search
 const customWidgetRestAdvanced = document.getElementById("custom-widget-rest-advanced");
 const customWidgetNewTabInput = document.getElementById("custom-widget-newtab");
 const customWidgetDefaultInput = document.getElementById("custom-widget-default");
+const customWidgetShowInPopupInput = document.getElementById("custom-widget-show-in-popup");
+const customWidgetShowInPopupRow = document.getElementById("custom-widget-show-in-popup-row");
 const customWidgetJsonRow = document.getElementById("custom-widget-json-row");
 const customWidgetJsonTemplateInput = document.getElementById("custom-widget-json-template");
 const customWidgetVarsList = document.getElementById("custom-widget-vars-list");
@@ -1877,6 +1879,26 @@ export function initCustomWidgetsSettings() {
       }
 
       if (!(typeof customDef.groupName === "string" && customDef.groupName.trim())) {
+        if (customDef.type === "custom-search" || customDef.type === "timezone" || customDef.type === "notes" || customDef.type === "rss-feed" || customDef.type === "weather") {
+          const isPinned = !!customDef.showInPopup;
+          const popupPinBtn = document.createElement("button");
+          popupPinBtn.type = "button";
+          popupPinBtn.className = `widget-order-btn popup-pin-btn${isPinned ? " active" : ""}`;
+          popupPinBtn.textContent = "📌";
+          popupPinBtn.setAttribute("aria-pressed", String(isPinned));
+          popupPinBtn.title = t("customWidgetShowInPopup") || "Show in extension popup";
+          popupPinBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            markSettingsDirty();
+            const draft = await ensureAppearanceDraft();
+            const nextValue = !isPinned;
+            draft.customWidgets = (draft.customWidgets || []).map(w =>
+              w.id === customDef.id ? { ...w, showInPopup: nextValue } : w
+            );
+            renderCustomWidgetsList(draft);
+          });
+          actions.appendChild(popupPinBtn);
+        }
         actions.appendChild(createCustomWidgetSpacePill(
           customDef.id,
           customDef.space,
@@ -2239,6 +2261,28 @@ export function initCustomWidgetsSettings() {
         (groupRep?.type === "rss-feed" || groupRep?.type === "rest-status") ? "left" : "right"
       );
 
+      let popupGroupBtn = null;
+      if (groupRep?.type !== "rest-status") {
+        const isGroupInPopup = effectiveGroupMembers.some(m => !!m.showInPopup);
+        popupGroupBtn = document.createElement("button");
+        popupGroupBtn.type = "button";
+        popupGroupBtn.className = `widget-order-btn popup-pin-btn${isGroupInPopup ? " active" : ""}`;
+        popupGroupBtn.textContent = "📌";
+        popupGroupBtn.setAttribute("aria-pressed", String(isGroupInPopup));
+        popupGroupBtn.title = t("customWidgetShowInPopup") || "Show in extension popup";
+        popupGroupBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          markSettingsDirty();
+          const draft = await ensureAppearanceDraft();
+          const memberIds = new Set(effectiveGroupMembers.map(m => m.id));
+          const nextValue = !isGroupInPopup;
+          draft.customWidgets = (draft.customWidgets || []).map(w =>
+            memberIds.has(w.id) ? { ...w, showInPopup: nextValue } : w
+          );
+          renderCustomWidgetsList(draft);
+        });
+      }
+
       const renameGroupBtn = document.createElement("button");
       renameGroupBtn.type = "button";
       renameGroupBtn.className = "widget-order-btn";
@@ -2312,6 +2356,7 @@ export function initCustomWidgetsSettings() {
         calculateGridLayout();
       });
 
+      if (popupGroupBtn) groupActions.append(popupGroupBtn);
       groupActions.append(groupSpacePill, renameGroupBtn, exportGroupBtn, deleteGroupBtn);
       groupHeader.append(groupTitle, groupActions);
       bindCollapsibleGroupToggle(groupCard, groupHeader, chevronSpan, collapsedCustomWidgetGroups, groupKey);
@@ -2636,6 +2681,9 @@ export function initCustomWidgetsSettings() {
     if (customWidgetSearchAdvanced) {
       customWidgetSearchAdvanced.classList.toggle("hidden", isNonSearch);
     }
+    if (customWidgetShowInPopupRow) {
+      customWidgetShowInPopupRow.classList.toggle("hidden", isRestStatus);
+    }
     if (customWidgetRestAdvanced) {
       customWidgetRestAdvanced.classList.toggle("hidden", !isRestStatus);
     }
@@ -2834,6 +2882,7 @@ export function initCustomWidgetsSettings() {
     if (customWidgetJsonTemplateInput) customWidgetJsonTemplateInput.value = "";
     if (customWidgetNewTabInput) customWidgetNewTabInput.checked = false;
     if (customWidgetDefaultInput) customWidgetDefaultInput.checked = false;
+    if (customWidgetShowInPopupInput) customWidgetShowInPopupInput.checked = false;
     if (customWidgetAddBtn) customWidgetAddBtn.textContent = t("customSearchAddBtn") || "+ Add";
     if (customWidgetStatus) customWidgetStatus.textContent = "";
     if (customWidgetEditorStatus) customWidgetEditorStatus.textContent = "";
@@ -2923,6 +2972,7 @@ export function initCustomWidgetsSettings() {
     if (customWidgetJsonTemplateInput) customWidgetJsonTemplateInput.value = widget.jsonTemplate || "";
     if (customWidgetNewTabInput) customWidgetNewTabInput.checked = !!widget.openInNewTab;
     if (customWidgetDefaultInput) customWidgetDefaultInput.checked = !isNonSearch && !!widget.isDefault;
+    if (customWidgetShowInPopupInput) customWidgetShowInPopupInput.checked = !!widget.showInPopup;
     if (customWidgetTzSeconds) customWidgetTzSeconds.checked = !!widget.showSeconds;
     if (customWidgetTz24h) customWidgetTz24h.checked = widget.use24Hour !== false;
     if (customWidgetRestUrl) customWidgetRestUrl.value = widget.endpointUrl || "";
@@ -2999,6 +3049,7 @@ export function initCustomWidgetsSettings() {
     if (customWidgetAdvancedDetails) {
       const hasAdvanced = Boolean(
         widget.customIcon ||
+        widget.showInPopup ||
         (!isNonSearch && normalizeCustomSearchRoutePrefixes(widget.routePrefixes).length > 0) ||
         (!isNonSearch && widget.openInNewTab) ||
         (!isNonSearch && widget.isDefault) ||
@@ -3336,6 +3387,7 @@ export function initCustomWidgetsSettings() {
         const resolvedName = name || t("customTzDefaultName") || "Time Zones";
         const showSeconds = !!customWidgetTzSeconds?.checked;
         const use24Hour = customWidgetTz24h ? !!customWidgetTz24h.checked : true;
+        const showInPopup = !!customWidgetShowInPopupInput?.checked;
 
         if (customWidgetStatus) customWidgetStatus.textContent = "";
         markSettingsDirty();
@@ -3343,7 +3395,7 @@ export function initCustomWidgetsSettings() {
         if (editingCustomWidgetId) {
           draft.customWidgets = (draft.customWidgets || []).map(w =>
             w.id === editingCustomWidgetId
-              ? { ...w, type: "timezone", name: resolvedName, icon, customIcon, timeZones, showSeconds, use24Hour }
+              ? { ...w, type: "timezone", name: resolvedName, icon, customIcon, timeZones, showSeconds, use24Hour, showInPopup }
               : w
           );
         } else {
@@ -3356,6 +3408,7 @@ export function initCustomWidgetsSettings() {
             timeZones,
             showSeconds,
             use24Hour,
+            showInPopup,
             space: "right",
             align: "auto",
             newRow: false
@@ -3409,7 +3462,8 @@ export function initCustomWidgetsSettings() {
           displaySize: normalizeWeatherDisplaySize(customWidgetWeatherSize?.value),
           unit: normalizeWeatherUnit(customWidgetWeatherUnit?.value),
           refreshMinutes: normalizeWeatherRefreshMinutes(customWidgetWeatherRefresh?.value),
-          apiKey
+          apiKey,
+          showInPopup: !!customWidgetShowInPopupInput?.checked
         };
         if (customWidgetStatus) customWidgetStatus.textContent = "";
         markSettingsDirty();
@@ -3448,6 +3502,7 @@ export function initCustomWidgetsSettings() {
           return;
         }
         await requestRssFeedPermission(feedUrl);
+        const rssShowInPopup = !!customWidgetShowInPopupInput?.checked;
         const rssFields = {
           type: "rss-feed",
           name,
@@ -3456,30 +3511,52 @@ export function initCustomWidgetsSettings() {
           customIcon,
           feedUrl,
           refreshMinutes: normalizeRssRefreshMinutes(customWidgetRssRefresh?.value),
-          maxItems: normalizeRssMaxItems(customWidgetRssMaxItems?.value)
+          maxItems: normalizeRssMaxItems(customWidgetRssMaxItems?.value),
+          showInPopup: rssShowInPopup
         };
         if (customWidgetStatus) customWidgetStatus.textContent = "";
         markSettingsDirty();
         const draft = await ensureAppearanceDraft();
         const inheritedPlacement = resolveGroupPlacement(draft.customWidgets, "rss-feed", groupName, editingCustomWidgetId);
+        const rssGroupKey = groupName.trim().toLowerCase();
+        const existingGroupPinned = rssGroupKey
+          ? (draft.customWidgets || []).some(w => w?.type === "rss-feed" && w.id !== editingCustomWidgetId && (typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "") === rssGroupKey && !!w.showInPopup)
+          : false;
+        const effectiveRssShowInPopup = editingCustomWidgetId
+          ? rssShowInPopup
+          : (rssShowInPopup || existingGroupPinned);
         if (editingCustomWidgetId) {
           draft.customWidgets = (draft.customWidgets || []).map(w => {
-            if (w.id !== editingCustomWidgetId) return w;
-            const prevKey = typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "";
-            const nextKey = groupName.trim().toLowerCase();
-            const joinPlacement = (nextKey && nextKey !== prevKey) ? inheritedPlacement : null;
-            return { ...w, ...rssFields, ...(joinPlacement || {}) };
+            if (w.id === editingCustomWidgetId) {
+              const prevKey = typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "";
+              const joiningOtherGroup = Boolean(rssGroupKey && rssGroupKey !== prevKey);
+              const joinPlacement = joiningOtherGroup ? inheritedPlacement : null;
+              const nextShowInPopup = joiningOtherGroup ? (rssShowInPopup || existingGroupPinned) : rssShowInPopup;
+              return { ...w, ...rssFields, showInPopup: nextShowInPopup, ...(joinPlacement || {}) };
+            }
+            if (rssGroupKey && w?.type === "rss-feed" && (typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "") === rssGroupKey) {
+              return { ...w, showInPopup: effectiveRssShowInPopup || !!w.showInPopup };
+            }
+            return w;
           });
         } else {
+          const existingRssWidgets = rssGroupKey
+            ? (draft.customWidgets || []).map(w =>
+                (w?.type === "rss-feed" && (typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "") === rssGroupKey)
+                  ? { ...w, showInPopup: effectiveRssShowInPopup || !!w.showInPopup }
+                  : w
+              )
+            : (draft.customWidgets || []);
           const newWidget = {
             id: `cw-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
             ...rssFields,
+            showInPopup: effectiveRssShowInPopup,
             space: inheritedPlacement?.space || "left",
             ...(inheritedPlacement?.lastActiveSpace ? { lastActiveSpace: inheritedPlacement.lastActiveSpace } : {}),
             align: "auto",
             newRow: false
           };
-          draft.customWidgets = [...(draft.customWidgets || []), newWidget];
+          draft.customWidgets = [...existingRssWidgets, newWidget];
           draft.widgetOrder = normalizeWidgetOrder([...(draft.widgetOrder || []), newWidget.id], draft.customWidgets);
         }
         closeCustomWidgetEditorModal();
@@ -3499,7 +3576,8 @@ export function initCustomWidgetsSettings() {
           name: resolvedName,
           icon,
           customIcon,
-          compactMode: !!customWidgetNotesCompact?.checked
+          compactMode: !!customWidgetNotesCompact?.checked,
+          showInPopup: !!customWidgetShowInPopupInput?.checked
         };
         if (customWidgetStatus) customWidgetStatus.textContent = "";
         markSettingsDirty();
@@ -3614,6 +3692,7 @@ export function initCustomWidgetsSettings() {
 
       const openInNewTab = !!customWidgetNewTabInput?.checked;
       const isDefault = !!customWidgetDefaultInput?.checked && !!groupName;
+      const showInPopup = !!customWidgetShowInPopupInput?.checked;
       const routePrefixes = normalizeCustomSearchRoutePrefixes(customWidgetRoutePrefixesInput?.value);
       const variables = customWidgetVarsDraft
         .map(v => ({
@@ -3642,26 +3721,38 @@ export function initCustomWidgetsSettings() {
       const draft = await ensureAppearanceDraft();
       const inheritedPlacement = resolveGroupPlacement(draft.customWidgets, "custom-search", groupName, editingCustomWidgetId);
       const targetGroupKey = groupName.trim().toLowerCase();
+      const existingSearchGroupPinned = targetGroupKey
+        ? (draft.customWidgets || []).some(w => w?.type === "custom-search" && w.id !== editingCustomWidgetId && (typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "") === targetGroupKey && !!w.showInPopup)
+        : false;
+      const effectiveSearchShowInPopup = editingCustomWidgetId
+        ? showInPopup
+        : (showInPopup || existingSearchGroupPinned);
       if (editingCustomWidgetId) {
         draft.customWidgets = (draft.customWidgets || []).map(w => {
           if (w.id === editingCustomWidgetId) {
             const prevKey = typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "";
             const nextKey = targetGroupKey;
-            const joinPlacement = (nextKey && nextKey !== prevKey) ? inheritedPlacement : null;
-            return { ...w, mode, name, groupName, isDefault, routePrefixes, icon, customIcon, urlTemplate, jsonTemplate, openInNewTab, variables, ...(joinPlacement || {}) };
+            const joiningOtherGroup = Boolean(nextKey && nextKey !== prevKey);
+            const joinPlacement = joiningOtherGroup ? inheritedPlacement : null;
+            const nextShowInPopup = joiningOtherGroup ? (showInPopup || existingSearchGroupPinned) : showInPopup;
+            return { ...w, mode, name, groupName, isDefault, routePrefixes, icon, customIcon, urlTemplate, jsonTemplate, openInNewTab, showInPopup: nextShowInPopup, variables, ...(joinPlacement || {}) };
           }
           if (isDefault && targetGroupKey && w?.type === "custom-search" && (typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "") === targetGroupKey) {
-            return { ...w, isDefault: false };
+            return { ...w, isDefault: false, showInPopup: effectiveSearchShowInPopup || !!w.showInPopup };
+          }
+          if (targetGroupKey && w?.type === "custom-search" && (typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "") === targetGroupKey) {
+            return { ...w, showInPopup: effectiveSearchShowInPopup || !!w.showInPopup };
           }
           return w;
         });
       } else {
-        const existingWidgets = isDefault && targetGroupKey
-          ? (draft.customWidgets || []).map(w =>
-              (w?.type === "custom-search" && (typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "") === targetGroupKey)
-                ? { ...w, isDefault: false }
-                : w
-            )
+        const existingWidgets = targetGroupKey
+          ? (draft.customWidgets || []).map(w => {
+              if (w?.type !== "custom-search") return w;
+              const wKey = typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "";
+              if (wKey !== targetGroupKey) return w;
+              return { ...w, ...(isDefault ? { isDefault: false } : {}), showInPopup: effectiveSearchShowInPopup || !!w.showInPopup };
+            })
           : (draft.customWidgets || []);
         const newWidget = {
           id: `cw-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
@@ -3676,6 +3767,7 @@ export function initCustomWidgetsSettings() {
           urlTemplate,
           jsonTemplate,
           openInNewTab,
+          showInPopup: effectiveSearchShowInPopup,
           variables,
           space: inheritedPlacement?.space || "right",
           ...(inheritedPlacement?.lastActiveSpace ? { lastActiveSpace: inheritedPlacement.lastActiveSpace } : {}),

@@ -2453,5 +2453,77 @@
   },
   "customWidgetUrlUpdatesAllBlocked": {
     "message": "Všechny widgety s URL jsou zamčeny proti aktualizacím."
+  },
+  "customWidgetShowInPopup": {
+    "message": "Zobrazit ve vyskakovacím okně rozšíření"
+  },
+  "popupOpenNewTab": {
+    "message": "Otevřít novou kartu"
+  },
+  "popupEmptyHint": {
+    "message": "Do vyskakovacího okna nástrojové lišty zatím nejsou připnuté žádné widgety. Povolte „Zobrazit ve vyskakovacím okně rozšíření“ u widgetů Hledání, Časové zóny, Počasí, RSS nebo Poznámky v Nastavení -> Vlastní widgety."
+  },
+  "popupRemindersTitle": {
+    "message": "Připomínky"
+  },
+  "popupDismissReminder": {
+    "message": "Zavřít"
+  },
+  "popupCategorySearch": {
+    "message": "Hledání"
+  },
+  "popupCategoryTimeZones": {
+    "message": "Časové zóny"
+  },
+  "popupCategoryNotes": {
+    "message": "Úkoly a připomínky"
+  },
+  "popupCategoryWeather": {
+    "message": "Počasí"
+  },
+  "popupCategoryRss": {
+    "message": "RSS / Atom"
+  },
+  "popupRssNewCount": {
+    "message": "{0} nových"
+  },
+  "popupRssAllRead": {
+    "message": "Aktuální"
+  },
+  "notesEmpty": {
+    "message": "Žádné úkoly ani připomínky."
+  },
+  "notesTodoDone": {
+    "message": "Hotovo"
+  },
+  "popupManageBtn": {
+    "message": "Přizpůsobit vyskakovací okno"
+  },
+  "popupManageEmpty": {
+    "message": "Nebyly nalezeny žádné vhodné vlastní widgety. Nejprve přidejte widgety Hledání, Časové zóny, Počasí, RSS nebo Poznámky v Nastavení."
+  },
+  "popupTabMain": {
+    "message": "Přehled"
+  },
+  "popupSplitTabsTitle": {
+    "message": "Samostatná karta pro kategorii"
+  },
+  "rssUnreadOnly": {
+    "message": "Jen nepřečtené"
+  },
+  "rssSaveToBookmarks": {
+    "message": "Uložit do záložek"
+  },
+  "rssLockArticle": {
+    "message": "Zamknout článek"
+  },
+  "rssUnlockArticle": {
+    "message": "Odemknout článek"
+  },
+  "syncCredentialsLockedShort": {
+    "message": "Uložené údaje jsou zamčené"
+  },
+  "syncCredentialsLockedTooltip": {
+    "message": "Nejprve otevřete nastavení a zadejte hlavní heslo"
   }
 }

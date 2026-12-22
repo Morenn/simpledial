@@ -2453,5 +2453,77 @@
   },
   "customWidgetUrlUpdatesAllBlocked": {
     "message": "Усі віджети з URL заблоковано від оновлень."
+  },
+  "customWidgetShowInPopup": {
+    "message": "Показувати у спливному вікні розширення"
+  },
+  "popupOpenNewTab": {
+    "message": "Відкрити нову вкладку"
+  },
+  "popupEmptyHint": {
+    "message": "У спливному вікні панелі інструментів ще немає закріплених віджетів. Увімкніть «Показувати у спливному вікні розширення» для віджетів Пошуку, Часових поясів, Погоди, RSS або Нотаток у Налаштування -> Власні віджети."
+  },
+  "popupRemindersTitle": {
+    "message": "Нагадування"
+  },
+  "popupDismissReminder": {
+    "message": "Відхилити"
+  },
+  "popupCategorySearch": {
+    "message": "Пошук"
+  },
+  "popupCategoryTimeZones": {
+    "message": "Часові пояси"
+  },
+  "popupCategoryNotes": {
+    "message": "Завдання та нагадування"
+  },
+  "popupCategoryWeather": {
+    "message": "Погода"
+  },
+  "popupCategoryRss": {
+    "message": "RSS / Atom"
+  },
+  "popupRssNewCount": {
+    "message": "{0} нових"
+  },
+  "popupRssAllRead": {
+    "message": "Оновлено"
+  },
+  "notesEmpty": {
+    "message": "Немає завдань або нагадувань."
+  },
+  "notesTodoDone": {
+    "message": "Виконано"
+  },
+  "popupManageBtn": {
+    "message": "Налаштувати спливне вікно"
+  },
+  "popupManageEmpty": {
+    "message": "Не знайдено відповідних власних віджетів. Спочатку додайте віджети Пошуку, Часових поясів, Погоди, RSS або Нотаток у Налаштуваннях."
+  },
+  "popupTabMain": {
+    "message": "Огляд"
+  },
+  "popupSplitTabsTitle": {
+    "message": "Окрема вкладка для категорії"
+  },
+  "rssUnreadOnly": {
+    "message": "Лише непрочитані"
+  },
+  "rssSaveToBookmarks": {
+    "message": "Зберегти в закладки"
+  },
+  "rssLockArticle": {
+    "message": "Заблокувати статтю"
+  },
+  "rssUnlockArticle": {
+    "message": "Розблокувати статтю"
+  },
+  "syncCredentialsLockedShort": {
+    "message": "Збережені облікові дані заблоковано"
+  },
+  "syncCredentialsLockedTooltip": {
+    "message": "Спочатку відкрийте налаштування та введіть головний пароль"
   }
 }

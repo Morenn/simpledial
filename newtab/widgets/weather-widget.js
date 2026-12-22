@@ -488,7 +488,8 @@ function ensureWeatherModalElement() {
   return modal;
 }
 
-function openWeatherModal(el, widget) {
+export async function openWeatherModal(el, widget) {
+  await ensureWeatherCacheLoaded();
   const modal = ensureWeatherModalElement();
   const titleEl = modal.querySelector(".weather-modal-title");
   const iconEl = modal.querySelector(".weather-modal-icon");

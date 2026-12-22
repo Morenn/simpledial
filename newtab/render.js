@@ -158,6 +158,8 @@ export function getSyncErrorLabel(reason) {
   }
 }
 
+let updateFooterSeq = 0;
+
 export async function updateFooter(providedConfig = null, options = {}) {
   const footerSyncStatus = document.getElementById("footer-sync-status");
   const footerSyncDot = document.getElementById("footer-sync-dot");
@@ -166,8 +168,10 @@ export async function updateFooter(providedConfig = null, options = {}) {
 
   if (!footerSyncDot && !footerSyncText && !footerBookmarksTotal) return;
 
+  const seq = ++updateFooterSeq;
   const allowLazyLoad = Boolean(options?.allowLazyLoad);
   const config = providedConfig || await loadConfig();
+  if (seq !== updateFooterSeq) return;
   const syncEnabled = !!config?.sync?.enabled;
 
   const usingBasic = syncEnabled && config?.sync?.type !== "browser" && config?.sync?.authMode === "basic";
@@ -176,9 +180,11 @@ export async function updateFooter(providedConfig = null, options = {}) {
   if (hasVaultBasicCreds) {
     if (!cryptoMod && allowLazyLoad) {
       cryptoMod = await loadCryptoModule();
+      if (seq !== updateFooterSeq) return;
     }
     if (cryptoMod && !cryptoMod.isVaultUnlocked()) {
       await cryptoMod.tryAutoUnlockVault(config.vaultHeader);
+      if (seq !== updateFooterSeq) return;
     }
   }
   const isVaultCredsLocked = hasVaultBasicCreds && Boolean(cryptoMod) && !cryptoMod.isVaultUnlocked();
@@ -186,6 +192,7 @@ export async function updateFooter(providedConfig = null, options = {}) {
   let syncMod = getLoadedSyncModule();
   if (syncEnabled && !pausedReason && !syncMod && allowLazyLoad) {
     syncMod = await loadSyncModule();
+    if (seq !== updateFooterSeq) return;
   }
   const errorReason = syncEnabled ? (pausedReason || syncMod?.getLastSyncErrorReason?.() || null) : null;
   const isLocked = isVaultCredsLocked || errorReason === "credentials-locked";
@@ -206,10 +213,19 @@ export async function updateFooter(providedConfig = null, options = {}) {
   if (footerSyncText) {
     const statusPart = syncEnabled ? t("footerSyncActive") : t("footerSyncDisabled");
     const lastSyncStr = formatFooterLastSync(config?.sync?.lastSync);
+    footerSyncText.classList.remove("is-multiline");
 
     if (isLocked) {
-      const lockedText = t("syncCredentialsLocked") || "Sync credentials are locked.";
-      footerSyncText.textContent = `${lockedText} • ${lastSyncStr || t("footerNeverSynced")}`;
+      const lockedText = t("syncCredentialsLockedShort") || "Saved credentials are locked";
+      footerSyncText.innerHTML = "";
+      const line1 = document.createElement("span");
+      line1.className = "footer-sync-line";
+      line1.textContent = lastSyncStr || t("footerNeverSynced");
+      const line2 = document.createElement("span");
+      line2.className = "footer-sync-line";
+      line2.textContent = lockedText;
+      footerSyncText.classList.add("is-multiline");
+      footerSyncText.append(line1, line2);
     } else if (pausedReason) {
       const pausedText = t("syncPausedStatus") || "Sync paused due to issue";
       footerSyncText.textContent = `⚠️ ${pausedText} • ${lastSyncStr || t("footerNeverSynced")}`;
@@ -223,10 +239,10 @@ export async function updateFooter(providedConfig = null, options = {}) {
   }
 
   if (footerSyncStatus) {
-    if (isVaultCredsLocked && typeof window !== "undefined" && typeof window.promptUnlockVault === "function") {
+    if (isLocked && typeof window !== "undefined" && typeof window.promptUnlockVault === "function") {
       footerSyncStatus.classList.add("footer-sync-clickable");
       footerSyncStatus.style.cursor = "pointer";
-      footerSyncStatus.title = t("vaultLockedClickToUnlock") || "Vault locked — click badge to unlock";
+      footerSyncStatus.title = t("syncCredentialsLockedTooltip") || "Open settings and enter master password first";
       footerSyncStatus.onclick = async () => {
         if (await window.promptUnlockVault()) {
           const loadedSyncMod = getLoadedSyncModule() || await loadSyncModule();
@@ -234,6 +250,11 @@ export async function updateFooter(providedConfig = null, options = {}) {
           await updateFooter(null, { allowLazyLoad: true });
         }
       };
+    } else if (isLocked) {
+      footerSyncStatus.classList.remove("footer-sync-clickable");
+      footerSyncStatus.style.cursor = "";
+      footerSyncStatus.title = t("syncCredentialsLockedTooltip") || "Open settings and enter master password first";
+      footerSyncStatus.onclick = null;
     } else if (pausedReason && typeof window !== "undefined" && (typeof window.openSyncMergeWizard === "function" || typeof window.openSyncSettings === "function")) {
       footerSyncStatus.classList.add("footer-sync-clickable");
       footerSyncStatus.style.cursor = "pointer";

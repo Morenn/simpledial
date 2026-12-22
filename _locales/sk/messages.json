@@ -2453,5 +2453,77 @@
   },
   "customWidgetUrlUpdatesAllBlocked": {
     "message": "Všetky widgety s URL sú zamknuté proti aktualizáciám."
+  },
+  "customWidgetShowInPopup": {
+    "message": "Zobraziť vo vyskakovacom okne rozšírenia"
+  },
+  "popupOpenNewTab": {
+    "message": "Otvoriť novú kartu"
+  },
+  "popupEmptyHint": {
+    "message": "Do vyskakovacieho okna panela nástrojov zatiaľ nie sú pripnuté žiadne widgety. Povoľte „Zobraziť vo vyskakovacom okne rozšírenia“ pri widgetoch Vyhľadávanie, Časové pásma, Počasie, RSS alebo Poznámky v Nastavenia -> Vlastné widgety."
+  },
+  "popupRemindersTitle": {
+    "message": "Pripomienky"
+  },
+  "popupDismissReminder": {
+    "message": "Zrušiť"
+  },
+  "popupCategorySearch": {
+    "message": "Vyhľadávanie"
+  },
+  "popupCategoryTimeZones": {
+    "message": "Časové pásma"
+  },
+  "popupCategoryNotes": {
+    "message": "Úlohy a pripomienky"
+  },
+  "popupCategoryWeather": {
+    "message": "Počasie"
+  },
+  "popupCategoryRss": {
+    "message": "RSS / Atom"
+  },
+  "popupRssNewCount": {
+    "message": "{0} nových"
+  },
+  "popupRssAllRead": {
+    "message": "Aktuálne"
+  },
+  "notesEmpty": {
+    "message": "Žiadne úlohy ani pripomienky."
+  },
+  "notesTodoDone": {
+    "message": "Hotovo"
+  },
+  "popupManageBtn": {
+    "message": "Prispôsobiť vyskakovacie okno"
+  },
+  "popupManageEmpty": {
+    "message": "Nenašli sa žiadne vhodné vlastné widgety. Najprv pridajte widgety Vyhľadávanie, Časové pásma, Počasie, RSS alebo Poznámky v Nastaveniach."
+  },
+  "popupTabMain": {
+    "message": "Prehľad"
+  },
+  "popupSplitTabsTitle": {
+    "message": "Samostatná karta pre kategóriu"
+  },
+  "rssUnreadOnly": {
+    "message": "Len neprečítané"
+  },
+  "rssSaveToBookmarks": {
+    "message": "Uložiť do záložiek"
+  },
+  "rssLockArticle": {
+    "message": "Zamknúť článok"
+  },
+  "rssUnlockArticle": {
+    "message": "Odomknúť článok"
+  },
+  "syncCredentialsLockedShort": {
+    "message": "Uložené údaje sú zamknuté"
+  },
+  "syncCredentialsLockedTooltip": {
+    "message": "Najprv otvorte nastavenia a zadajte hlavné heslo"
   }
 }

@@ -1818,8 +1818,8 @@ export function openBookmarkModal(data = null, options = {}) {
     if (bmColorCustom) bmColorCustom.checked = !!(data.tileColor && !data.colorFromIcon);
   } else {
     modalTitle.textContent = t("newBookmark");
-    bmTitle.value = "";
-    bmUrl.value = "";
+    bmTitle.value = typeof options?.prefillTitle === "string" ? options.prefillTitle : "";
+    bmUrl.value = typeof options?.prefillUrl === "string" ? options.prefillUrl : "";
     bmIcon.value = "";
     bmNotes.value = "";
     selectedTagIds = new Set();
