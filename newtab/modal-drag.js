@@ -63,10 +63,13 @@ export function resetModalPosition(modalEl) {
     ? [modalEl]
     : [...modalEl.querySelectorAll(".modal-content, .stack-popover-card")];
   for (const content of contents) {
-    content.style.transform = "";
-    content.classList.remove("is-dragging");
-    delete content.dataset.dragX;
-    delete content.dataset.dragY;
+    if (content.style.transform) content.style.transform = "";
+    // Only call classList.remove when present so MutationObserver on "class" does not re-fire in a loop
+    if (content.classList.contains("is-dragging")) {
+      content.classList.remove("is-dragging");
+    }
+    if (content.dataset && "dragX" in content.dataset) delete content.dataset.dragX;
+    if (content.dataset && "dragY" in content.dataset) delete content.dataset.dragY;
   }
 }
 
