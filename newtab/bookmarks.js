@@ -17,6 +17,7 @@ import {
   updateTagInState
 } from "./state.js";
 import { render, isShowDeletedEnabled } from "./render.js";
+import { openModal, closeModal } from "./modal-drag.js";
 import { loadSyncModule } from "./lazy-modules.js";
 
 const syncWrite = (...args) => loadSyncModule().then(m => m.queueSyncWrite(...args));
@@ -809,7 +810,7 @@ export function closeStackPopover() {
   const previousStackId = activeStackPopoverId;
   const shouldCommitTitle = stackTitleDirty && previousStackId;
   const shouldRestoreFocus = !!(document.activeElement && backdrop.contains(document.activeElement));
-  backdrop.classList.add("hidden");
+  closeModal(backdrop);
   backdrop.classList.remove("dragging-outside");
   activeStackPopoverId = null;
   if (shouldCommitTitle) {
@@ -887,7 +888,7 @@ export async function openStackPopover(stackId, options = {}) {
   const config = await loadConfig();
   populateStackPopover(loc.item, config);
 
-  backdrop.classList.remove("hidden");
+  openModal(backdrop);
   backdrop.classList.remove("dragging-outside");
   syncRovingTabIndex();
 
@@ -1832,12 +1833,12 @@ export function openBookmarkModal(data = null, options = {}) {
   renderModalTagsList();
   updateNotesCounter();
 
-  modal.classList.remove("hidden");
+  openModal(modal);
   bmTitle.focus();
 }
 
 function closeBookmarkModal() {
-  modal.classList.add("hidden");
+  closeModal(modal);
   editingBookmark = null;
   pendingSectionIdForNewBookmark = null;
   selectedTagIds = new Set();

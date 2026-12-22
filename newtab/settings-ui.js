@@ -5,6 +5,7 @@ import { render } from "./render.js";
 import { ensureHostPermission } from "./bookmarks.js";
 import { cleanupOldBackups } from "./backup.js";
 import { updateUIText, updateClock } from "./main.js";
+import { openModal, closeModal, resetModalPosition } from "./modal-drag.js";
 import {
   settingsState,
   setSettingsDirty,
@@ -214,7 +215,7 @@ async function persistSettings(closeAfterSave = false) {
   }
 
   if (closeAfterSave) {
-    settingsModal?.classList.add("hidden");
+    closeModal(settingsModal);
   }
 
   return true;
@@ -349,7 +350,7 @@ export async function openSettingsModal(initialTab = null) {
     if (initialTab) {
       document.querySelector(`.settings-tab-btn[data-tab="${CSS.escape(initialTab)}"]`)?.click();
     }
-    settingsModal?.classList.remove("hidden");
+    openModal(settingsModal);
     setSettingsDirty(false);
   } finally {
     settingsState.isInitializingSettingsForm = false;
@@ -359,7 +360,7 @@ export async function openSettingsModal(initialTab = null) {
 // ---------- Close Settings Modal ----------
 if (settingsCancelBtn) {
   settingsCancelBtn.addEventListener("click", () => {
-    settingsModal?.classList.add("hidden");
+    closeModal(settingsModal);
     setSettingsDirty(false);
     void revertAppearancePreviewToSaved();
   });
@@ -403,16 +404,16 @@ document.addEventListener("keydown", e => {
           if (cancelBtn) {
             cancelBtn.click();
           } else {
-            subModal.classList.add("hidden");
+            closeModal(subModal);
           }
         } else {
-          subModal.classList.add("hidden");
+          closeModal(subModal);
         }
         return;
       }
     }
     if (settingsModal && !settingsModal.classList.contains("hidden")) {
-      settingsModal.classList.add("hidden");
+      closeModal(settingsModal);
       setSettingsDirty(false);
       void revertAppearancePreviewToSaved();
     }
@@ -473,6 +474,9 @@ const settingsModalContent = settingsModal?.querySelector(".modal-content");
 if (settingsMaximizeBtn && settingsModalContent) {
   settingsMaximizeBtn.addEventListener("click", () => {
     const isMaximized = settingsModalContent.classList.toggle("maximized");
+    if (isMaximized) {
+      resetModalPosition(settingsModalContent);
+    }
     settingsMaximizeBtn.textContent = isMaximized ? "🗗" : "⛶";
     settingsMaximizeBtn.title = isMaximized ? t("restoreSize") : t("maximize");
   });

@@ -2,6 +2,7 @@ import { t } from "../i18n.js";
 import { isAllowedThemeUrl } from "../color-utils.js";
 import { createCustomWidgetIconElement } from "./shared.js";
 import { requestRestEndpointPermission, hasHostPermissionForUrl } from "./rest-status-widget.js";
+import { openModal, closeModal } from "../modal-drag.js";
 
 const RSS_CACHE_KEY = "myspeeddial-rss-cache";
 const RSS_READ_KEY = "myspeeddial-rss-read";
@@ -580,10 +581,10 @@ function ensureRssModalElement() {
   `;
 
   modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.classList.add("hidden");
+    if (e.target === modal) closeModal(modal);
   });
   modal.querySelector(".rss-close-btn")?.addEventListener("click", () => {
-    modal.classList.add("hidden");
+    closeModal(modal);
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !modal.classList.contains("hidden")) {
@@ -593,7 +594,7 @@ function ensureRssModalElement() {
         searchInput.dispatchEvent(new Event("input"));
         return;
       }
-      modal.classList.add("hidden");
+      closeModal(modal);
     }
   });
 
@@ -852,7 +853,7 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
   }
 
   renderModalBody();
-  modal.classList.remove("hidden");
+  openModal(modal);
 }
 
 export function syncCustomRssWidgetElements(customWidgets = []) {

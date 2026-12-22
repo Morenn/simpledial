@@ -1,5 +1,6 @@
 import { state, saveState, generateId, saveActiveGroupId, getAllGroupBookmarks } from "./state.js";
 import { render, clearBookmarkSearch, isShowDeletedEnabled } from "./render.js";
+import { openModal, closeModal } from "./modal-drag.js";
 import { loadSyncModule } from "./lazy-modules.js";
 
 const syncWrite = (...args) => loadSyncModule().then(m => m.queueSyncWrite(...args));
@@ -123,12 +124,12 @@ export function openGroupModal(group = null) {
   if (grpColorFromIcon) grpColorFromIcon.checked = !!group?.colorFromIcon;
   if (grpColorCustom) grpColorCustom.checked = !!(group?.tileColor && !group?.colorFromIcon);
 
-  groupModal.classList.remove("hidden");
+  openModal(groupModal);
   grpName?.focus();
 }
 
 function closeGroupModal() {
-  groupModal?.classList.add("hidden");
+  closeModal(groupModal);
   editingGroupId = null;
 }
 

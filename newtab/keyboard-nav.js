@@ -1,3 +1,5 @@
+import { openModal, closeModal } from "./modal-drag.js";
+
 let keyboardNavInitialized = false;
 let pendingFocusGroupId = null;
 let pendingFocusDropdownBtn = false;
@@ -344,7 +346,7 @@ export function openShortcutsModal() {
   const modal = document.getElementById("shortcuts-modal");
   if (!modal) return;
   lastFocusedBeforeShortcutsModal = document.activeElement;
-  modal.classList.remove("hidden");
+  openModal(modal);
   document.getElementById("shortcuts-close")?.focus({ preventScroll: true });
 }
 
@@ -352,7 +354,7 @@ export function closeShortcutsModal() {
   if (typeof document === "undefined") return;
   const modal = document.getElementById("shortcuts-modal");
   if (!modal || modal.classList.contains("hidden")) return;
-  modal.classList.add("hidden");
+  closeModal(modal);
   if (lastFocusedBeforeShortcutsModal && lastFocusedBeforeShortcutsModal.isConnected) {
     lastFocusedBeforeShortcutsModal.focus({ preventScroll: true });
   }

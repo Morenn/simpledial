@@ -64,13 +64,27 @@ export function resetModalPosition(modalEl) {
     : [...modalEl.querySelectorAll(".modal-content, .stack-popover-card")];
   for (const content of contents) {
     if (content.style.transform) content.style.transform = "";
-    // Only call classList.remove when present so MutationObserver on "class" does not re-fire in a loop
     if (content.classList.contains("is-dragging")) {
       content.classList.remove("is-dragging");
     }
     if (content.dataset && "dragX" in content.dataset) delete content.dataset.dragX;
     if (content.dataset && "dragY" in content.dataset) delete content.dataset.dragY;
   }
+}
+
+export function openModal(modalEl) {
+  if (!modalEl) return;
+  resetModalPosition(modalEl);
+  modalEl.classList?.remove("hidden");
+  if (modalEl.hasAttribute?.("hidden")) {
+    modalEl.removeAttribute("hidden");
+  }
+}
+
+export function closeModal(modalEl) {
+  if (!modalEl) return;
+  modalEl.classList?.add("hidden");
+  resetModalPosition(modalEl);
 }
 
 export function initDraggableModals() {
@@ -217,26 +231,4 @@ export function initDraggableModals() {
     if (!found) return;
     resetModalPosition(found.modalContent);
   });
-
-  if (typeof MutationObserver === "function") {
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        const el = m.target;
-        if (!(el instanceof Element)) continue;
-        if (
-          (el.classList.contains("modal") || el.classList.contains("stack-popover-backdrop")) &&
-          (el.classList.contains("hidden") || el.hasAttribute("hidden"))
-        ) {
-          resetModalPosition(el);
-        } else if (el.classList.contains("modal-content") && el.classList.contains("maximized")) {
-          resetModalPosition(el);
-        }
-      }
-    });
-    observer.observe(document.body, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["class", "hidden"]
-    });
-  }
 }

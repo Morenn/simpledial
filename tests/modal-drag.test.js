@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clampModalDragOffset, resetModalPosition } from "../newtab/modal-drag.js";
+import { clampModalDragOffset, resetModalPosition, openModal, closeModal } from "../newtab/modal-drag.js";
 
 test("clampModalDragOffset keeps modal header within viewport bounds", () => {
   const rect = { left: 440, top: 200, width: 400, height: 300 };
@@ -86,4 +86,48 @@ test("resetModalPosition does not touch classList when is-dragging is absent", (
   resetModalPosition(content);
   assert.equal(removeCalls, 1);
   assert.equal(classes.has("is-dragging"), false);
+});
+
+test("openModal and closeModal toggle visibility and reset modal position", () => {
+  const modalClasses = new Set(["hidden"]);
+  const contentClasses = new Set(["modal-content", "is-dragging"]);
+  let removedHiddenAttr = false;
+  const content = {
+    style: { transform: "translate(50px, 60px)" },
+    dataset: { dragX: "50", dragY: "60" },
+    classList: {
+      contains: (c) => contentClasses.has(c),
+      remove: (c) => contentClasses.delete(c)
+    }
+  };
+  const modal = {
+    classList: {
+      add: (c) => modalClasses.add(c),
+      remove: (c) => modalClasses.delete(c),
+      contains: (c) => modalClasses.has(c)
+    },
+    hasAttribute: (a) => a === "hidden" && !removedHiddenAttr,
+    removeAttribute: (a) => {
+      if (a === "hidden") removedHiddenAttr = true;
+    },
+    querySelectorAll: () => [content]
+  };
+
+  openModal(modal);
+  assert.equal(modalClasses.has("hidden"), false);
+  assert.equal(removedHiddenAttr, true);
+  assert.equal(content.style.transform, "");
+  assert.equal("dragX" in content.dataset, false);
+  assert.equal("dragY" in content.dataset, false);
+  assert.equal(contentClasses.has("is-dragging"), false);
+
+  content.style.transform = "translate(15px, 25px)";
+  content.dataset.dragX = "15";
+  content.dataset.dragY = "25";
+
+  closeModal(modal);
+  assert.equal(modalClasses.has("hidden"), true);
+  assert.equal(content.style.transform, "");
+  assert.equal("dragX" in content.dataset, false);
+  assert.equal("dragY" in content.dataset, false);
 });

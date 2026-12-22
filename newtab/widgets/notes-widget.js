@@ -1,5 +1,6 @@
 import { t } from "../i18n.js";
 import { createCustomWidgetIconElement } from "./shared.js";
+import { openModal, closeModal as hideModalAndReset } from "../modal-drag.js";
 
 const NOTES_STORAGE_KEY = "myspeeddial-widget-notes";
 export const MAX_NOTE_TITLE_LENGTH = 120;
@@ -661,7 +662,7 @@ function ensureNotesModalListeners() {
 
   const closeModal = () => {
     flushPendingEntryTextSave();
-    modal?.classList.add("hidden");
+    hideModalAndReset(modal);
     activeModalWidgetId = null;
     activeModalEntryId = null;
   };
@@ -870,7 +871,7 @@ export async function openNotesWidgetModal(widgetId, { entryId = null, createNew
     renderNotesModalContent(widgetId);
   }
 
-  modal.classList.remove("hidden");
+  openModal(modal);
   if (createNew) {
     document.getElementById("notes-entry-title")?.focus();
   } else {

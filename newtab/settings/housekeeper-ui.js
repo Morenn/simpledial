@@ -1,4 +1,5 @@
 import { sanitizeSvgDataUrl } from "../color-utils.js";
+import { openModal, closeModal } from "../modal-drag.js";
 import {
   state,
   saveState,
@@ -247,7 +248,7 @@ function renderHousekeeperTagsList() {
       if (settingsCancel) {
         settingsCancel.click();
       } else {
-        document.getElementById("settings-modal")?.classList.add("hidden");
+        closeModal(document.getElementById("settings-modal"));
       }
       searchByBookmarkTag(tag.name);
     });
@@ -548,7 +549,7 @@ export function initHousekeeperSettings({ ensureAppearanceDraft }) {
 
   if (hkLinkCheckConfigBtn && hkLinkCheckConfigModal) {
     const closeLinkConfigModal = () => {
-      hkLinkCheckConfigModal.classList.add("hidden");
+      closeModal(hkLinkCheckConfigModal);
       hkLinkCheckConfigBtn.focus();
     };
     const syncLinkConfigDependencyState = () => {
@@ -578,7 +579,7 @@ export function initHousekeeperSettings({ ensureAppearanceDraft }) {
       if (hkLinkSyncConfigInput) {
         hkLinkSyncConfigInput.checked = !!cfg.housekeeper?.syncLinkCheckConfig;
       }
-      hkLinkCheckConfigModal.classList.remove("hidden");
+      openModal(hkLinkCheckConfigModal);
       hkLinkStrictNetworkInput?.focus();
     });
     hkLinkConfigSaveBtn?.addEventListener("click", async () => {
@@ -963,7 +964,7 @@ export function initHousekeeperSettings({ ensureAppearanceDraft }) {
 
   const closeFailedIconsModal = () => {
     if (!failedIconsModal) return;
-    failedIconsModal.classList.add("hidden");
+    closeModal(failedIconsModal);
     failedIconsModalVisibleEntries.clear();
     if (failedIconsChanged) {
       failedIconsChanged = false;
@@ -988,7 +989,7 @@ export function initHousekeeperSettings({ ensureAppearanceDraft }) {
       failedIconsModalVisibleEntries = new Map(getFailedIconRefreshItems(config).map(e => [e.id, e]));
       if (failedIconsFilterInput) failedIconsFilterInput.value = "";
       await renderFailedIconsTable();
-      failedIconsModal.classList.remove("hidden");
+      openModal(failedIconsModal);
     });
   }
   if (failedIconsClose && failedIconsModal) {

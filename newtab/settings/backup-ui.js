@@ -8,6 +8,7 @@ import { syncWebdavFolderExtras } from "../sync.js";
 import { syncBrowserBookmarks } from "../browser-bookmarks-sync.js";
 import { settingsState, setSettingsDirty } from "./context.js";
 import { initImportWizard } from "./importwizard-ui.js";
+import { openModal, closeModal } from "../modal-drag.js";
 
 const settingsModal = document.getElementById("settings-modal");
 const backupRetentionDays = document.getElementById("backup-retention-days");
@@ -706,7 +707,7 @@ export function initBackupSettings({ setSyncStatusMessage, revertAppearancePrevi
       if (browserBookmarksOverwriteConfirmBtn) {
         browserBookmarksOverwriteConfirmBtn.disabled = true;
       }
-      browserBookmarksOverwriteModal.classList.remove("hidden");
+      openModal(browserBookmarksOverwriteModal);
       return;
     }
     if (confirm(t("browserBookmarksImportWarning"))) {
@@ -721,12 +722,12 @@ export function initBackupSettings({ setSyncStatusMessage, revertAppearancePrevi
   });
 
   browserBookmarksOverwriteCancelBtn?.addEventListener("click", () => {
-    browserBookmarksOverwriteModal?.classList.add("hidden");
+    closeModal(browserBookmarksOverwriteModal);
   });
 
   browserBookmarksOverwriteModal?.addEventListener("click", (e) => {
     if (e.target === browserBookmarksOverwriteModal) {
-      browserBookmarksOverwriteModal.classList.add("hidden");
+      closeModal(browserBookmarksOverwriteModal);
     }
   });
 
@@ -734,7 +735,7 @@ export function initBackupSettings({ setSyncStatusMessage, revertAppearancePrevi
     if (browserBookmarksOverwriteCheckbox && !browserBookmarksOverwriteCheckbox.checked) {
       return;
     }
-    browserBookmarksOverwriteModal?.classList.add("hidden");
+    closeModal(browserBookmarksOverwriteModal);
     await executeSimpleDialFolderImport();
   });
 

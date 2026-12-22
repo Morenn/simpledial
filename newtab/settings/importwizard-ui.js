@@ -6,6 +6,7 @@ import { listBookmarkFolders, findBookmarkNodeById, buildImportedGroupsFromFolde
 import { render, calculateGridLayout } from "../render.js";
 import { renderGroups } from "../groups.js";
 import { updateChoiceOptionStates } from "./context.js";
+import { openModal, closeModal } from "../modal-drag.js";
 
 const importWizardBtn = document.getElementById("import-wizard-btn");
 const browserImportModal = document.getElementById("browser-import-modal");
@@ -161,7 +162,7 @@ export function initImportWizard({ setSyncStatusMessage }) {
   }
 
   const closeBrowserImportModal = () => {
-    browserImportModal?.classList.add("hidden");
+    closeModal(browserImportModal);
   };
 
   if (importWizardBtn && browserImportModal) {
@@ -190,7 +191,7 @@ export function initImportWizard({ setSyncStatusMessage }) {
         updateTargetGroupFieldVisibility();
         updateChoiceOptionStates();
         updateBrowserImportPreview();
-        browserImportModal.classList.remove("hidden");
+        openModal(browserImportModal);
       } catch (error) {
         console.error("Failed to load browser bookmarks tree", error);
         setSyncStatusMessage("❌ " + t("syncFailed"));

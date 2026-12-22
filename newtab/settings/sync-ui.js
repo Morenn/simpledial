@@ -13,6 +13,7 @@ import {
   isInsecureHttpUrl
 } from "../crypto.js";
 import { render } from "../render.js";
+import { openModal, closeModal } from "../modal-drag.js";
 import {
   settingsState,
   updateChoiceOptionStates,
@@ -131,11 +132,11 @@ function confirmSyncForceOverwrite(direction) {
 
   syncForceCheckbox.checked = false;
   syncForceConfirmBtn.disabled = true;
-  syncForceModal.classList.remove("hidden");
+  openModal(syncForceModal);
 
   return new Promise((resolve) => {
     const cleanup = (accepted) => {
-      syncForceModal.classList.add("hidden");
+      closeModal(syncForceModal);
       syncForceCheckbox.removeEventListener("change", onCheck);
       syncForceConfirmBtn.removeEventListener("click", onConfirm);
       syncForceCancelBtn?.removeEventListener("click", onCancel);
@@ -1048,7 +1049,7 @@ export async function openSyncMergeWizard() {
   if (datesEl) datesEl.innerHTML = "";
   if (listEl) listEl.innerHTML = "";
   reviewBox?.classList.add("hidden");
-  modal.classList.remove("hidden");
+  openModal(modal);
 
   const setButtonsDisabled = (disabled) => {
     for (const btn of [smartBtn, reviewToggleBtn, forceDownloadBtn, forceUploadBtn, applySelectiveBtn, selectAllBtn, deselectAllBtn]) {
@@ -1154,7 +1155,7 @@ export async function openSyncMergeWizard() {
       : [];
     const res = await resolveStaleDeviceConflict({ mode, keepIds });
     if (res?.ok) {
-      modal.classList.add("hidden");
+      closeModal(modal);
       render();
       window.dispatchEvent(new CustomEvent("speeddial:data-changed"));
       loadConfig().then(cfg => updateLastSyncInfo(cfg));
@@ -1178,7 +1179,7 @@ export async function openSyncMergeWizard() {
     deselectAllBtn.onclick = () => listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
   }
   if (cancelBtn) {
-    cancelBtn.onclick = () => modal.classList.add("hidden");
+    cancelBtn.onclick = () => closeModal(modal);
   }
 }
 
@@ -1202,7 +1203,7 @@ async function openWebdavExtraConflictModal(key) {
     descEl.textContent = `${baseDesc.replace("{part}", partLabel)} (Remote: ${remoteTime})`;
   }
   if (statusEl) statusEl.textContent = "";
-  modal.classList.remove("hidden");
+  openModal(modal);
 
   const setDisabled = (disabled) => {
     for (const btn of [useRemoteBtn, useLocalBtn, keepDisabledBtn]) {
@@ -1216,7 +1217,7 @@ async function openWebdavExtraConflictModal(key) {
     if (statusEl) statusEl.textContent = "⏳ " + (t("syncing") || "Syncing...");
     const res = await resolveWebdavExtraConflict(key, resolution);
     if (res?.ok) {
-      modal.classList.add("hidden");
+      closeModal(modal);
       const latest = await loadConfig();
       if (part.checkbox) part.checkbox.checked = !!latest?.sync?.[part.syncField];
       updateWebdavExtraConflictButtons(latest);
@@ -1232,5 +1233,5 @@ async function openWebdavExtraConflictModal(key) {
   if (useRemoteBtn) useRemoteBtn.onclick = () => void runChoice("remote");
   if (useLocalBtn) useLocalBtn.onclick = () => void runChoice("local");
   if (keepDisabledBtn) keepDisabledBtn.onclick = () => void runChoice("keep-disabled");
-  if (cancelBtn) cancelBtn.onclick = () => modal.classList.add("hidden");
+  if (cancelBtn) cancelBtn.onclick = () => closeModal(modal);
 }

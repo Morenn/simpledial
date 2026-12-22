@@ -1,6 +1,7 @@
 import { t } from "../i18n.js";
 import { sanitizeSvgDataUrl } from "../color-utils.js";
 import { render, calculateGridLayout } from "../render.js";
+import { openModal, closeModal } from "../modal-drag.js";
 import { applySideSpaces, applyTileSize } from "../theme.js";
 import { formatBackupTimestamp } from "../backup.js";
 import {
@@ -244,7 +245,7 @@ export function initCustomWidgetsSettings() {
     syncCalendarFormDoneButtonState(false);
     editingCalendarSourceId = null;
     editingCalendarSourceType = "webcal";
-    if (modal) modal.classList.add("hidden");
+    closeModal(modal);
   };
 
   const setCalendarFormStatus = (msg, isError = false) => {
@@ -885,7 +886,7 @@ export function initCustomWidgetsSettings() {
       }
       void renderSystemCalendarSourcesList();
     }
-    modal.classList.remove("hidden");
+    openModal(modal);
   };
 
   const bindCollapsibleGroupToggle = (containerEl, headerEl, chevronEl, collapsedSet, key) => {
@@ -2512,9 +2513,7 @@ export function initCustomWidgetsSettings() {
   };
 
   const closeNewWidgetGroupModal = ({ restorePrevious = true } = {}) => {
-    if (customWidgetNewGroupModal) {
-      customWidgetNewGroupModal.classList.add("hidden");
-    }
+    closeModal(customWidgetNewGroupModal);
     if (restorePrevious && customWidgetGroupSelect) {
       customWidgetGroupSelect.value = lastSelectedWidgetGroup || "";
     }
@@ -2534,7 +2533,7 @@ export function initCustomWidgetsSettings() {
     customWidgetGroupSelect.addEventListener("change", () => {
       if (customWidgetGroupSelect.value === "__create__") {
         if (customWidgetNewGroupInput) customWidgetNewGroupInput.value = "";
-        customWidgetNewGroupModal?.classList.remove("hidden");
+        openModal(customWidgetNewGroupModal);
         customWidgetNewGroupInput?.focus();
         return;
       }
@@ -3062,14 +3061,12 @@ export function initCustomWidgetsSettings() {
 
   const openCustomWidgetEditorModal = () => {
     if (!customWidgetEditorModal) return;
-    customWidgetEditorModal.classList.remove("hidden");
+    openModal(customWidgetEditorModal);
     customWidgetNameInput?.focus();
   };
 
   const closeCustomWidgetEditorModal = () => {
-    if (customWidgetEditorModal) {
-      customWidgetEditorModal.classList.add("hidden");
-    }
+    closeModal(customWidgetEditorModal);
     resetCustomWidgetForm();
   };
   window.closeCustomWidgetEditorModal = closeCustomWidgetEditorModal;
@@ -3754,10 +3751,10 @@ export function initCustomWidgetsSettings() {
       }
       customWidgetTrustCheckbox.checked = false;
       customWidgetTrustConfirmBtn.disabled = true;
-      customWidgetTrustModal.classList.remove("hidden");
+      openModal(customWidgetTrustModal);
 
       const cleanup = (result) => {
-        customWidgetTrustModal.classList.add("hidden");
+        closeModal(customWidgetTrustModal);
         customWidgetTrustCheckbox.removeEventListener("change", onCheckChange);
         customWidgetTrustConfirmBtn.removeEventListener("click", onConfirm);
         customWidgetTrustCancelBtn.removeEventListener("click", onCancel);

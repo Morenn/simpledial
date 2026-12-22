@@ -33,6 +33,10 @@ for (const file of javascriptFiles) {
     process.exitCode = result.status || 1;
     throw new Error(`JavaScript syntax check failed: ${path.relative(root, file)}`);
   }
+  const rel = path.relative(root, file).replace(/\\/g, "/");
+  if (rel.startsWith("newtab/") && /\bnew\s+MutationObserver\b/.test(source)) {
+    throw new Error(`Disallowed MutationObserver in ${rel}; use explicit openModal/closeModal helpers instead`);
+  }
 }
 
 const manifests = ["manifest.json.chromium", "manifest.json.gecko"];

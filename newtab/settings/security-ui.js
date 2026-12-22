@@ -3,6 +3,7 @@ import { t } from "../i18n.js";
 import { pollAllRestStatusWidgets } from "../custom-widgets.js";
 import { pollAllWeatherWidgets } from "../widgets/weather-widget.js";
 import { updateFooter } from "../render.js";
+import { openModal, closeModal } from "../modal-drag.js";
 import { syncNow, clearLastSyncErrorReason } from "../sync.js";
 import {
   setupVault,
@@ -326,13 +327,13 @@ async function promptForceChangeExpiredPassword(oldPassword, cfg, { autoLockMinu
     newInput.value = "";
     confirmInput.value = "";
     if (errorEl) errorEl.textContent = "";
-    modal.classList.remove("hidden");
+    openModal(modal);
     newInput.focus();
 
     const finish = (changed) => {
       if (settled) return;
       settled = true;
-      modal.classList.add("hidden");
+      closeModal(modal);
       newInput.value = "";
       confirmInput.value = "";
       submitBtn.removeEventListener("click", onSubmit);
@@ -409,11 +410,11 @@ export async function promptUnlockVault() {
   return new Promise(resolve => {
     input.value = "";
     if (errorEl) errorEl.textContent = "";
-    modal.classList.remove("hidden");
+    openModal(modal);
     input.focus();
 
     const cleanup = (result) => {
-      modal.classList.add("hidden");
+      closeModal(modal);
       input.value = "";
       submitBtn.removeEventListener("click", onSubmit);
       cancelBtn.removeEventListener("click", onCancel);
@@ -434,7 +435,7 @@ export async function promptUnlockVault() {
         await unlockVault(pw, cfg.vaultHeader, { autoLockMinutes, storeSession: !expired });
         clearLastSyncErrorReason();
         if (expired) {
-          modal.classList.add("hidden");
+          closeModal(modal);
           await promptForceChangeExpiredPassword(pw, cfg, { autoLockMinutes });
         }
         await populateSecuritySettings(cfg);
@@ -448,7 +449,7 @@ export async function promptUnlockVault() {
             }
           });
         }
-        modal.classList.add("hidden");
+        closeModal(modal);
         await promptEncryptRemainingPlaintextTokensIfNeeded(cfg);
         cleanup(true);
       } catch {
