@@ -2633,5 +2633,11 @@
   },
   "widgetTabCollections": {
     "message": "Kolekce panelů"
+  },
+  "tileWidth": {
+    "message": "Šířka dlaždice:"
+  },
+  "tileHeight": {
+    "message": "Výška dlaždice:"
   }
 }

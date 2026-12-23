@@ -2633,5 +2633,11 @@
   },
   "widgetTabCollections": {
     "message": "Kolekcie kariet"
+  },
+  "tileWidth": {
+    "message": "Šírka dlaždice:"
+  },
+  "tileHeight": {
+    "message": "Výška dlaždice:"
   }
 }

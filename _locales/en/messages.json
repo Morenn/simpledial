@@ -2633,5 +2633,11 @@
   },
   "widgetTabCollections": {
     "message": "Tab Collections"
+  },
+  "tileWidth": {
+    "message": "Tile width:"
+  },
+  "tileHeight": {
+    "message": "Tile height:"
   }
 }

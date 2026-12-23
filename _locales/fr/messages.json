@@ -2633,5 +2633,11 @@
   },
   "widgetTabCollections": {
     "message": "Collections d'onglets"
+  },
+  "tileWidth": {
+    "message": "Largeur de vignette :"
+  },
+  "tileHeight": {
+    "message": "Hauteur de vignette :"
   }
 }

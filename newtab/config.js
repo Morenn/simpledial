@@ -79,6 +79,8 @@ export const defaultConfig = {
     tileOpacity: 1, // Bookmark tile opacity: 0 (transparent) to 1 (opaque)
     barOpacity: 1, // Header & footer opacity: 0 (transparent) to 1 (opaque)
     tileSize: 1, // Bookmark tile scale: 0.5 (50%) to 1.5 (150%)
+    tileWidthScale: 1, // Bookmark tile width scale: 0.5 (50%) to 1.5 (150%)
+    tileHeightScale: 1, // Bookmark tile height scale: 0.5 (50%) to 1.5 (150%)
     groupTileSize: 1, // Group tile scale: 0.5 (50%) to 1.5 (150%)
     showDateTime: true,
     dateTimeSpace: "footer", // "disabled", "header", "left", "center", "right", "footer"

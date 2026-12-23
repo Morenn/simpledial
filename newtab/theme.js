@@ -664,6 +664,8 @@ export async function applyTileSize(config = null) {
   }
 
   document.body.style.setProperty('--tile-scale', clampTileScale(config.appearance?.tileSize));
+  document.body.style.setProperty('--tile-width-scale', clampTileScale(config.appearance?.tileWidthScale));
+  document.body.style.setProperty('--tile-height-scale', clampTileScale(config.appearance?.tileHeightScale));
   document.body.classList.toggle("tall-bookmark-tiles", !!config.appearance?.tallBookmarkTiles);
   document.body.classList.toggle("clickable-bookmark-tags", config.appearance?.clickableTags !== false);
 }

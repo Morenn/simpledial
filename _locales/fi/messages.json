@@ -2633,5 +2633,11 @@
   },
   "widgetTabCollections": {
     "message": "Välilehtikokoelmat"
+  },
+  "tileWidth": {
+    "message": "Ruudun leveys:"
+  },
+  "tileHeight": {
+    "message": "Ruudun korkeus:"
   }
 }

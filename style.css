@@ -21,6 +21,8 @@ body.theme-dark {
   --tile-border: #3a3a3a;
   --tile-opacity: 1;
   --tile-scale: 1;
+  --tile-width-scale: 1;
+  --tile-height-scale: 1;
   --group-tile-scale: 1;
 
   /* Pulse colors */
@@ -54,6 +56,8 @@ body.theme-light {
   --tile-border: #ccc;
   --tile-opacity: 1;
   --tile-scale: 1;
+  --tile-width-scale: 1;
+  --tile-height-scale: 1;
   --group-tile-scale: 1;
 
   /* Pulse colors */
@@ -531,16 +535,16 @@ main,
 #bookmarks-grid {
   display: grid;
   grid-auto-flow: column;
-  grid-template-columns: repeat(auto-fit, calc(360px * var(--tile-scale, 1)));
-  grid-auto-columns: calc(360px * var(--tile-scale, 1));
-  grid-template-rows: repeat(auto-fill, calc(40px * var(--tile-scale, 1) + 3px));
+  grid-template-columns: repeat(auto-fit, calc(360px * var(--tile-scale, 1) * var(--tile-width-scale, 1)));
+  grid-auto-columns: calc(360px * var(--tile-scale, 1) * var(--tile-width-scale, 1));
+  grid-template-rows: repeat(auto-fill, calc(40px * var(--tile-scale, 1) * var(--tile-height-scale, 1) + 3px));
   column-gap: calc(1rem * var(--tile-scale, 1));
   row-gap: 3px;
-  width: min(92%, calc(1200px * max(1, var(--tile-scale, 1))));
-  max-width: min(100%, calc(1200px * max(1, var(--tile-scale, 1))));
+  width: min(92%, calc(1200px * max(1, var(--tile-scale, 1) * var(--tile-width-scale, 1))));
+  max-width: min(100%, calc(1200px * max(1, var(--tile-scale, 1) * var(--tile-width-scale, 1))));
   margin: 0 auto; /* center horizontally */
   height: auto;
-  min-height: calc(46px * var(--tile-scale, 1));
+  min-height: calc(46px * var(--tile-scale, 1) * var(--tile-height-scale, 1));
   position: relative;
   align-content: start;
   flex-shrink: 0;
@@ -567,7 +571,7 @@ body.is-dragging-bookmark #bookmarks-grid {
   align-items: center;
   gap: calc(0.5rem * var(--tile-scale, 1));
   cursor: grab;
-  height: calc(40px * var(--tile-scale, 1));
+  height: calc(40px * var(--tile-scale, 1) * var(--tile-height-scale, 1));
   overflow: hidden;
   opacity: var(--tile-opacity);
   transition: background 0.15s ease,
@@ -4990,10 +4994,10 @@ body.highlight-side-spaces .workspace-side-space {
 ───────────────────────────────────────────── */
 
 #sections-container {
-  width: min(92%, calc(1200px * max(1, var(--tile-scale, 1))));
-  max-width: min(100%, calc(1200px * max(1, var(--tile-scale, 1))));
+  width: min(92%, calc(1200px * max(1, var(--tile-scale, 1) * var(--tile-width-scale, 1))));
+  max-width: min(100%, calc(1200px * max(1, var(--tile-scale, 1) * var(--tile-width-scale, 1))));
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(300px * var(--tile-scale, 1))), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(300px * var(--tile-scale, 1) * var(--tile-width-scale, 1))), 1fr));
   gap: 0.9rem;
   align-items: start;
   flex-shrink: 0;
@@ -5370,7 +5374,7 @@ body.is-dragging-bookmark .stack-popover-grid {
 }
 
 body.tall-bookmark-tiles .bookmark-tile {
-  height: calc(60px * var(--tile-scale, 1));
+  height: calc(60px * var(--tile-scale, 1) * var(--tile-height-scale, 1));
 }
 
 body.tall-bookmark-tiles .bookmark-body {

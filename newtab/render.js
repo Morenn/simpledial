@@ -31,8 +31,8 @@ const MAX_HEIGHT_RATIO = 0.95; // Extend to 90% if needed
 // ======================================================
 // CALCULATE AND APPLY DYNAMIC GRID LAYOUT
 // ======================================================
-function getEffectiveTileScale() {
-  const inlineScale = parseFloat(document.body?.style?.getPropertyValue?.("--tile-scale") || "");
+function getEffectiveCssScale(varName) {
+  const inlineScale = parseFloat(document.body?.style?.getPropertyValue?.(varName) || "");
   if (Number.isFinite(inlineScale) && inlineScale > 0) {
     return inlineScale;
   }
@@ -50,17 +50,19 @@ export function calculateGridLayout() {
     ? sectionsContainer.offsetHeight
     : 0;
   const bottomWidgetsHeight = centerBottomWidgets ? centerBottomWidgets.offsetHeight : 0;
-  const scale = getEffectiveTileScale();
+  const scale = getEffectiveCssScale("--tile-scale");
+  const widthScale = getEffectiveCssScale("--tile-width-scale");
+  const heightScale = getEffectiveCssScale("--tile-height-scale");
   const centerSpace = document.getElementById("center-space") || grid.parentElement;
   const centerWidth = centerSpace?.clientWidth || (main.clientWidth - 48);
   const availableWidth = Math.min(
     Math.floor(centerWidth * 0.92),
-    Math.round(1200 * Math.max(1, scale))
+    Math.round(1200 * Math.max(1, scale * widthScale))
   ) || grid.clientWidth || (main.clientWidth - 48);
   const availableHeight = Math.max(220, main.clientHeight - sectionsHeight - bottomWidgetsHeight - 80); // Subtract padding & sections height
   const baseTileHeight = document.body?.classList?.contains("tall-bookmark-tiles") ? 60 : 40;
-  const tileHeight = Math.round(baseTileHeight * scale) + 3;
-  const columnWidth = Math.round(COLUMN_WIDTH * scale);
+  const tileHeight = Math.round(baseTileHeight * scale * heightScale) + 3;
+  const columnWidth = Math.round(COLUMN_WIDTH * scale * widthScale);
   const columnGap = Math.round(16 * scale);
 
   // Get total number of tiles (including the add button if present)

@@ -2633,5 +2633,11 @@
   },
   "widgetTabCollections": {
     "message": "Tab-Sammlungen"
+  },
+  "tileWidth": {
+    "message": "Kachelbreite:"
+  },
+  "tileHeight": {
+    "message": "Kachelhöhe:"
   }
 }

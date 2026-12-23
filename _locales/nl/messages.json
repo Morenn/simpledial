@@ -2633,5 +2633,11 @@
   },
   "widgetTabCollections": {
     "message": "Tabcollecties"
+  },
+  "tileWidth": {
+    "message": "Tegelbreedte:"
+  },
+  "tileHeight": {
+    "message": "Tegelhoogte:"
   }
 }

@@ -59,6 +59,10 @@ const barOpacitySlider = document.getElementById("bar-opacity-slider");
 const barOpacityValue = document.getElementById("bar-opacity-value");
 const tileSizeSlider = document.getElementById("tile-size-slider");
 const tileSizeValue = document.getElementById("tile-size-value");
+const tileWidthSlider = document.getElementById("tile-width-slider");
+const tileWidthValue = document.getElementById("tile-width-value");
+const tileHeightSlider = document.getElementById("tile-height-slider");
+const tileHeightValue = document.getElementById("tile-height-value");
 const groupTileSizeSlider = document.getElementById("group-tile-size-slider");
 const groupTileSizeValue = document.getElementById("group-tile-size-value");
 const groupCountToggle = document.getElementById("group-count-toggle");
@@ -217,6 +221,8 @@ export function createAppearanceDraftFromConfig(config) {
     tileOpacity: appearance.tileOpacity ?? 1,
     barOpacity: appearance.barOpacity ?? 1,
     tileSize: appearance.tileSize ?? 1,
+    tileWidthScale: appearance.tileWidthScale ?? 1,
+    tileHeightScale: appearance.tileHeightScale ?? 1,
     groupTileSize: appearance.groupTileSize ?? 1,
     showDateTime: appearance.showDateTime ?? true,
     showDeleted: appearance.showDeleted ?? false,
@@ -285,6 +291,16 @@ export function syncAppearanceControlsFromDraft(draft) {
     const sizePercent = Math.round((draft.tileSize ?? 1) * 100);
     tileSizeSlider.value = sizePercent;
     if (tileSizeValue) tileSizeValue.textContent = `${sizePercent}%`;
+  }
+  if (tileWidthSlider) {
+    const widthPercent = Math.round((draft.tileWidthScale ?? 1) * 100);
+    tileWidthSlider.value = widthPercent;
+    if (tileWidthValue) tileWidthValue.textContent = `${widthPercent}%`;
+  }
+  if (tileHeightSlider) {
+    const heightPercent = Math.round((draft.tileHeightScale ?? 1) * 100);
+    tileHeightSlider.value = heightPercent;
+    if (tileHeightValue) tileHeightValue.textContent = `${heightPercent}%`;
   }
 
   if (groupTileSizeSlider) {
@@ -406,6 +422,16 @@ export function populateAppearanceSettings(config) {
     tileSizeSlider.value = sizePercent;
     if (tileSizeValue) tileSizeValue.textContent = `${sizePercent}%`;
   }
+  if (tileWidthSlider) {
+    const widthPercent = Math.round((config.appearance?.tileWidthScale ?? 1) * 100);
+    tileWidthSlider.value = widthPercent;
+    if (tileWidthValue) tileWidthValue.textContent = `${widthPercent}%`;
+  }
+  if (tileHeightSlider) {
+    const heightPercent = Math.round((config.appearance?.tileHeightScale ?? 1) * 100);
+    tileHeightSlider.value = heightPercent;
+    if (tileHeightValue) tileHeightValue.textContent = `${heightPercent}%`;
+  }
 
   if (groupTileSizeSlider) {
     const groupSizePercent = Math.round((config.appearance?.groupTileSize ?? 1) * 100);
@@ -518,6 +544,14 @@ export async function applyAppearanceToConfig(config, { setSyncStatusMessage }) 
   }
   if (tileSizeSlider) {
     config.appearance.tileSize = tileSizeSlider.value / 100;
+  }
+  if (tileWidthSlider) {
+    config.appearance.tileWidthScale = tileWidthSlider.value / 100;
+  }
+  if (tileHeightSlider) {
+    config.appearance.tileHeightScale = tileHeightSlider.value / 100;
+  }
+  if (tileSizeSlider || tileWidthSlider || tileHeightSlider) {
     await applyTileSize(config);
   }
   if (groupTileSizeSlider) {
@@ -965,35 +999,39 @@ export function initAppearanceSettings() {
     });
   }
 
-  if (tileSizeSlider) {
-    let tileSizeRaf = 0;
-    const scheduleTileSizeLayout = () => {
-      if (tileSizeRaf) return;
-      tileSizeRaf = requestAnimationFrame(() => {
-        tileSizeRaf = 0;
+  const bindTileScaleSlider = (slider, valueEl, cssVar, draftField) => {
+    if (!slider) return;
+    let raf = 0;
+    const scheduleLayout = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
         calculateGridLayout();
       });
     };
-    tileSizeSlider.addEventListener("input", (e) => {
+    slider.addEventListener("input", (e) => {
       const value = e.target.value;
-      if (tileSizeValue) tileSizeValue.textContent = `${value}%`;
-      const sizeValue = value / 100;
-      document.body.style.setProperty("--tile-scale", sizeValue);
-      scheduleTileSizeLayout();
-
+      if (valueEl) valueEl.textContent = `${value}%`;
+      const scaleValue = value / 100;
+      document.body.style.setProperty(cssVar, scaleValue);
+      scheduleLayout();
       if (settingsState.appearanceDraft) {
-        settingsState.appearanceDraft.tileSize = sizeValue;
+        settingsState.appearanceDraft[draftField] = scaleValue;
       }
       markSettingsDirty();
     });
-    tileSizeSlider.addEventListener("change", () => {
-      if (tileSizeRaf) {
-        cancelAnimationFrame(tileSizeRaf);
-        tileSizeRaf = 0;
+    slider.addEventListener("change", () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
       }
       calculateGridLayout();
     });
-  }
+  };
+
+  bindTileScaleSlider(tileSizeSlider, tileSizeValue, "--tile-scale", "tileSize");
+  bindTileScaleSlider(tileWidthSlider, tileWidthValue, "--tile-width-scale", "tileWidthScale");
+  bindTileScaleSlider(tileHeightSlider, tileHeightValue, "--tile-height-scale", "tileHeightScale");
 
   if (groupTileSizeSlider) {
     let groupTileSizeRaf = 0;

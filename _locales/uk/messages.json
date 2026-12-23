@@ -2633,5 +2633,11 @@
   },
   "widgetTabCollections": {
     "message": "Колекції вкладок"
+  },
+  "tileWidth": {
+    "message": "Ширина плитки:"
+  },
+  "tileHeight": {
+    "message": "Висота плитки:"
   }
 }
