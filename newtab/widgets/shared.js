@@ -6,13 +6,13 @@ export const DEFAULT_WIDGET_ORDER = [
   "groups",
   "manage",
   "search",
+  "tabCollections",
   "bookmarks",
   "syncStatus",
   "dateTime",
   "bookmarksCount",
   "shortcutPalette",
-  "storageUsage",
-  "tabCollections"
+  "storageUsage"
 ];
 export const VALID_WIDGET_KEYS = new Set(DEFAULT_WIDGET_ORDER);
 

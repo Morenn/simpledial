@@ -108,6 +108,20 @@ body::before {
   z-index: 1;
 }
 
+@keyframes simpledial-init-fallback {
+  to {
+    visibility: visible;
+  }
+}
+
+body.is-initializing #top-bar,
+body.is-initializing #workspace-main,
+body.is-initializing #date-time-display,
+body.is-initializing #page-footer {
+  visibility: hidden;
+  animation: simpledial-init-fallback 0s linear 2s forwards;
+}
+
 /* ─────────────────────────────────────────────
   TOP BAR
 ───────────────────────────────────────────── */
@@ -121,6 +135,8 @@ body::before {
   background: color-mix(in srgb, var(--bg2) calc(var(--bar-opacity, 1) * 100%), transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--border) calc(var(--bar-opacity, 1) * 100%), transparent);
   padding: 0.5rem 0.75rem;
+  min-height: 49px;
+  box-sizing: border-box;
 }
 
 #top-bar > #groups-header:not([data-widget-align]) {
@@ -2212,6 +2228,8 @@ body.theme-dark .bookmark-title:hover {
   padding: 0.45rem 1rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-size: 0.78rem;
+  min-height: 36px;
+  box-sizing: border-box;
   flex-shrink: 0;
 }
 
@@ -3404,6 +3422,10 @@ body.highlight-side-spaces .workspace-side-space {
 
 .side-space-drawer-btn-right[aria-expanded="true"] {
   right: min(300px, 84vw);
+}
+
+body.compact-side-spaces #workspace-main {
+  z-index: 900;
 }
 
 body.compact-side-spaces .workspace-side-space:not(.collapsed) {

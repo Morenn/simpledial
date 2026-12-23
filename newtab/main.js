@@ -453,6 +453,7 @@ export function updateShowDeletedButtonAppearance() {
 }
 
 (async function init() {
+  try {
   const perfNow = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
   const tInitStart = perfNow();
   const timeStep = async (fn) => {
@@ -549,6 +550,7 @@ export function updateShowDeletedButtonAppearance() {
     if (document.visibilityState === "visible") updateClock();
   });
   updateClock();
+  document.body.classList.remove("is-initializing");
   setInterval(() => { void updateFooter(); }, 60000);
   const initialWidgetsSnapshot = {
     appearance: {
@@ -757,6 +759,9 @@ export function updateShowDeletedButtonAppearance() {
       .catch(err => console.warn("icon refresh failed", err));
     startIconRefreshLoop();
   });
+  } finally {
+    document.body.classList.remove("is-initializing");
+  }
 })();
 
 chrome.storage.onChanged.addListener((changes, areaName) => {

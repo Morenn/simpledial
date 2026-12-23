@@ -444,12 +444,16 @@ export function initKeyboardNavigation() {
     const activeEl = document.activeElement;
 
     // 1) Open groups dropdown menu navigation
-    const openDropdownMenu = document.querySelector("#groups-header .groups-dropdown-menu.show");
-    if (openDropdownMenu && (activeEl?.closest(".groups-dropdown-container") === openDropdownMenu.closest(".groups-dropdown-container"))) {
+    const openDropdownMenu = document.querySelector("#groups-dropdown-menu-portal.show, #groups-header .groups-dropdown-menu.show");
+    const isFocusInDropdown = !!openDropdownMenu && (
+      openDropdownMenu.contains(activeEl) ||
+      !!activeEl?.closest("#groups-header .groups-dropdown-container")
+    );
+    if (openDropdownMenu && isFocusInDropdown) {
       if (isEscape) {
         e.preventDefault();
         openDropdownMenu.classList.remove("show");
-        const btn = openDropdownMenu.closest(".groups-dropdown-container")?.querySelector(".groups-dropdown-btn");
+        const btn = document.querySelector("#groups-header .groups-dropdown-btn");
         btn?.focus({ preventScroll: true });
         return;
       }

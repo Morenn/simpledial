@@ -869,7 +869,7 @@ function renderManageSection(sectionEl, config, onChanged, onClose) {
     cb.addEventListener("change", async () => {
       config.appearance.popupShowCollections = cb.checked;
       if (cb.checked && (!config.appearance.tabCollectionsSpace || config.appearance.tabCollectionsSpace === "disabled")) {
-        config.appearance.tabCollectionsSpace = "footer";
+        config.appearance.tabCollectionsSpace = "center";
       }
       await saveConfig(config);
       await onChanged();

@@ -817,6 +817,16 @@ function ensureSideSpaceDrawersBound() {
 
   leftBtn?.addEventListener("click", () => toggleSideDrawer("left"));
   rightBtn?.addEventListener("click", () => toggleSideDrawer("right"));
+  leftBtn?.addEventListener("dragenter", () => {
+    if (!document.getElementById("left-space")?.classList.contains("drawer-open")) {
+      toggleSideDrawer("left");
+    }
+  });
+  rightBtn?.addEventListener("dragenter", () => {
+    if (!document.getElementById("right-space")?.classList.contains("drawer-open")) {
+      toggleSideDrawer("right");
+    }
+  });
   backdrop?.addEventListener("click", closeSideSpaceDrawers);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {

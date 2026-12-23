@@ -236,6 +236,12 @@ export function renderGroups(show = true, config = null) {
   const groupsHeader = document.getElementById("groups-header");
 
   if (!show) {
+    cleanupDropdownOutsideClickHandler();
+    const oldPortal = document.getElementById("groups-dropdown-menu-portal");
+    if (oldPortal) {
+      oldPortal._cleanupExtraListeners?.();
+      oldPortal.remove();
+    }
     groupsHeader.style.display = "none";
     return;
   }
@@ -294,7 +300,11 @@ function shouldUseDropdown(groupCount) {
 
 // ---------- Render groups as tabs ----------
 function renderGroupsTabs(groupsHeader, visibleGroups, showGroupCount) {
-  document.getElementById("groups-dropdown-menu-portal")?.remove();
+  const oldPortal = document.getElementById("groups-dropdown-menu-portal");
+  if (oldPortal) {
+    oldPortal._cleanupExtraListeners?.();
+    oldPortal.remove();
+  }
   visibleGroups.forEach(group => {
     const tab = document.createElement("div");
     tab.className = "group-tab";
@@ -351,7 +361,11 @@ function renderGroupsDropdown(groupsHeader, visibleGroups, showGroupCount) {
   dropdownBtn.title = "Select group";
 
   // Remove any previously portaled dropdown menu before creating a new one
-  document.getElementById("groups-dropdown-menu-portal")?.remove();
+  const oldPortal = document.getElementById("groups-dropdown-menu-portal");
+  if (oldPortal) {
+    oldPortal._cleanupExtraListeners?.();
+    oldPortal.remove();
+  }
 
   // Dropdown menu (portaled to body so it renders above all spaces/drawers/overflow)
   const dropdownMenu = document.createElement("div");
@@ -433,14 +447,34 @@ function renderGroupsDropdown(groupsHeader, visibleGroups, showGroupCount) {
     }
   });
 
-  // Close dropdown when clicking outside
+  // Close dropdown when clicking outside, pressing Escape, scrolling, or resizing
   cleanupDropdownOutsideClickHandler();
+  const closeDropdownMenu = () => dropdownMenu.classList.remove("show");
+  const onWindowResizeOrScroll = () => {
+    if (dropdownMenu.classList.contains("show")) {
+      positionDropdownMenu();
+    }
+  };
+  const onDocumentKeyDown = (e) => {
+    if (e.key === "Escape" && dropdownMenu.classList.contains("show")) {
+      closeDropdownMenu();
+      dropdownBtn.focus({ preventScroll: true });
+    }
+  };
   dropdownOutsideClickHandler = (e) => {
-    if (!dropdownContainer.contains(e.target) && !dropdownMenu.contains(e.target)) {
-      dropdownMenu.classList.remove("show");
+    if (e.type === "click" && !dropdownContainer.contains(e.target) && !dropdownMenu.contains(e.target)) {
+      closeDropdownMenu();
     }
   };
   document.addEventListener("click", dropdownOutsideClickHandler);
+  document.addEventListener("keydown", onDocumentKeyDown);
+  window.addEventListener("resize", onWindowResizeOrScroll, { passive: true });
+  window.addEventListener("scroll", onWindowResizeOrScroll, { passive: true, capture: true });
+  dropdownMenu._cleanupExtraListeners = () => {
+    document.removeEventListener("keydown", onDocumentKeyDown);
+    window.removeEventListener("resize", onWindowResizeOrScroll);
+    window.removeEventListener("scroll", onWindowResizeOrScroll, { capture: true });
+  };
 
   dropdownContainer.appendChild(dropdownBtn);
   document.body.appendChild(dropdownMenu);

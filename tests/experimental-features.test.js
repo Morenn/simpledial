@@ -117,7 +117,7 @@ test("ensureTabCollectionsActivatedInConfig activates system widget when disable
   const changed = ensureTabCollectionsActivatedInConfig(cfg);
   assert.equal(changed, true);
   assert.equal(cfg.advanced.experimentalTabCollections, true);
-  assert.equal(cfg.appearance.tabCollectionsSpace, "footer");
+  assert.equal(cfg.appearance.tabCollectionsSpace, "center");
   assert.equal(cfg.appearance.widgetOrder.includes("tabCollections"), true);
   assert.equal(ensureTabCollectionsActivatedInConfig(cfg), false);
 });

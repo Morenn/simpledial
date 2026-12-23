@@ -227,12 +227,18 @@ export function ensureTabCollectionsActivatedInConfig(config) {
   }
   if (!config.appearance || typeof config.appearance !== "object") config.appearance = {};
   if (!config.appearance.tabCollectionsSpace || config.appearance.tabCollectionsSpace === "disabled") {
-    config.appearance.tabCollectionsSpace = "footer";
+    config.appearance.tabCollectionsSpace = "center";
     changed = true;
   }
-  const order = Array.isArray(config.appearance.widgetOrder) ? config.appearance.widgetOrder : [];
+  const order = Array.isArray(config.appearance.widgetOrder) ? [...config.appearance.widgetOrder] : [];
   if (!order.includes("tabCollections")) {
-    config.appearance.widgetOrder = normalizeWidgetOrder([...order, "tabCollections"], config.appearance.customWidgets || []);
+    const searchIdx = order.indexOf("search");
+    if (searchIdx !== -1) {
+      order.splice(searchIdx + 1, 0, "tabCollections");
+    } else {
+      order.unshift("tabCollections");
+    }
+    config.appearance.widgetOrder = normalizeWidgetOrder(order, config.appearance.customWidgets || []);
     changed = true;
   }
   return changed;
