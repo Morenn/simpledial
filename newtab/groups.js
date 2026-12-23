@@ -294,6 +294,7 @@ function shouldUseDropdown(groupCount) {
 
 // ---------- Render groups as tabs ----------
 function renderGroupsTabs(groupsHeader, visibleGroups, showGroupCount) {
+  document.getElementById("groups-dropdown-menu-portal")?.remove();
   visibleGroups.forEach(group => {
     const tab = document.createElement("div");
     tab.className = "group-tab";
@@ -349,8 +350,12 @@ function renderGroupsDropdown(groupsHeader, visibleGroups, showGroupCount) {
   }
   dropdownBtn.title = "Select group";
 
-  // Dropdown menu
+  // Remove any previously portaled dropdown menu before creating a new one
+  document.getElementById("groups-dropdown-menu-portal")?.remove();
+
+  // Dropdown menu (portaled to body so it renders above all spaces/drawers/overflow)
   const dropdownMenu = document.createElement("div");
+  dropdownMenu.id = "groups-dropdown-menu-portal";
   dropdownMenu.className = "groups-dropdown-menu";
 
   visibleGroups.forEach(group => {
@@ -396,22 +401,49 @@ function renderGroupsDropdown(groupsHeader, visibleGroups, showGroupCount) {
 
   dropdownMenu.appendChild(addOption);
 
+  const positionDropdownMenu = () => {
+    const rect = dropdownBtn.getBoundingClientRect();
+    const vw = window.innerWidth || document.documentElement.clientWidth || 800;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 600;
+    const minW = Math.max(200, Math.round(rect.width));
+    dropdownMenu.style.minWidth = `${minW}px`;
+    const menuWidth = Math.min(dropdownMenu.offsetWidth || minW, vw - 16);
+    const left = Math.max(8, Math.min(rect.left, vw - menuWidth - 8));
+    dropdownMenu.style.left = `${left}px`;
+
+    const spaceBelow = vh - rect.bottom - 12;
+    const spaceAbove = rect.top - 12;
+    if (spaceBelow >= 180 || spaceBelow >= spaceAbove) {
+      dropdownMenu.style.top = `${Math.round(rect.bottom + 4)}px`;
+      dropdownMenu.style.bottom = "auto";
+      dropdownMenu.style.maxHeight = `${Math.max(100, Math.min(300, spaceBelow))}px`;
+    } else {
+      dropdownMenu.style.top = "auto";
+      dropdownMenu.style.bottom = `${Math.round(vh - rect.top + 4)}px`;
+      dropdownMenu.style.maxHeight = `${Math.max(100, Math.min(300, spaceAbove))}px`;
+    }
+  };
+
   // Toggle dropdown
   dropdownBtn.addEventListener("click", () => {
-    dropdownMenu.classList.toggle("show");
+    const willShow = !dropdownMenu.classList.contains("show");
+    dropdownMenu.classList.toggle("show", willShow);
+    if (willShow) {
+      positionDropdownMenu();
+    }
   });
 
   // Close dropdown when clicking outside
   cleanupDropdownOutsideClickHandler();
   dropdownOutsideClickHandler = (e) => {
-    if (!dropdownContainer.contains(e.target)) {
+    if (!dropdownContainer.contains(e.target) && !dropdownMenu.contains(e.target)) {
       dropdownMenu.classList.remove("show");
     }
   };
   document.addEventListener("click", dropdownOutsideClickHandler);
 
   dropdownContainer.appendChild(dropdownBtn);
-  dropdownContainer.appendChild(dropdownMenu);
+  document.body.appendChild(dropdownMenu);
   groupsHeader.appendChild(dropdownContainer);
 }
 

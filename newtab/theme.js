@@ -726,6 +726,128 @@ function syncSideSpaceContainer(spaceEl, showEmptySideSpaces, highlightSideSpace
   spaceEl.classList.toggle("collapsed", !showEmptySideSpaces && visibleWidgets.length === 0);
 }
 
+let sideSpaceDrawersBound = false;
+
+export function closeSideSpaceDrawers() {
+  if (typeof document === "undefined") return;
+  const leftSpace = document.getElementById("left-space");
+  const rightSpace = document.getElementById("right-space");
+  const leftBtn = document.getElementById("left-space-drawer-btn");
+  const rightBtn = document.getElementById("right-space-drawer-btn");
+  const backdrop = document.getElementById("side-space-drawer-backdrop");
+  leftSpace?.classList.remove("drawer-open");
+  rightSpace?.classList.remove("drawer-open");
+  if (leftBtn) {
+    leftBtn.setAttribute("aria-expanded", "false");
+    leftBtn.textContent = "▶";
+  }
+  if (rightBtn) {
+    rightBtn.setAttribute("aria-expanded", "false");
+    rightBtn.textContent = "◀";
+  }
+  backdrop?.classList.add("hidden");
+}
+
+function syncSideSpaceDrawerButtonsVisibility() {
+  if (typeof document === "undefined") return;
+  const isCompact = document.body?.classList?.contains("compact-side-spaces");
+  const leftSpace = document.getElementById("left-space");
+  const rightSpace = document.getElementById("right-space");
+  const leftBtn = document.getElementById("left-space-drawer-btn");
+  const rightBtn = document.getElementById("right-space-drawer-btn");
+  const hasLeft = !!leftSpace && !leftSpace.classList.contains("collapsed");
+  const hasRight = !!rightSpace && !rightSpace.classList.contains("collapsed");
+
+  if (!isCompact || (!hasLeft && !hasRight)) {
+    closeSideSpaceDrawers();
+    leftBtn?.classList.add("hidden");
+    rightBtn?.classList.add("hidden");
+    return;
+  }
+
+  leftBtn?.classList.toggle("hidden", !hasLeft);
+  rightBtn?.classList.toggle("hidden", !hasRight);
+  if (!hasLeft && leftSpace?.classList.contains("drawer-open")) {
+    leftSpace.classList.remove("drawer-open");
+    if (leftBtn) {
+      leftBtn.setAttribute("aria-expanded", "false");
+      leftBtn.textContent = "▶";
+    }
+  }
+  if (!hasRight && rightSpace?.classList.contains("drawer-open")) {
+    rightSpace.classList.remove("drawer-open");
+    if (rightBtn) {
+      rightBtn.setAttribute("aria-expanded", "false");
+      rightBtn.textContent = "◀";
+    }
+  }
+  const anyOpen = !!leftSpace?.classList.contains("drawer-open") || !!rightSpace?.classList.contains("drawer-open");
+  document.getElementById("side-space-drawer-backdrop")?.classList.toggle("hidden", !anyOpen);
+}
+
+function ensureSideSpaceDrawersBound() {
+  if (sideSpaceDrawersBound || typeof document === "undefined") return;
+  const leftBtn = document.getElementById("left-space-drawer-btn");
+  const rightBtn = document.getElementById("right-space-drawer-btn");
+  const backdrop = document.getElementById("side-space-drawer-backdrop");
+  if (!leftBtn && !rightBtn) return;
+  sideSpaceDrawersBound = true;
+
+  const toggleSideDrawer = (side) => {
+    const leftSpace = document.getElementById("left-space");
+    const rightSpace = document.getElementById("right-space");
+    const targetSpace = side === "left" ? leftSpace : rightSpace;
+    const otherSpace = side === "left" ? rightSpace : leftSpace;
+    if (!targetSpace || targetSpace.classList.contains("collapsed")) return;
+    const willOpen = !targetSpace.classList.contains("drawer-open");
+    otherSpace?.classList.remove("drawer-open");
+    targetSpace.classList.toggle("drawer-open", willOpen);
+    if (leftBtn) {
+      const leftOpen = !!leftSpace?.classList.contains("drawer-open");
+      leftBtn.setAttribute("aria-expanded", String(leftOpen));
+      leftBtn.textContent = leftOpen ? "◀" : "▶";
+    }
+    if (rightBtn) {
+      const rightOpen = !!rightSpace?.classList.contains("drawer-open");
+      rightBtn.setAttribute("aria-expanded", String(rightOpen));
+      rightBtn.textContent = rightOpen ? "▶" : "◀";
+    }
+    backdrop?.classList.toggle("hidden", !willOpen);
+  };
+
+  leftBtn?.addEventListener("click", () => toggleSideDrawer("left"));
+  rightBtn?.addEventListener("click", () => toggleSideDrawer("right"));
+  backdrop?.addEventListener("click", closeSideSpaceDrawers);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeSideSpaceDrawers();
+    }
+  });
+}
+
+export function shouldCollapseSideSpacesToDrawers({
+  mainWidth = 0,
+  columnWidth = 360,
+  columnGap = 16,
+  hasLeft = false,
+  hasRight = false
+} = {}) {
+  if (!hasLeft && !hasRight) return false;
+  if (mainWidth <= 780) return true;
+  const sideBasis = Math.min(260, Math.max(190, Math.round(mainWidth * 0.16))) + 24;
+  const totalSideWidth = (hasLeft ? sideBasis : 0) + (hasRight ? sideBasis : 0);
+  const remainingCenterWidth = mainWidth - totalSideWidth;
+  const minComfortableCenter = Math.max(380, columnWidth + columnGap + 48);
+  return remainingCenterWidth < minComfortableCenter;
+}
+
+export function syncCompactSideSpaceDrawers(isCompact) {
+  if (typeof document === "undefined") return;
+  ensureSideSpaceDrawersBound();
+  document.body?.classList?.toggle("compact-side-spaces", !!isCompact);
+  syncSideSpaceDrawerButtonsVisibility();
+}
+
 // ---------- Apply mandatory widget spaces, search field style & display flags ----------
 export async function applySideSpaces(config = null) {
   if (typeof document === "undefined") return;
@@ -952,6 +1074,8 @@ export async function applySideSpaces(config = null) {
 
   syncSideSpaceContainer(leftSpace, showSideSpaces, highlightSideSpaces);
   syncSideSpaceContainer(rightSpace, showSideSpaces, highlightSideSpaces);
+  ensureSideSpaceDrawersBound();
+  syncSideSpaceDrawerButtonsVisibility();
 
   if (footerTabCollections && tabCollectionsSpace !== "disabled") {
     void import("./widgets/collections-widget.js")

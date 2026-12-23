@@ -342,18 +342,18 @@ body.is-dragging-group #groups-header {
 }
 
 .groups-dropdown-menu {
-  position: absolute;
-  top: 100%;
+  position: fixed;
+  top: 0;
   left: 0;
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: 4px;
-  margin-top: 0.25rem;
   min-width: 200px;
+  max-width: calc(100vw - 16px);
   max-height: 300px;
   overflow-y: auto;
-  z-index: 1000;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  z-index: 10050;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   display: none;
 }
 
@@ -3354,15 +3354,91 @@ body.highlight-side-spaces .workspace-side-space {
   max-width: 100%;
 }
 
-@media (max-width: 780px) {
-  #workspace-main {
-    flex-direction: column;
-  }
+.side-space-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 890;
+}
 
-  .workspace-side-space {
-    flex: 0 0 auto;
-    max-height: 32vh;
-  }
+.side-space-drawer-btn {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 905;
+  width: 26px;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  cursor: pointer;
+  opacity: 0.85;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  transition: opacity 0.15s ease, left 0.22s ease, right 0.22s ease, border-color 0.15s ease;
+}
+
+.side-space-drawer-btn:hover {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
+.side-space-drawer-btn-left {
+  left: 0;
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+}
+
+.side-space-drawer-btn-left[aria-expanded="true"] {
+  left: min(300px, 84vw);
+}
+
+.side-space-drawer-btn-right {
+  right: 0;
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+}
+
+.side-space-drawer-btn-right[aria-expanded="true"] {
+  right: min(300px, 84vw);
+}
+
+body.compact-side-spaces .workspace-side-space:not(.collapsed) {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 900;
+  width: min(300px, 84vw);
+  max-height: 100vh;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  transition: transform 0.22s ease;
+}
+
+body.compact-side-spaces #left-space:not(.collapsed) {
+  left: 0;
+  border-left: none;
+  border-radius: 0 12px 12px 0;
+  transform: translateX(-105%);
+}
+
+body.compact-side-spaces #left-space.drawer-open {
+  transform: translateX(0);
+}
+
+body.compact-side-spaces #right-space:not(.collapsed) {
+  right: 0;
+  border-right: none;
+  border-radius: 12px 0 0 12px;
+  transform: translateX(105%);
+}
+
+body.compact-side-spaces #right-space.drawer-open {
+  transform: translateX(0);
 }
 
 .workspace-toolbar {

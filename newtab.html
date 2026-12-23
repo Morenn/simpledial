@@ -32,6 +32,8 @@
   
   <!-- Main section -->
   <main id="workspace-main">
+    <div id="side-space-drawer-backdrop" class="side-space-drawer-backdrop hidden"></div>
+    <button type="button" id="left-space-drawer-btn" class="side-space-drawer-btn side-space-drawer-btn-left hidden" aria-expanded="false" aria-controls="left-space" title="Left space">▶</button>
     <aside id="left-space" class="workspace-side-space collapsed" aria-label="Left space"></aside>
     <div id="center-space" class="workspace-center-space">
       <div id="workspace-toolbar" class="workspace-toolbar">
@@ -47,6 +49,7 @@
       <div id="center-space-bottom-widgets" class="center-space-widgets center-space-bottom-widgets"></div>
     </div>
     <aside id="right-space" class="workspace-side-space collapsed" aria-label="Right space"></aside>
+    <button type="button" id="right-space-drawer-btn" class="side-space-drawer-btn side-space-drawer-btn-right hidden" aria-expanded="false" aria-controls="right-space" title="Right space">◀</button>
   </main>
   <!-- Date and Time display -->
   <div class="noselect time" id="date-time-display"></div>

@@ -12,6 +12,7 @@ import {
   getFallbackBookmarkIconUrl
 } from "./bookmarks.js";
 import { loadConfig } from "./config.js";
+import { syncCompactSideSpaceDrawers, shouldCollapseSideSpacesToDrawers } from "./theme.js";
 import {
   loadSyncModule,
   getLoadedSyncModule,
@@ -53,17 +54,34 @@ export function calculateGridLayout() {
   const scale = getEffectiveCssScale("--tile-scale");
   const widthScale = getEffectiveCssScale("--tile-width-scale");
   const heightScale = getEffectiveCssScale("--tile-height-scale");
-  const centerSpace = document.getElementById("center-space") || grid.parentElement;
-  const centerWidth = centerSpace?.clientWidth || (main.clientWidth - 48);
-  const availableWidth = Math.min(
-    Math.floor(centerWidth * 0.92),
-    Math.round(1200 * Math.max(1, scale * widthScale))
-  ) || grid.clientWidth || (main.clientWidth - 48);
-  const availableHeight = Math.max(220, main.clientHeight - sectionsHeight - bottomWidgetsHeight - 80); // Subtract padding & sections height
   const baseTileHeight = document.body?.classList?.contains("tall-bookmark-tiles") ? 60 : 40;
   const tileHeight = Math.round(baseTileHeight * scale * heightScale) + 3;
   const columnWidth = Math.round(COLUMN_WIDTH * scale * widthScale);
   const columnGap = Math.round(16 * scale);
+
+  const leftSpace = document.getElementById("left-space");
+  const rightSpace = document.getElementById("right-space");
+  const hasLeft = !!leftSpace && !leftSpace.classList.contains("collapsed");
+  const hasRight = !!rightSpace && !rightSpace.classList.contains("collapsed");
+  const mainWidth = main.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 0) || 0;
+  const isCompact = shouldCollapseSideSpacesToDrawers({
+    mainWidth,
+    columnWidth,
+    columnGap,
+    hasLeft,
+    hasRight
+  });
+  syncCompactSideSpaceDrawers(isCompact);
+
+  const centerSpace = document.getElementById("center-space") || grid.parentElement;
+  const centerWidth = isCompact
+    ? Math.max(240, mainWidth - 32)
+    : (centerSpace?.clientWidth || (mainWidth - 48));
+  const availableWidth = Math.min(
+    Math.floor(centerWidth * 0.92),
+    Math.round(1200 * Math.max(1, scale * widthScale))
+  ) || grid.clientWidth || (mainWidth - 48);
+  const availableHeight = Math.max(220, main.clientHeight - sectionsHeight - bottomWidgetsHeight - 80); // Subtract padding & sections height
 
   // Get total number of tiles (including the add button if present)
   const tiles = grid.querySelectorAll(".bookmark-tile").length;
