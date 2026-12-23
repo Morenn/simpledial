@@ -2,7 +2,7 @@ import { t } from "../i18n.js";
 import { isAllowedThemeUrl } from "../color-utils.js";
 import { createCustomWidgetIconElement } from "./shared.js";
 import { requestRestEndpointPermission, hasHostPermissionForUrl } from "./rest-status-widget.js";
-import { openModal, closeModal } from "../modal-drag.js";
+import { openModal, closeModal, isTopmostOpenModal } from "../modal-drag.js";
 
 const RSS_CACHE_KEY = "myspeeddial-rss-cache";
 const RSS_READ_KEY = "myspeeddial-rss-read";
@@ -707,7 +707,9 @@ function ensureRssModalElement() {
     closeModal(modal);
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+    if (e.key === "Escape" && isTopmostOpenModal(modal)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
       const searchInput = modal.querySelector(".rss-modal-search-input");
       if (searchInput && document.activeElement === searchInput && searchInput.value) {
         searchInput.value = "";

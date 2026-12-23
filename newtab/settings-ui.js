@@ -450,6 +450,11 @@ document.addEventListener("keydown", e => {
         return;
       }
     }
+    const hasOtherOpenModal = Array.from(document.querySelectorAll(".modal:not(.hidden)"))
+      .some(el => el !== settingsModal);
+    if (hasOtherOpenModal) {
+      return;
+    }
     if (settingsModal && !settingsModal.classList.contains("hidden")) {
       closeModal(settingsModal);
       setSettingsDirty(false);

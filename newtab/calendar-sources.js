@@ -458,12 +458,17 @@ export async function loadExternalCalendarEvents({
     normalized.map(async (source) => {
       if (source.type === "webcal" || source.type === "caldav") {
         let res;
-        if (source.type === "caldav") {
-          const { fetchCaldavSource } = await import("./calendar-caldav.js");
-          res = await fetchCaldavSource(source, { force, rangeStartMs, rangeEndMs, nowMs });
-        } else {
-          res = await fetchWebcalSource(source, { force, rangeStartMs, rangeEndMs, nowMs });
+        try {
+          if (source.type === "caldav") {
+            const { fetchCaldavSource } = await import("./calendar-caldav.js");
+            res = await fetchCaldavSource(source, { force, rangeStartMs, rangeEndMs, nowMs });
+          } else {
+            res = await fetchWebcalSource(source, { force, rangeStartMs, rangeEndMs, nowMs });
+          }
+        } catch {
+          return [];
         }
+        if (!Array.isArray(res?.events)) return [];
         return res.events.map((ev) => ({
           id: `${source.type}:${source.id}:${ev.uid}:${ev.startMs}`,
           uid: ev.uid,

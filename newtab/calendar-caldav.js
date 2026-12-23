@@ -199,23 +199,24 @@ export async function fetchCaldavSource(
     };
   }
 
-  const { hasHostPermissionForUrl } = await import("./widgets/rest-status-widget.js");
-  const hasPerm = await hasHostPermissionForUrl(normalizedUrl);
-  if (!hasPerm) {
+  const creds = await loadCaldavCredentials(source.id);
+  if (!creds.ok) {
     return {
       ok: false,
-      error: "Host permission required",
+      locked: true,
+      error: "Vault locked",
       events: Array.isArray(cached?.icsChunks)
         ? parseCombinedCaldavCache(cached.icsChunks, rangeStartMs, rangeEndMs, excludeNotes)
         : [],
     };
   }
 
-  const creds = await loadCaldavCredentials(source.id);
-  if (!creds.ok) {
+  const { hasHostPermissionForUrl } = await import("./widgets/rest-status-widget.js");
+  const hasPerm = await hasHostPermissionForUrl(normalizedUrl);
+  if (!hasPerm) {
     return {
       ok: false,
-      error: "Vault locked",
+      error: "Host permission required",
       events: Array.isArray(cached?.icsChunks)
         ? parseCombinedCaldavCache(cached.icsChunks, rangeStartMs, rangeEndMs, excludeNotes)
         : [],
@@ -278,7 +279,7 @@ export async function fetchCaldavSource(
     await updateCalendarCacheMap((map) => {
       const prev = map[source.id] || {};
       map[source.id] = { ...prev, lastError: message };
-    });
+    }, source?.encryptCache ? { encryptSourceIds: [source.id] } : {});
     return {
       ok: false,
       error: message,

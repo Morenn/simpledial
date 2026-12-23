@@ -15,10 +15,10 @@ import { loadConfig } from "./config.js";
 import { syncCompactSideSpaceDrawers, shouldCollapseSideSpacesToDrawers } from "./theme.js";
 import {
   loadSyncModule,
-  getLoadedSyncModule,
   loadCryptoModule,
   getLoadedCryptoModule
 } from "./lazy-modules.js";
+import { getLastSyncErrorReason, clearLastSyncErrorReason } from "./sync-state.js";
 import { t } from "./i18n.js";
 
 // ======================================================
@@ -209,12 +209,7 @@ export async function updateFooter(providedConfig = null, options = {}) {
   }
   const isVaultCredsLocked = hasVaultBasicCreds && Boolean(cryptoMod) && !cryptoMod.isVaultUnlocked();
   const pausedReason = syncEnabled ? (config?.sync?.pausedReason || null) : null;
-  let syncMod = getLoadedSyncModule();
-  if (syncEnabled && !pausedReason && !syncMod && allowLazyLoad) {
-    syncMod = await loadSyncModule();
-    if (seq !== updateFooterSeq) return;
-  }
-  const errorReason = syncEnabled ? (pausedReason || syncMod?.getLastSyncErrorReason?.() || null) : null;
+  const errorReason = syncEnabled ? (pausedReason || getLastSyncErrorReason() || null) : null;
   const isLocked = isVaultCredsLocked || errorReason === "credentials-locked";
 
   if (footerSyncDot) {
@@ -265,8 +260,7 @@ export async function updateFooter(providedConfig = null, options = {}) {
       footerSyncStatus.title = t("syncCredentialsLockedTooltip") || "Open settings and enter master password first";
       footerSyncStatus.onclick = async () => {
         if (await window.promptUnlockVault()) {
-          const loadedSyncMod = getLoadedSyncModule() || await loadSyncModule();
-          loadedSyncMod.clearLastSyncErrorReason();
+          clearLastSyncErrorReason();
           await updateFooter(null, { allowLazyLoad: true });
         }
       };
@@ -852,6 +846,9 @@ document.addEventListener("click", e => {
 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
+    if (document.querySelector(".modal:not(.hidden), #stack-popover:not(.hidden), #groups-dropdown-menu-portal.show, #groups-header .groups-dropdown-menu.show")) {
+      return;
+    }
     clearBookmarkSearch({ collapse: true, rerender: true });
   }
 });

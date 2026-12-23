@@ -17,11 +17,11 @@ import {
   updateTagInState
 } from "./state.js";
 import { render, isShowDeletedEnabled } from "./render.js";
-import { openModal, closeModal } from "./modal-drag.js";
+import { openModal, closeModal, isTopmostOpenModal } from "./modal-drag.js";
 import { loadSyncModule } from "./lazy-modules.js";
 
 const syncWrite = (...args) => loadSyncModule().then(m => m.queueSyncWrite(...args));
-const validateSingleLink = (...args) => loadSyncModule().then(m => m.validateSingleLink(...args));
+const validateSingleLink = (...args) => import("./housekeeper-links.js").then(m => m.validateSingleLink(...args));
 import { t } from "./i18n.js";
 import { loadConfig, logDebug } from "./config.js";
 import { normalizeBookmarkUrl } from "./bookmarks-api.js";
@@ -925,6 +925,7 @@ export async function openStackPopover(stackId, options = {}) {
   }
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && activeStackPopoverId) {
+      if (document.querySelector(".modal:not(.hidden)")) return;
       closeStackPopover();
     }
   });
@@ -1848,14 +1849,17 @@ function closeBookmarkModal() {
 
 bmCancel.addEventListener("click", closeBookmarkModal);
 
-// Close modal on Escape or save on Enter key
-modal.addEventListener("keydown", e => {
-  if (e.key === "Escape") {
+// Close modal on Escape even if focus moved outside the modal
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && isTopmostOpenModal(modal)) {
     e.preventDefault();
-    e.stopPropagation();
+    e.stopImmediatePropagation();
     closeBookmarkModal();
   }
+});
 
+// Save on Enter key inside modal inputs
+modal.addEventListener("keydown", e => {
   if (e.key === "Enter" && (e.target === bmTitle || e.target === bmUrl || e.target === bmIcon)) {
     e.preventDefault();
     if (!isSavingBookmark) bmSave.click();

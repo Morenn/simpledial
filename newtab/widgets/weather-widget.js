@@ -2,7 +2,7 @@ import { loadConfig } from "../config.js";
 import { t, getCurrentLanguage } from "../i18n.js";
 import { getSecret, isVaultUnlocked } from "../crypto.js";
 import { requestRestEndpointPermission, hasHostPermissionForUrl } from "./rest-status-widget.js";
-import { openModal, closeModal } from "../modal-drag.js";
+import { openModal, closeModal, isTopmostOpenModal } from "../modal-drag.js";
 
 export const WEATHER_CACHE_KEY = "myspeeddial-weather-cache";
 export const WEATHER_POLL_TICK_MS = 60 * 1000;
@@ -480,7 +480,9 @@ function ensureWeatherModalElement() {
     closeModal(modal);
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+    if (e.key === "Escape" && isTopmostOpenModal(modal)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
       closeModal(modal);
     }
   });

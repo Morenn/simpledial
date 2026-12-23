@@ -481,17 +481,38 @@ export async function applyThemeStyle(config = null, options = {}) {
   setHeadCustomStyle("");
 }
 
+const THEME_MODE_CACHE_KEY = "speeddial-theme-mode";
+
+export function applyCachedThemeMode() {
+  if (typeof document === "undefined" || !document.body || typeof localStorage === "undefined") return;
+  try {
+    const cached = localStorage.getItem(THEME_MODE_CACHE_KEY);
+    if (cached === "theme-light" || cached === "theme-dark") {
+      document.body.classList.remove("theme-light", "theme-dark");
+      document.body.classList.add(cached);
+    }
+  } catch {
+    // Ignore localStorage access errors
+  }
+}
+
 // ---------- Load theme ----------
 export async function loadTheme(preloadedConfig = null) {
+  const hasInlineBg = Boolean(preloadedConfig?.appearance?.backgroundImage);
   const [saved, config, cachedBackground] = await Promise.all([
     getStorageValue(THEME_KEY),
     preloadedConfig ? Promise.resolve(preloadedConfig) : loadConfig(),
-    getBackgroundImageFromCache()
+    hasInlineBg ? Promise.resolve("") : getBackgroundImageFromCache()
   ]);
 
   const modeClass = saved === "theme-light" ? "theme-light" : "theme-dark";
   document.body.classList.remove("theme-light", "theme-dark");
   document.body.classList.add(modeClass);
+  try {
+    localStorage.setItem(THEME_MODE_CACHE_KEY, modeClass);
+  } catch {
+    // Ignore localStorage access errors
+  }
 
   if (cachedBackground && !config.appearance?.backgroundImage) {
     config.appearance = { ...(config.appearance || {}), backgroundImage: cachedBackground };
@@ -502,7 +523,7 @@ export async function loadTheme(preloadedConfig = null) {
 
   // Load background image, dim overlay, opacities, sizes, and side spaces concurrently
   await Promise.all([
-    applyBackground(config, { cachedBackground }),
+    applyBackground(config, hasInlineBg ? { skipCacheSync: true } : { cachedBackground }),
     applyBgDim(config),
     applyTileOpacity(config),
     applyBarOpacity(config),
@@ -530,6 +551,7 @@ export async function applyBackground(config = null, options = {}) {
   }
 
   const body = document.body;
+  const skipCacheSync = Boolean(options?.skipCacheSync);
   const hasKnownCache = Object.prototype.hasOwnProperty.call(options || {}, "cachedBackground");
   const hasExplicitBackgroundField = Boolean(
     config?.appearance && Object.prototype.hasOwnProperty.call(config.appearance, "backgroundImage")
@@ -570,7 +592,7 @@ export async function applyBackground(config = null, options = {}) {
     return;
   }
 
-  if (!hasKnownCache || bgImage !== cachedBackground) {
+  if (!skipCacheSync && (!hasKnownCache || bgImage !== cachedBackground)) {
     await saveBackgroundImageToCache(bgImage);
   }
   // Set base background image (escape CSS url(...) delimiters)
@@ -830,6 +852,7 @@ function ensureSideSpaceDrawersBound() {
   backdrop?.addEventListener("click", closeSideSpaceDrawers);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (document.querySelector(".modal:not(.hidden)")) return;
       closeSideSpaceDrawers();
     }
   });

@@ -1,12 +1,13 @@
 import { state, saveState, generateId, loadState, STORAGE_KEY, THEME_KEY, ACTIVE_GROUP_KEY, SYSTEM_TAGS_KEY, applyStateFromStorageChange, applySystemTagsFromStorageChange } from "./state.js";
-import { loadTheme, applySideSpaces, BACKGROUND_IMAGE_CACHE_KEY, CUSTOM_THEME_CSS_CACHE_KEY, CUSTOM_THEME_URL_CACHE_KEY } from "./theme.js";
+import { loadTheme, applyCachedThemeMode, applySideSpaces, CUSTOM_THEME_CSS_CACHE_KEY, CUSTOM_THEME_URL_CACHE_KEY } from "./theme.js";
 import { render, updateFooter, getSyncErrorLabel, isShowDeletedEnabled, bindShowDeletedToggleListener } from "./render.js";
 import { refreshBookmarkIconsIfNeeded } from "./bookmarks.js";
-import { loadConfig, updateDebugLoggingFlags, logDebug, shouldSync, CONFIG_STORAGE_KEY } from "./config.js";
+import { loadConfig, updateDebugLoggingFlags, logDebug, CONFIG_STORAGE_KEY } from "./config.js";
 import { initLanguage, setLanguage, getCurrentLanguage, t, getAvailableLanguages } from "./i18n.js";
 import { prefetchStartupStorage, clearStartupStorageCache } from "./storage-cache.js";
-import { loadSyncModule, getLoadedSyncModule, loadCryptoModule, getLoadedCryptoModule } from "./lazy-modules.js";
-import { initDraggableModals } from "./modal-drag.js";
+import { loadSyncModule, loadCryptoModule, getLoadedCryptoModule } from "./lazy-modules.js";
+import { clearLastSyncErrorReason } from "./sync-state.js";
+import { initDraggableModals, ensureModalsCssLoaded } from "./modal-drag.js";
 
 let tzWidgetMod = null;
 let restWidgetMod = null;
@@ -14,6 +15,48 @@ let rssWidgetMod = null;
 let weatherWidgetMod = null;
 let notesReminderStarted = false;
 let caldavReminderStarted = false;
+let syncLoopStarted = false;
+let browserBookmarksSyncLoaded = false;
+
+let notifiedCredentialsLockedInLoop = false;
+
+function maybeStartSyncLoop(cfg) {
+  if (syncLoopStarted || !cfg?.sync?.enabled) return;
+  syncLoopStarted = true;
+  void loadSyncModule()
+    .then(({ startSyncLoop }) => startSyncLoop({
+      initialDelayMs: 6000,
+      onResult: async (result) => {
+        void updateFooter(null, { allowLazyLoad: true });
+        if (!result.ok) {
+          if (result.reason === "not-configured") return;
+          if (result.reason === "credentials-locked") {
+            if (notifiedCredentialsLockedInLoop) return;
+            const latestCfg = await loadConfig();
+            if (latestCfg?.vaultMuteSyncLockedWarning) return;
+            notifiedCredentialsLockedInLoop = true;
+          }
+          showSyncUnavailableNotification(result);
+          return;
+        }
+        notifiedCredentialsLockedInLoop = false;
+      }
+    }))
+    .catch(err => {
+      syncLoopStarted = false;
+      console.warn("Sync loop init failed", err);
+    });
+}
+
+function maybeLoadBrowserBookmarksSync(cfg) {
+  if (browserBookmarksSyncLoaded || !cfg?.browserBookmarksAutoSync) return;
+  browserBookmarksSyncLoaded = true;
+  void import("./browser-bookmarks-sync.js")
+    .catch(err => {
+      browserBookmarksSyncLoaded = false;
+      console.warn("Browser bookmarks sync init failed", err);
+    });
+}
 
 function startActiveCustomWidgets(config) {
   const customWidgets = Array.isArray(config?.appearance?.customWidgets) ? config.appearance.customWidgets : [];
@@ -200,10 +243,19 @@ window.openSyncMergeWizard = async () => {
   }
 };
 
-document.getElementById("settings-btn")?.addEventListener("click", async () => {
-  const mod = await ensureSettingsUiLoaded();
-  await mod.openSettingsModal();
-});
+const settingsBtnEl = document.getElementById("settings-btn");
+if (settingsBtnEl) {
+  const warmSettingsUi = () => {
+    void ensureModalsCssLoaded();
+    void ensureSettingsUiLoaded().catch(() => {});
+  };
+  settingsBtnEl.addEventListener("pointerenter", warmSettingsUi, { once: true });
+  settingsBtnEl.addEventListener("focus", warmSettingsUi, { once: true });
+  settingsBtnEl.addEventListener("click", async () => {
+    const mod = await ensureSettingsUiLoaded();
+    await mod.openSettingsModal();
+  });
+}
 
 const headerManualSyncBtn = document.getElementById("manual-sync-btn");
 function updateHeaderManualSyncButton(config) {
@@ -239,12 +291,10 @@ if (headerManualSyncBtn) {
 
 const dateTimeDisplay = document.getElementById("date-time-display");
 const ICON_REFRESH_CHECK_INTERVAL_MS = 60 * 60 * 1000;
-const STARTUP_SYNC_DELAY_MS = 1000;
 let isDateTimeEnabled = false;
 let dateTimePreviewEnabled = null;
 let dateFormatter = null;
 let formatterLocale = "";
-let initialSyncInProgress = false;
 
 function getEffectiveDateTimeEnabled() {
   return dateTimePreviewEnabled ?? isDateTimeEnabled;
@@ -454,6 +504,7 @@ export function updateShowDeletedButtonAppearance() {
 
 (async function init() {
   try {
+  applyCachedThemeMode();
   const perfNow = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
   const tInitStart = perfNow();
   const timeStep = async (fn) => {
@@ -463,16 +514,17 @@ export function updateShowDeletedButtonAppearance() {
   };
 
   // 1-3) Prefetch startup storage keys in one batch, then load language, bookmark state, and config in parallel
+  const tPrefetchStart = perfNow();
   await prefetchStartupStorage([
     CONFIG_STORAGE_KEY,
     STORAGE_KEY,
     SYSTEM_TAGS_KEY,
     ACTIVE_GROUP_KEY,
     THEME_KEY,
-    BACKGROUND_IMAGE_CACHE_KEY,
     CUSTOM_THEME_CSS_CACHE_KEY,
     CUSTOM_THEME_URL_CACHE_KEY
   ]);
+  const tPrefetchEnd = perfNow();
   const [langRes, stateRes, configRes] = await Promise.all([
     timeStep(() => initLanguage()),
     timeStep(() => loadState()),
@@ -532,9 +584,11 @@ export function updateShowDeletedButtonAppearance() {
   const tAfterRender = perfNow();
   logDebug("startupTiming", {
     moduleLoadMs: Math.round(tInitStart),
+    prefetchMs: Math.round(tPrefetchEnd - tPrefetchStart),
     initLanguageMs: langRes.ms,
     loadStateMs: stateRes.ms,
     loadConfigMs: configRes.ms,
+    ...(window.__sdCfgTiming ? { cfgTiming: window.__sdCfgTiming } : {}),
     dataParallelMs: Math.round(tAfterData - tInitStart),
     loadThemeMs: Math.round(tAfterTheme - tAfterData),
     renderMs: Math.round(tAfterRender - tAfterTheme),
@@ -559,7 +613,8 @@ export function updateShowDeletedButtonAppearance() {
     }
   };
   updateHeaderManualSyncButton(config);
-  const startupSyncEnabled = !!(config.sync.enabled && (config.sync.serverUrl || config.sync.type === 'browser') && shouldSync(config));
+  const startupSyncConfigEnabled = !!config.sync?.enabled;
+  const startupBrowserBookmarksAutoSync = !!config.browserBookmarksAutoSync;
   const startupHousekeeperCleanup = config.housekeeper?.autoCleanupEnabled
     ? (config.housekeeper?.retentionDays || 30)
     : 0;
@@ -693,62 +748,30 @@ export function updateShowDeletedButtonAppearance() {
         void ensureKeyboardNavLoaded();
       }
       startActiveCustomWidgets(initialWidgetsSnapshot);
+      const warmModalsCss = () => {
+        void ensureModalsCssLoaded();
+      };
+      if (typeof requestIdleCallback === "function") {
+        requestIdleCallback(warmModalsCss, { timeout: 2500 });
+      } else {
+        setTimeout(warmModalsCss, 1500);
+      }
     }, 150);
 
-    // 4) Sync (in background, with re-render after data changes)
-    if (startupSyncEnabled) {
-      initialSyncInProgress = true;
-      setTimeout(() => {
-        (async () => {
-          const { syncNow } = await loadSyncModule();
-          const result = await syncNow();
-          void updateFooter(null, { allowLazyLoad: true });
-
-          if (!result.ok) {
-            if (result.reason === "credentials-locked") {
-              logDebug("sync", "Sync skipped: credentials-locked", result);
-              const latestCfg = await loadConfig();
-              if (latestCfg?.vaultMuteSyncLockedWarning) {
-                return;
-              }
-            } else {
-              console.warn("Sync failed:", result.reason || "unknown", result);
-            }
-            showSyncUnavailableNotification(result);
-            return;
-          }
-
-          if (result.changed) {
-            render(); // re-render UI after merging cloud data
-          }
-        })()
-          .catch(err => console.warn("initial sync failed", err))
-          .finally(() => {
-            initialSyncInProgress = false;
-          });
-      }, STARTUP_SYNC_DELAY_MS);
-    }
-
-    // 5) Start sync loop
-    void loadSyncModule()
-      .then(({ startSyncLoop }) => startSyncLoop({
-        initialDelayMs: 6000,
-        shouldSkip: () => initialSyncInProgress
-      }))
-      .catch(err => console.warn("Sync loop init failed", err));
+    // 4) Start sync loop only if sync is enabled (handles initial & periodic sync)
+    maybeStartSyncLoop({ sync: { enabled: startupSyncConfigEnabled } });
 
     // 5b) Backup check & browser bookmarks sync (deferred in background, non-blocking)
     setTimeout(() => {
       void import("./backup.js")
         .then(m => m.runBackupInitCheck())
         .catch(err => console.error("Backup init check failed", err));
-      void import("./browser-bookmarks-sync.js")
-        .catch(err => console.warn("Browser bookmarks sync init failed", err));
+      maybeLoadBrowserBookmarksSync({ browserBookmarksAutoSync: startupBrowserBookmarksAutoSync });
     }, 800);
 
     // 6) Housekeeping cleanup (in background, non-blocking)
     if (startupHousekeeperCleanup > 0) {
-      loadSyncModule()
+      import("./housekeeper-links.js")
         .then(({ cleanupDeletedItems }) => cleanupDeletedItems(startupHousekeeperCleanup))
         .catch(err => console.error("Housekeeping cleanup failed", err));
     }
@@ -794,6 +817,8 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   updateDebugLoggingFlags(configChange.newValue.advanced);
   updateDateTimeEnabledFromConfig(configChange.newValue);
   updateHeaderManualSyncButton(configChange.newValue);
+  maybeStartSyncLoop(configChange.newValue);
+  maybeLoadBrowserBookmarksSync(configChange.newValue);
   const appearanceChanged = themeChange ||
     JSON.stringify(configChange.oldValue?.appearance ?? null) !== JSON.stringify(configChange.newValue?.appearance ?? null);
   if (appearanceChanged) {
@@ -1146,7 +1171,7 @@ function showSyncUnavailableNotification(result = null) {
     notification.addEventListener("click", async () => {
       notification.remove();
       if (typeof window.promptUnlockVault === "function" && await window.promptUnlockVault()) {
-        getLoadedSyncModule()?.clearLastSyncErrorReason();
+        clearLastSyncErrorReason();
         void updateFooter(null, { allowLazyLoad: true });
       }
     });
@@ -1178,6 +1203,8 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
   window.addEventListener("simpledial:config-synced", async () => {
     try {
       const cfg = await loadConfig();
+      maybeStartSyncLoop(cfg);
+      maybeLoadBrowserBookmarksSync(cfg);
       await loadTheme();
       await applySideSpaces(cfg);
       await render();

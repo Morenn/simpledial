@@ -4,7 +4,8 @@ import { pollAllRestStatusWidgets } from "../custom-widgets.js";
 import { pollAllWeatherWidgets } from "../widgets/weather-widget.js";
 import { updateFooter } from "../render.js";
 import { openModal, closeModal } from "../modal-drag.js";
-import { syncNow, clearLastSyncErrorReason } from "../sync.js";
+import { syncNow } from "../sync.js";
+import { clearLastSyncErrorReason } from "../sync-state.js";
 import {
   setupVault,
   unlockVault,

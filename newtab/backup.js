@@ -1,7 +1,7 @@
 import { state, saveState, isStackItem } from "./state.js";
 import { loadConfig, saveConfig, defaultConfig, parseJsonSafely, sanitizeParsedJson, stripInactiveThemeFields } from "./config.js";
 import { render } from "./render.js";
-import { withSyncLock, clearLocalTombstoneState, fetchRemoteWebdavBackupData, deleteRemoteWebdavBackup } from "./sync.js";
+import { withSyncLock } from "./sync-state.js";
 import { withAutoBackupLock } from "./backup-lock.js";
 
 export { withAutoBackupLock };
@@ -295,6 +295,7 @@ async function deleteBackupLocked(file, type = "bookmarks", options = {}) {
   let remoteDeleted = false;
   let notFoundOnRemote = false;
   if (deleteRemote) {
+    const { deleteRemoteWebdavBackup } = await import("./sync-webdav-folder.js");
     const remoteRes = await deleteRemoteWebdavBackup(resolvedType, target.filename, {
       skipSyncLock: Boolean(options?.skipSyncLock)
     });
@@ -388,6 +389,7 @@ async function restoreParsedBackupData(parsedData, resolvedType, filename = "bac
     config.sync.nextRetryAt = 0;
     config.browserBookmarksAutoSync = false;
     await saveConfig(config);
+    const { clearLocalTombstoneState } = await import("./sync.js");
     await clearLocalTombstoneState({ resetDbUid: true });
 
     state.groups = safeParsedData.groups;
@@ -430,6 +432,7 @@ async function resolveBackupEntryData(entry, resolvedType, options = {}) {
   if (options?.location !== "remote" && typeof entry?.data === "string") {
     return entry.data;
   }
+  const { fetchRemoteWebdavBackupData } = await import("./sync-webdav-folder.js");
   return await fetchRemoteWebdavBackupData(resolvedType, entry.filename);
 }
 

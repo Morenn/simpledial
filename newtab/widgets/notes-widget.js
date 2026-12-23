@@ -1,6 +1,6 @@
 import { t } from "../i18n.js";
 import { createCustomWidgetIconElement } from "./shared.js";
-import { openModal, closeModal as hideModalAndReset } from "../modal-drag.js";
+import { openModal, closeModal as hideModalAndReset, isTopmostOpenModal } from "../modal-drag.js";
 
 const NOTES_STORAGE_KEY = "myspeeddial-widget-notes";
 export const MAX_NOTE_TITLE_LENGTH = 120;
@@ -680,7 +680,9 @@ function ensureNotesModalListeners() {
     if (e.target === modal) closeModal();
   });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
+    if (e.key === "Escape" && modal && isTopmostOpenModal(modal)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
       closeModal();
     }
   });

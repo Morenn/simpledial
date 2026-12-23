@@ -381,6 +381,14 @@ test("timeZone helpers validate IANA zones and format time without date", () => 
   assert.equal(formatTimeForTimeZone(resolvedCompact, "UTC", { use24Hour: true }), "15:28");
   const resolvedCompact3 = resolveDateForTimeInZone("930", "UTC", refDate);
   assert.equal(formatTimeForTimeZone(resolvedCompact3, "UTC", { use24Hour: true }), "09:30");
+  assert.equal(formatTimeForTimeZone(resolveDateForTimeInZone("11", "UTC", refDate), "UTC", { use24Hour: true }), "11:00");
+  assert.equal(formatTimeForTimeZone(resolveDateForTimeInZone("131", "UTC", refDate), "UTC", { use24Hour: true }), "13:10");
+  assert.equal(formatTimeForTimeZone(resolveDateForTimeInZone("1", "UTC", refDate), "UTC", { use24Hour: true }), "01:00");
+  assert.equal(formatTimeForTimeZone(resolveDateForTimeInZone("01", "UTC", refDate), "UTC", { use24Hour: true }), "01:00");
+  assert.equal(formatTimeForTimeZone(resolveDateForTimeInZone("123", "UTC", refDate), "UTC", { use24Hour: true }), "12:30");
+  assert.equal(formatTimeForTimeZone(resolveDateForTimeInZone("11:", "UTC", refDate), "UTC", { use24Hour: true }), "11:00");
+  assert.equal(formatTimeForTimeZone(resolveDateForTimeInZone("11:2", "UTC", refDate), "UTC", { use24Hour: true }), "11:20");
+  assert.equal(formatTimeForTimeZone(resolveDateForTimeInZone("159", "UTC", refDate), "UTC", { use24Hour: true }), "01:59");
   const resolvedCompactSec = resolveDateForTimeInZone("152809", "UTC", refDate);
   assert.equal(formatTimeForTimeZone(resolvedCompactSec, "UTC", { showSeconds: true, use24Hour: true }), "15:28:09");
 
@@ -392,6 +400,12 @@ test("timeZone helpers validate IANA zones and format time without date", () => 
   assert.equal(isValidTimeInputValue("24:00", true, false), false);
   assert.equal(isValidTimeInputValue("2500", true, false), false);
   assert.equal(isValidTimeInputValue("13:00", false, false), false);
+  assert.equal(isValidTimeInputValue("00:15", true, false), true);
+  assert.equal(isValidTimeInputValue("00:15", false, false), true);
+  assert.equal(isValidTimeInputValue("00:15 AM", false, false), false);
+  assert.equal(isValidTimeInputValue("00", false, false), true);
+  assert.equal(formatTimeForTimeZone(resolveDateForTimeInZone("00:15", "UTC", refDate, false), "UTC", { use24Hour: true }), "00:15");
+  assert.equal(formatTimeForTimeZone(resolveDateForTimeInZone("0015", "UTC", refDate, true), "UTC", { use24Hour: true }), "00:15");
 });
 
 test("export/import preserves timezone custom widgets and skips invalid ones", () => {

@@ -2380,7 +2380,7 @@ test("validateSingleLink handles non-HTTP URLs, HEAD fallback, WAF/auth statuses
     assert.equal(calls.length, 1);
 
     // Private/LAN hosts, strictNetwork=false, and whitelisted domains skip network/TLS failures
-    const { isPrivateOrIntranetHost, isWhitelistedLinkHost } = await import("../newtab/sync.js");
+    const { isPrivateOrIntranetHost, isWhitelistedLinkHost } = await import("../newtab/housekeeper-links.js");
     assert.equal(isPrivateOrIntranetHost("localhost"), true);
     assert.equal(isPrivateOrIntranetHost("192.168.1.10"), true);
     assert.equal(isPrivateOrIntranetHost("10.0.0.5"), true);
@@ -2432,7 +2432,7 @@ test("validateSingleLink handles non-HTTP URLs, HEAD fallback, WAF/auth statuses
     assert.equal(calls.length, 0);
 
     // buildConfigExtraPayload keeps link-check config local unless syncLinkCheckConfig is true
-    const { buildConfigExtraPayload } = await import("../newtab/sync.js");
+    const { buildConfigExtraPayload } = await import("../newtab/sync-webdav-folder.js");
     const localOnlyPayload = buildConfigExtraPayload({
       appearance: {},
       backups: {},

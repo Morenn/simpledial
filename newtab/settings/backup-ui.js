@@ -4,7 +4,7 @@ import { t } from "../i18n.js";
 import { findOrCreateSimpleDialFolder, getBookmarkChildren } from "../bookmarks-api.js";
 import { render, calculateGridLayout } from "../render.js";
 import { createBackup, listBackups, restoreBackup, restoreBackupFromJson, deleteBackup, cleanupOldBackups, getBackup, getDeviceInfo, formatBackupTimestamp as formatFilenameTimestamp } from "../backup.js";
-import { syncWebdavFolderExtras } from "../sync.js";
+import { syncWebdavFolderExtras } from "../sync-webdav-folder.js";
 import { syncBrowserBookmarks } from "../browser-bookmarks-sync.js";
 import { settingsState, setSettingsDirty } from "./context.js";
 import { initImportWizard } from "./importwizard-ui.js";

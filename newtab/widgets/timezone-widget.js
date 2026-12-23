@@ -144,7 +144,7 @@ function getZoneParts(date, timeZone) {
 /**
  * Resolves a "HH:MM", "HH:MM:SS", colonless ("HHMM"/"HMM"/"HHMMSS"), or 12-hour "H:MM AM/PM" wall-clock time today in `timeZone` to a UTC Date.
  */
-export function resolveDateForTimeInZone(timeString, timeZone, referenceDate = new Date()) {
+export function resolveDateForTimeInZone(timeString, timeZone, referenceDate = new Date(), use24Hour = true) {
   if (typeof timeString !== "string" || !isValidTimeZone(timeZone)) return null;
   const trimmed = timeString.trim();
 
@@ -153,21 +153,42 @@ export function resolveDateForTimeInZone(timeString, timeZone, referenceDate = n
   let sStr;
   let meridiem = "";
 
-  const colonMatch = trimmed.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(AM|PM))?$/i);
+  const colonMatch = trimmed.match(/^(\d{1,2}):(\d{0,2})(?::(\d{0,2}))?(?:\s*(AM|PM))?$/i);
   if (colonMatch) {
     [, hStr, mStr, sStr] = colonMatch;
     meridiem = colonMatch[4] ? colonMatch[4].toUpperCase() : "";
+    if (mStr === "") mStr = "00";
+    else if (mStr.length === 1) mStr = `${mStr}0`;
+    if (sStr !== undefined) {
+      if (sStr === "") sStr = "00";
+      else if (sStr.length === 1) sStr = `${sStr}0`;
+    }
   } else {
-    const compactMatch = trimmed.match(/^(\d{3,4}|\d{6})(?:\s*(AM|PM))?$/i);
+    const compactMatch = trimmed.match(/^(\d{1,6})(?:\s*(AM|PM))?$/i);
     if (!compactMatch) return null;
     const digits = compactMatch[1];
     meridiem = compactMatch[2] ? compactMatch[2].toUpperCase() : "";
-    if (digits.length === 3) {
-      hStr = digits.slice(0, 1);
-      mStr = digits.slice(1, 3);
+    if (digits.length === 1 || digits.length === 2) {
+      hStr = digits;
+      mStr = "00";
+    } else if (digits.length === 3) {
+      const h2 = Number(digits.slice(0, 2));
+      const m1 = Number(digits[2]);
+      const h2Valid = (meridiem || !use24Hour) ? (h2 >= 1 && h2 <= 12) : h2 <= 23;
+      if (h2Valid && m1 <= 5) {
+        hStr = digits.slice(0, 2);
+        mStr = `${digits[2]}0`;
+      } else {
+        hStr = digits.slice(0, 1);
+        mStr = digits.slice(1, 3);
+      }
     } else if (digits.length === 4) {
       hStr = digits.slice(0, 2);
       mStr = digits.slice(2, 4);
+    } else if (digits.length === 5) {
+      hStr = digits.slice(0, 2);
+      mStr = digits.slice(2, 4);
+      sStr = `${digits[4]}0`;
     } else {
       hStr = digits.slice(0, 2);
       mStr = digits.slice(2, 4);
@@ -237,10 +258,12 @@ export function isValidTimeInputValue(raw, use24Hour = true, showSeconds = false
 
   const maxHour = use24Hour ? 23 : 12;
   let core = trimmed;
+  let hasMeridiem = false;
   if (!use24Hour) {
     const meridiemMatch = trimmed.match(/^(.*?)(?:\s+(A|P|AM|PM))?$/i);
     if (!meridiemMatch) return false;
     core = meridiemMatch[1].trim();
+    hasMeridiem = Boolean(meridiemMatch[2]);
   }
 
   const parts = core.split(":");
@@ -256,7 +279,7 @@ export function isValidTimeInputValue(raw, use24Hour = true, showSeconds = false
     const h2 = Number(digits.slice(0, 2));
     const h2Valid = use24Hour ? h2 <= maxHour : (h2 >= 1 && h2 <= maxHour);
     if (digits.length === 2) {
-      return h2Valid || Number(digits[1]) <= 5;
+      return h2Valid || (digits === "00" && !hasMeridiem) || Number(digits[1]) <= 5;
     }
     if (digits.length === 3) {
       const h1 = Number(digits[0]);
@@ -274,7 +297,7 @@ export function isValidTimeInputValue(raw, use24Hour = true, showSeconds = false
   if (hStr.length > 0) {
     const h = Number(hStr);
     if (h > maxHour) return false;
-    if (!use24Hour && hStr.length === 2 && h < 1) return false;
+    if (!use24Hour && hStr.length === 2 && h < 1 && (hasMeridiem || hStr !== "00")) return false;
   }
   if (!/^\d{0,2}$/.test(mStr)) return false;
   if (mStr.length === 1 && Number(mStr) > 5) return false;
@@ -505,13 +528,16 @@ export function syncCustomTimeZoneWidgetElements(customWidgets = []) {
           input.placeholder = activeUse24Hour
             ? (showSeconds ? "HH:MM:SS" : "HH:MM")
             : (showSeconds ? "H:MM:SS AM" : "H:MM AM");
+          const initialPinnedTimeMs = container.dataset.pinnedTimeMs;
+          const initialPinnedBaseTz = container.dataset.pinnedBaseTz;
+          const initialPinnedRow = listEl.querySelector(".custom-timezone-item.is-pinned");
           input.value = formatTimeInput(baseDate, z.timeZone, showSeconds, activeUse24Hour);
           let lastValidInputValue = input.value;
 
           const applyCalculatedTime = (allowCompact3Digit = false) => {
             const val = input.value.trim();
             if (!allowCompact3Digit && /^\d{1,3}$/.test(val)) return;
-            const resolved = resolveDateForTimeInZone(val, z.timeZone, baseDate);
+            const resolved = resolveDateForTimeInZone(val, z.timeZone, baseDate, activeUse24Hour);
             if (!resolved) return;
             container.dataset.pinnedTimeMs = String(resolved.getTime());
             container.dataset.pinnedBaseTz = z.timeZone;
@@ -520,9 +546,26 @@ export function syncCustomTimeZoneWidgetElements(customWidgets = []) {
             updateCustomTimeZoneWidgets();
           };
 
-          const closeTimeEditor = () => {
+          const closeTimeEditor = (commit = true) => {
             if (timeEl.dataset.editing !== "true") return;
-            applyCalculatedTime(true);
+            if (commit) {
+              applyCalculatedTime(true);
+            } else {
+              if (initialPinnedTimeMs !== undefined) {
+                container.dataset.pinnedTimeMs = initialPinnedTimeMs;
+              } else {
+                delete container.dataset.pinnedTimeMs;
+              }
+              if (initialPinnedBaseTz !== undefined) {
+                container.dataset.pinnedBaseTz = initialPinnedBaseTz;
+              } else {
+                delete container.dataset.pinnedBaseTz;
+              }
+              listEl.querySelectorAll(".custom-timezone-item.is-pinned").forEach(row => row.classList.remove("is-pinned"));
+              if (initialPinnedRow) {
+                initialPinnedRow.classList.add("is-pinned");
+              }
+            }
             delete timeEl.dataset.editing;
             delete timeEl.dataset.lastFormatted;
             delete timeEl.dataset.lastDayShift;
@@ -568,10 +611,10 @@ export function syncCustomTimeZoneWidgetElements(customWidgets = []) {
             } else if (ev.key === "Escape") {
               ev.preventDefault();
               ev.stopPropagation();
-              closeTimeEditor();
+              closeTimeEditor(false);
             }
           });
-          input.addEventListener("blur", closeTimeEditor);
+          input.addEventListener("blur", () => closeTimeEditor(true));
 
           timeEl.textContent = "";
           timeEl.appendChild(input);

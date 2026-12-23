@@ -1,6 +1,6 @@
 import { t } from "../i18n.js";
 import { createCustomWidgetIconElement } from "./shared.js";
-import { openModal, closeModal as hideModalAndReset } from "../modal-drag.js";
+import { openModal, closeModal as hideModalAndReset, isTopmostOpenModal } from "../modal-drag.js";
 import { loadConfig, saveConfig } from "../config.js";
 import { normalizeWidgetOrder } from "./shared.js";
 
@@ -259,11 +259,16 @@ export function syncSystemTabCollectionsWidget(btnEl) {
     const nameSpan = document.createElement("span");
     nameSpan.className = "custom-collections-name";
     nameSpan.textContent = t("collectionsDefaultName") || "Tab Collections";
-    const badgeSpan = document.createElement("span");
-    badgeSpan.className = "custom-collections-badge";
-    badgeSpan.textContent = String(count);
-    btnEl.append(iconSpan, nameSpan, badgeSpan);
-    btnEl.title = `${t("collectionsDefaultName") || "Tab Collections"} (${count})`;
+    btnEl.append(iconSpan, nameSpan);
+    if (count > 0) {
+      const badgeSpan = document.createElement("span");
+      badgeSpan.className = "custom-collections-badge";
+      badgeSpan.textContent = String(count);
+      btnEl.appendChild(badgeSpan);
+      btnEl.title = `${t("collectionsDefaultName") || "Tab Collections"} (${count})`;
+    } else {
+      btnEl.title = t("collectionsDefaultName") || "Tab Collections";
+    }
   };
   renderBtn();
   void loadCollectionsStore().then(() => renderBtn());
@@ -409,19 +414,35 @@ function updateCollectionPillContent(el, widget, store) {
   const nameEl = document.createElement("span");
   nameEl.className = "custom-collections-name";
   nameEl.textContent = widget.name || t("collectionsDefaultName") || "Collections";
-  const countBadge = document.createElement("span");
-  countBadge.className = "custom-collections-badge";
-  countBadge.textContent = String(count);
-  el.append(iconEl, nameEl, countBadge);
-  el.title = `${widget.name || "Collections"} (${count})`;
+  el.append(iconEl, nameEl);
+  if (count > 0) {
+    const countBadge = document.createElement("span");
+    countBadge.className = "custom-collections-badge";
+    countBadge.textContent = String(count);
+    el.appendChild(countBadge);
+    el.title = `${widget.name || "Collections"} (${count})`;
+  } else {
+    el.title = widget.name || t("collectionsDefaultName") || "Collections";
+  }
 }
 
 function refreshAllCollectionWidgetsUI() {
   for (const w of activeCollectionsWidgets) {
     if (w instanceof HTMLElement) {
       const count = Array.isArray(cachedCollectionsStore?.collections) ? cachedCollectionsStore.collections.length : 0;
-      const badge = w.querySelector(".custom-collections-badge");
-      if (badge) badge.textContent = String(count);
+      let badge = w.querySelector(".custom-collections-badge");
+      if (count > 0) {
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "custom-collections-badge";
+          w.appendChild(badge);
+        }
+        badge.textContent = String(count);
+        w.title = `${t("collectionsDefaultName") || "Tab Collections"} (${count})`;
+      } else {
+        badge?.remove();
+        w.title = t("collectionsDefaultName") || "Tab Collections";
+      }
       continue;
     }
     const el = collectionsWidgetElementCache.get(w.id);
@@ -498,6 +519,14 @@ function ensureCollectionsModalDom() {
   });
   modal.addEventListener("click", (e) => {
     if (e.target === modal) {
+      hideModalAndReset(modal);
+      activeCollectionsModalWidgetId = null;
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && isTopmostOpenModal(modal)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
       hideModalAndReset(modal);
       activeCollectionsModalWidgetId = null;
     }

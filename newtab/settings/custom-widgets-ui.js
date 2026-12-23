@@ -858,8 +858,10 @@ export function initCustomWidgetsSettings() {
     }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
-        const unlockModal = document.getElementById("vault-unlock-modal");
-        if (unlockModal && !unlockModal.classList.contains("hidden")) return;
+        const settingsModalEl = document.getElementById("settings-modal");
+        const hasModalAbove = Array.from(document.querySelectorAll(".modal:not(.hidden)"))
+          .some(el => el !== modal && el !== settingsModalEl);
+        if (hasModalAbove) return;
         e.stopPropagation();
         closeSystemWidgetEditorModal();
       }

@@ -1,6 +1,7 @@
 import { loadConfig } from "./config.js";
 import { getCurrentLanguage, t } from "./i18n.js";
 import { buildCalendarMonthGrid, normalizeWeekStartsOn } from "./calendar-grid.js";
+import { ensureModalsCssLoaded } from "./modal-drag.js";
 import {
   NOTES_STORAGE_KEY,
   formatLocalDateKey,
@@ -441,6 +442,7 @@ export async function toggleDateTimeCalendarPopover(targetAnchor) {
   viewMonth = now.getMonth();
 
   const config = await loadConfig();
+  await ensureModalsCssLoaded();
   if (isPopoverOpen) return;
   activeWeekStartsOn = normalizeWeekStartsOn(config?.appearance?.calendarWeekStartsOn);
   activeCalendarSources = Array.isArray(config?.appearance?.calendarSources)

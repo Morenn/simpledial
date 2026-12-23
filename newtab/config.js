@@ -140,6 +140,9 @@ const debugFlags = {
 let debugModulePromise = null;
 
 function getDebugModule() {
+  if (typeof document === "undefined") {
+    return Promise.resolve(null);
+  }
   if (!debugModulePromise) {
     debugModulePromise = import("./debug.js");
   }
@@ -173,6 +176,7 @@ export function logDebug(channel, ...args) {
   const checkboxChecked = typeof document !== "undefined" && !!document.getElementById(checkboxId)?.checked;
   if (!debugFlags[flagKey] && !checkboxChecked) return;
   void getDebugModule().then(mod => {
+    if (!mod) return;
     if (channel === "favicon") {
       mod.faviconDebugLog(...args);
     } else if (channel === "deadLink") {
@@ -297,7 +301,7 @@ function cloneConfig(cfg) {
 export function stripInactiveThemeFields(appearance = {}) {
   const next = { ...(appearance || {}) };
   const activeTheme = next.theme || "default";
-  if (activeTheme !== "custom-file") {
+  if (activeTheme !== "custom-file" && activeTheme !== "custom") {
     next.customThemeCss = "";
     next.customThemeFileName = "";
   }
@@ -322,9 +326,22 @@ export async function loadConfig() {
 
   const loadGeneration = configSaveGeneration;
   inFlightConfigLoad = (async () => {
+    const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const rawConfig = await getStorageValue(CONFIG_STORAGE_KEY);
+    const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const merged = mergeConfigWithDefaults(rawConfig);
+    const t2 = typeof performance !== "undefined" ? performance.now() : Date.now();
     updateDebugLoggingFlags(merged.advanced);
+    if (debugFlags.startupTiming && typeof window !== "undefined") {
+      window.__sdCfgTiming = {
+        t0: Math.round(t0),
+        getMs: Math.round(t1 - t0),
+        mergeMs: Math.round(t2 - t1),
+        bytes: rawConfig ? JSON.stringify(rawConfig).length : 0
+      };
+    } else if (typeof window !== "undefined") {
+      window.__sdCfgTiming = null;
+    }
     if (canUseLongLivedCache && loadGeneration === configSaveGeneration) {
       cachedConfig = merged;
     }
@@ -333,6 +350,14 @@ export async function loadConfig() {
 
   try {
     const resolved = await inFlightConfigLoad;
+    if (debugFlags.startupTiming && typeof window !== "undefined" && window.__sdCfgTiming) {
+      const tC0 = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const cloned = cloneConfig(resolved);
+      const tC1 = typeof performance !== "undefined" ? performance.now() : Date.now();
+      window.__sdCfgTiming.tC0 = Math.round(tC0);
+      window.__sdCfgTiming.cloneMs = Math.round(tC1 - tC0);
+      return cloned;
+    }
     return cloneConfig(resolved);
   } finally {
     inFlightConfigLoad = null;

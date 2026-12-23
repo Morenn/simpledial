@@ -22,7 +22,8 @@ import {
   updateTagInState
 } from "../state.js";
 import { loadConfig, saveConfig } from "../config.js";
-import { cleanupDeletedItems, checkDeadLinks, queueSyncWrite } from "../sync.js";
+import { cleanupDeletedItems, checkDeadLinks } from "../housekeeper-links.js";
+import { queueSyncWrite } from "../sync.js";
 import { pruneNotesStorageForWidgets } from "../widgets/notes-widget.js";
 import { pruneRssStorageForWidgets } from "../widgets/rss-widget.js";
 import { pruneWeatherStorageForWidgets } from "../widgets/weather-widget.js";

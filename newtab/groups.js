@@ -1,6 +1,6 @@
 import { state, saveState, generateId, saveActiveGroupId, getAllGroupBookmarks } from "./state.js";
 import { render, clearBookmarkSearch, isShowDeletedEnabled } from "./render.js";
-import { openModal, closeModal } from "./modal-drag.js";
+import { openModal, closeModal, isTopmostOpenModal } from "./modal-drag.js";
 import { loadSyncModule } from "./lazy-modules.js";
 
 const syncWrite = (...args) => loadSyncModule().then(m => m.queueSyncWrite(...args));
@@ -135,13 +135,15 @@ function closeGroupModal() {
 
 grpCancel?.addEventListener("click", closeGroupModal);
 
-groupModal?.addEventListener("keydown", e => {
-  if (e.key === "Escape") {
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && groupModal && isTopmostOpenModal(groupModal)) {
     e.preventDefault();
-    e.stopPropagation();
+    e.stopImmediatePropagation();
     closeGroupModal();
   }
+});
 
+groupModal?.addEventListener("keydown", e => {
   if (e.key === "Enter" && (e.target === grpName || e.target === grpEmoji || e.target === grpIcon)) {
     e.preventDefault();
     if (!isSavingGroup) grpSave?.click();

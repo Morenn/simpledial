@@ -31,10 +31,60 @@ function getLanguageEntry(code) {
   return LANG_FILES.find(entry => entry.code === code) || null;
 }
 
+const I18N_CACHE_PREFIX = 'speeddial-i18n-cache:';
+
+function getI18nCacheKey(code) {
+  const version = runtime?.getManifest?.()?.version || '0';
+  return `${I18N_CACHE_PREFIX}${version}:${code}`;
+}
+
+function readCachedLanguage(code) {
+  if (i18nHotReloadEnabled || typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(getI18nCacheKey(code));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedLanguage(code, texts) {
+  if (i18nHotReloadEnabled || typeof localStorage === 'undefined') return;
+  try {
+    const version = runtime?.getManifest?.()?.version || '0';
+    const currentPrefix = `${I18N_CACHE_PREFIX}${version}:`;
+    const staleKeys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(I18N_CACHE_PREFIX) && !k.startsWith(currentPrefix)) {
+        staleKeys.push(k);
+      }
+    }
+    for (const k of staleKeys) {
+      localStorage.removeItem(k);
+    }
+    localStorage.setItem(`${currentPrefix}${code}`, JSON.stringify(texts));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 async function loadLanguageFile(code) {
   const entry = getLanguageEntry(code);
   if (!entry) return false;
   if (languages[code]) return true;
+
+  const cachedTexts = readCachedLanguage(code);
+  if (cachedTexts) {
+    languages[entry.code] = {
+      code: entry.code,
+      name: entry.name,
+      texts: cachedTexts
+    };
+    return true;
+  }
 
   if (languageLoadPromises[code]) {
     return languageLoadPromises[code];
@@ -62,6 +112,7 @@ async function loadLanguageFile(code) {
         name: entry.name,
         texts
       };
+      writeCachedLanguage(entry.code, texts);
       return true;
     } catch (err) {
       console.warn('i18n: failed to load', entry.path, err);

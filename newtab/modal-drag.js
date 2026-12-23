@@ -77,12 +77,70 @@ export function resetModalPosition(modalEl) {
   }
 }
 
+let modalsCssReady = false;
+let modalsCssPromise = null;
+
+export function ensureModalsCssLoaded() {
+  if (modalsCssReady || typeof document === "undefined" || !document.head) {
+    modalsCssReady = true;
+    return Promise.resolve();
+  }
+  if (modalsCssPromise) return modalsCssPromise;
+
+  modalsCssPromise = new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      modalsCssReady = true;
+      resolve();
+    };
+
+    let link = document.getElementById("simpledial-modals-css");
+    if (!link) {
+      link = document.createElement("link");
+      link.id = "simpledial-modals-css";
+      link.rel = "stylesheet";
+      link.href = "modals.css";
+      link.addEventListener("load", finish, { once: true });
+      link.addEventListener("error", finish, { once: true });
+      const styleLink = document.head.querySelector('link[rel="stylesheet"][href$="style.css"]');
+      if (styleLink) {
+        styleLink.before(link);
+      } else {
+        document.head.appendChild(link);
+      }
+    } else if (link.sheet) {
+      finish();
+      return;
+    } else {
+      link.addEventListener("load", finish, { once: true });
+      link.addEventListener("error", finish, { once: true });
+    }
+    setTimeout(finish, 150);
+  });
+
+  return modalsCssPromise;
+}
+
 export function openModal(modalEl) {
   if (!modalEl) return;
+  const needsCssWait = !modalsCssReady && typeof document !== "undefined" && !!document.head;
+  if (needsCssWait && modalEl.style) {
+    modalEl.style.visibility = "hidden";
+  }
+  const cssPromise = ensureModalsCssLoaded();
   resetModalPosition(modalEl);
   modalEl.classList?.remove("hidden");
   if (modalEl.hasAttribute?.("hidden")) {
     modalEl.removeAttribute("hidden");
+  }
+  if (needsCssWait) {
+    void cssPromise.finally(() => {
+      if (modalEl.style) {
+        modalEl.style.visibility = "";
+      }
+    });
   }
 }
 
@@ -90,6 +148,29 @@ export function closeModal(modalEl) {
   if (!modalEl) return;
   modalEl.classList?.add("hidden");
   resetModalPosition(modalEl);
+}
+
+export function isTopmostOpenModal(modalEl) {
+  if (!modalEl || modalEl.classList?.contains("hidden")) return false;
+  if (typeof document === "undefined") return true;
+  const openModals = Array.from(document.querySelectorAll(".modal:not(.hidden)"));
+  if (openModals.length <= 1) return true;
+  const getZ = (el) => {
+    const raw = typeof getComputedStyle === "function" ? getComputedStyle(el).zIndex : "";
+    const num = parseInt(raw, 10);
+    return Number.isFinite(num) ? num : 0;
+  };
+  let top = openModals[0];
+  let topZ = getZ(top);
+  for (let i = 1; i < openModals.length; i++) {
+    const candidate = openModals[i];
+    const candidateZ = getZ(candidate);
+    if (candidateZ >= topZ) {
+      top = candidate;
+      topZ = candidateZ;
+    }
+  }
+  return top === modalEl;
 }
 
 export function initDraggableModals() {
