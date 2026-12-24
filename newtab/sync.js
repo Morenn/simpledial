@@ -1,4 +1,5 @@
 import { state, saveState, isStackItem } from "./state.js";
+import { hasHostPermission } from "./permissions.js";
 import { loadConfig, saveConfig, shouldSync, updateLastSyncTime, logDebug, DEFAULT_SYNC_INTERVAL, parseJsonSafely } from "./config.js";
 import {
   resolveWebdavFolderBaseUrl,
@@ -1487,6 +1488,14 @@ async function mergeAndWriteAtomically(config, cloudGroups, browserConflictRetri
       nextDbuid = generateDbUid();
     }
     const syncCfg = buildSyncConfigFromConfig(config);
+    if (config.sync.type !== 'browser') {
+      const endpointUrl = getSyncFetchUrl(syncCfg.serverUrl, syncCfg.type, syncCfg);
+      if (endpointUrl && !(await hasHostPermission(endpointUrl))) {
+        console.warn("syncNow: missing host permission for sync server", endpointUrl);
+        setLastSyncErrorReason('host-permission-required');
+        return { ok: false, reason: 'host-permission-required' };
+      }
+    }
     writeResult = await syncWriteDetailed(
       { ...syncCfg, lastSync: Date.now() },
       state.groups,
@@ -1707,6 +1716,14 @@ export async function syncNow(options = {}) {
       || lastSyncedLocalHash !== localHash
       || hasPendingPurges;
     const syncCfg = buildSyncConfigFromConfig(config);
+    if (config.sync.type !== 'browser') {
+      const endpointUrl = getSyncFetchUrl(syncCfg.serverUrl, syncCfg.type, syncCfg);
+      if (endpointUrl && !(await hasHostPermission(endpointUrl))) {
+        console.warn("syncNow: missing host permission for sync server", endpointUrl);
+        setLastSyncErrorReason('host-permission-required');
+        return { ok: false, reason: 'host-permission-required' };
+      }
+    }
     const credentials = config.sync.type === 'browser'
       ? { ok: true, username: '', password: '' }
       : await resolveSyncCredentials(syncCfg, 'syncNow');

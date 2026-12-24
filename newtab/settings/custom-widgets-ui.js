@@ -3947,7 +3947,10 @@ export function initCustomWidgetsSettings() {
     };
   };
 
-  const mergeImportedCustomWidgets = async (importedWidgets, { sourceUrl = null, autoRouteIcons = null, autoRouteDefaults = null } = {}) => {
+  const mergeImportedCustomWidgets = async (
+    importedWidgets,
+    { sourceUrl = null, autoRouteIcons = null, autoRouteDefaults = null, targetSpace = null } = {}
+  ) => {
     markSettingsDirty();
     const draft = await ensureAppearanceDraft();
     const existing = Array.isArray(draft.customWidgets) ? [...draft.customWidgets] : [];
@@ -3956,25 +3959,51 @@ export function initCustomWidgetsSettings() {
     let addedCount = 0;
     let updatedCount = 0;
     const nowIso = new Date().toISOString();
+    const explicitSpace = typeof targetSpace === "string" && targetSpace.trim() ? targetSpace.trim() : null;
+    const movedGroupKeys = new Set();
 
     for (const w of importedWidgets) {
+      const widgetType = w.type || "custom-search";
+      const groupKey = typeof w.groupName === "string" ? w.groupName.trim().toLowerCase() : "";
+      if (explicitSpace && groupKey) {
+        movedGroupKeys.add(`${widgetType}:${groupKey}`);
+      }
       if (existingIndexById.has(w.id)) {
         const idx = existingIndexById.get(w.id);
         if (existing[idx]?.lockSourceUpdates) {
           continue;
         }
-        existing[idx] = applyCustomWidgetUpdate(existing[idx], w, sourceUrl || existing[idx].sourceUrl || null);
+        const updated = applyCustomWidgetUpdate(existing[idx], w, sourceUrl || existing[idx].sourceUrl || null);
+        existing[idx] = explicitSpace
+          ? { ...updated, space: explicitSpace, lastActiveSpace: explicitSpace }
+          : updated;
         updatedCount++;
       } else {
-        const inheritedPlacement = resolveGroupPlacement(existing, w.type || "custom-search", w.groupName, w.id);
+        const inheritedPlacement = explicitSpace
+          ? null
+          : resolveGroupPlacement(existing, widgetType, w.groupName, w.id);
         const nextWidget = {
           ...w,
-          ...(inheritedPlacement || {}),
+          ...(explicitSpace
+            ? { space: explicitSpace, lastActiveSpace: explicitSpace }
+            : (inheritedPlacement || {})),
           ...(sourceUrl ? { sourceUrl, sourceUpdatedAt: nowIso } : {})
         };
         existingIndexById.set(nextWidget.id, existing.length);
         existing.push(nextWidget);
         addedCount++;
+      }
+    }
+
+    if (explicitSpace && movedGroupKeys.size > 0) {
+      for (let i = 0; i < existing.length; i++) {
+        const m = existing[i];
+        const mGroupKey = typeof m?.groupName === "string" ? m.groupName.trim().toLowerCase() : "";
+        if (!mGroupKey) continue;
+        const mType = m?.type || "custom-search";
+        if (movedGroupKeys.has(`${mType}:${mGroupKey}`)) {
+          existing[i] = { ...m, space: explicitSpace, lastActiveSpace: explicitSpace };
+        }
       }
     }
 
@@ -4137,15 +4166,13 @@ export function initCustomWidgetsSettings() {
             if (!widgets || widgets.length === 0) {
               return { ok: false, error: t("customSearchImportInvalid") || "No valid custom widgets found." };
             }
-            const placedWidgets = targetSpace
-              ? widgets.map(w => ({ ...w, space: targetSpace, lastActiveSpace: targetSpace }))
-              : widgets;
-            await mergeImportedCustomWidgets(placedWidgets, {
+            await mergeImportedCustomWidgets(widgets, {
               sourceUrl: url,
               autoRouteIcons,
-              autoRouteDefaults
+              autoRouteDefaults,
+              targetSpace
             });
-            return { ok: true, count: placedWidgets.length };
+            return { ok: true, count: widgets.length };
           }
         });
       } catch (err) {

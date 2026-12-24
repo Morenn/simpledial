@@ -54,6 +54,28 @@ const WEBDAV_EXTRA_PARTS = [
   { key: "background", checkbox: syncWebdavBackground, modeSelect: syncWebdavBackgroundMode, syncField: "webdavSyncBackground", modeField: "webdavBackgroundMode", conflictBtn: document.getElementById("sync-webdav-background-conflict-btn"), labelKey: "syncWebdavBackgroundFile", fallbackLabel: "Background (background.json)" }
 ];
 
+async function resolveEffectiveSyncPassword(config, rawPassword) {
+  if (rawPassword) return rawPassword;
+  if (!settingsState.hasSavedVaultSyncPassword || typeof config?.sync?.enc !== "string") {
+    return "";
+  }
+  if (!isVaultUnlocked() && config.vaultHeader?.check) {
+    await tryAutoUnlockVault(config.vaultHeader);
+    if (!isVaultUnlocked() && typeof window.promptUnlockVault === "function") {
+      await window.promptUnlockVault();
+    }
+  }
+  const existingRes = await getSecret(config.sync.enc, "sync:credentials", { vaultHeader: config.vaultHeader || null });
+  if (existingRes.ok) {
+    try {
+      return JSON.parse(existingRes.value)?.password || "";
+    } catch {
+      return "";
+    }
+  }
+  return "";
+}
+
 function updateWebdavExtraConflictButtons(config) {
   const conflicts = config?.sync?.webdavExtraConflicts || {};
   for (const part of WEBDAV_EXTRA_PARTS) {
@@ -649,28 +671,6 @@ export function initSyncSettings({ persistSettings }) {
 
       config.sync.authMode = "basic";
 
-async function resolveEffectiveSyncPassword(config, rawPassword) {
-  if (rawPassword) return rawPassword;
-  if (!settingsState.hasSavedVaultSyncPassword || typeof config?.sync?.enc !== "string") {
-    return "";
-  }
-  if (!isVaultUnlocked() && config.vaultHeader?.check) {
-    await tryAutoUnlockVault(config.vaultHeader);
-    if (!isVaultUnlocked() && typeof window.promptUnlockVault === "function") {
-      await window.promptUnlockVault();
-    }
-  }
-  const existingRes = await getSecret(config.sync.enc, "sync:credentials", { vaultHeader: config.vaultHeader || null });
-  if (existingRes.ok) {
-    try {
-      return JSON.parse(existingRes.value)?.password || "";
-    } catch {
-      return "";
-    }
-  }
-  return "";
-}
-
       const encryptModeEl = document.getElementById("sync-encrypt-mode");
       const encryptMode = encryptModeEl?.value === "vault" ? "vault" : "none";
 
@@ -767,66 +767,78 @@ async function resolveEffectiveSyncPassword(config, rawPassword) {
       }
 
       if (syncTestStatus) syncTestStatus.textContent = "🔍 " + t("testingConnection");
+      syncTest.disabled = true;
 
-      const webdavMode = syncWebdavMode && syncWebdavMode.value === "folder" ? "folder" : "file";
-      const webdavFolderPath = syncWebdavFolder ? syncWebdavFolder.value.trim() : "";
-      const effectivePassword = useBasic
-        ? await resolveEffectiveSyncPassword(await loadConfig(), syncPassword ? syncPassword.value : "")
-        : "";
-      const result = await testSyncConnection(
-        url,
-        useBasic ? (syncUsername ? syncUsername.value : "") : "",
-        effectivePassword,
-        syncType && syncType.value ? syncType.value : "direct",
-        { webdavMode, webdavFolderPath }
-      );
+      try {
+        const webdavMode = syncWebdavMode && syncWebdavMode.value === "folder" ? "folder" : "file";
+        const webdavFolderPath = syncWebdavFolder ? syncWebdavFolder.value.trim() : "";
+        const effectivePassword = useBasic
+          ? await resolveEffectiveSyncPassword(await loadConfig(), syncPassword ? syncPassword.value : "")
+          : "";
+        const result = await testSyncConnection(
+          url,
+          useBasic ? (syncUsername ? syncUsername.value : "") : "",
+          effectivePassword,
+          syncType && syncType.value ? syncType.value : "direct",
+          { webdavMode, webdavFolderPath }
+        );
 
-      let message = "";
-      if (result.ok) {
-        if (result.reason === "folder-ready") {
-          message = "✅ " + (t("syncWebdavFolderReady") || "WebDAV folder read/write permissions verified.");
-        } else if (result.reason === "not-found-will-create") {
-          message = "✅ " + t("serverResponds") + " " + t("fileWillBeCreated");
+        let message = "";
+        if (result.ok) {
+          if (result.reason === "folder-ready") {
+            message = "✅ " + (t("syncWebdavFolderReady") || "WebDAV folder read/write permissions verified.");
+          } else if (result.reason === "not-found-will-create") {
+            message = "✅ " + t("serverResponds") + " " + t("fileWillBeCreated");
+          } else {
+            message = "✅ " + t("serverResponds");
+          }
         } else {
-          message = "✅ " + t("serverResponds");
+          switch (result.reason) {
+            case "host-permission-required":
+              message = "❌ " + (t("hostPermissionRequired") || t("permissionDenied"));
+              break;
+            case "folder-create-failed":
+              message = "❌ " + (t("syncWebdavFolderCreateFailed") || "Cannot create WebDAV folder.") + ` (${result.status ?? "?"})`;
+              break;
+            case "folder-not-writable":
+              message = "❌ " + (t("syncWebdavFolderNotWritable") || "WebDAV folder is not writable.") + ` (${result.status ?? "?"})`;
+              break;
+            case "folder-not-readable":
+              message = "❌ " + (t("syncWebdavFolderNotReadable") || "WebDAV folder is not readable.") + ` (${result.status ?? "?"})`;
+              break;
+            case "auth-redirect":
+              message = "❌ " + t("syncAuthRedirectOpened");
+              break;
+            case "auth":
+              message = "❌ " + t("wrongCredentials");
+              break;
+            case "timeout":
+              message = "❌ " + t("connectionTimeout");
+              break;
+            case "network-or-cors":
+              message = "❌ " + t("unreachableServer");
+              break;
+            case "auth-encoding-failed":
+              message = "❌ " + t("invalidCredentialsEncoding");
+              break;
+            case "invalid-url":
+              message = "❌ " + t("invalidUrl");
+              break;
+            case "http-error":
+              message = "❌ " + t("serverError") + ` (${result.status})`;
+              break;
+            default:
+              message = "❌ " + t("serverNotResponds");
+          }
         }
-      } else {
-        switch (result.reason) {
-          case "folder-create-failed":
-            message = "❌ " + (t("syncWebdavFolderCreateFailed") || "Cannot create WebDAV folder.") + ` (${result.status ?? "?"})`;
-            break;
-          case "folder-not-writable":
-            message = "❌ " + (t("syncWebdavFolderNotWritable") || "WebDAV folder is not writable.") + ` (${result.status ?? "?"})`;
-            break;
-          case "folder-not-readable":
-            message = "❌ " + (t("syncWebdavFolderNotReadable") || "WebDAV folder is not readable.") + ` (${result.status ?? "?"})`;
-            break;
-          case "auth-redirect":
-            message = "❌ " + t("syncAuthRedirectOpened");
-            break;
-          case "auth":
-            message = "❌ " + t("wrongCredentials");
-            break;
-          case "timeout":
-            message = "❌ " + t("connectionTimeout");
-            break;
-          case "network-or-cors":
-            message = "❌ " + t("unreachableServer");
-            break;
-          case "auth-encoding-failed":
-            message = "❌ " + t("invalidCredentialsEncoding");
-            break;
-          case "invalid-url":
-            message = "❌ " + t("invalidUrl");
-            break;
-          case "http-error":
-            message = "❌ " + t("serverError") + ` (${result.status})`;
-            break;
-          default:
-            message = "❌ " + t("serverNotResponds");
+        if (syncTestStatus) syncTestStatus.textContent = message;
+      } catch (err) {
+        if (syncTestStatus) {
+          syncTestStatus.textContent = "❌ " + (err?.message || t("serverNotResponds"));
         }
+      } finally {
+        syncTest.disabled = false;
       }
-      if (syncTestStatus) syncTestStatus.textContent = message;
     });
   }
 

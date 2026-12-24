@@ -54,22 +54,29 @@ export async function maybeOpenAuthRedirectTab(redirectUrl) {
   logonCount++;
 
   try {
-    if (chrome?.tabs?.create) {
-      const created = await new Promise(resolve => {
-        try {
-          chrome.tabs.create({ url: redirectUrl }, () => {
-            resolve(!chrome.runtime?.lastError);
-          });
-        } catch {
-          resolve(false);
-        }
-      });
+    const tabsApi = globalThis.browser?.tabs || globalThis.chrome?.tabs;
+    if (tabsApi?.create) {
+      const created = await Promise.race([
+        new Promise(resolve => {
+          try {
+            const ret = tabsApi.create({ url: redirectUrl }, () => {
+              resolve(!(globalThis.browser?.runtime?.lastError || globalThis.chrome?.runtime?.lastError));
+            });
+            if (ret && typeof ret.then === 'function') {
+              ret.then(() => resolve(true), () => resolve(false));
+            }
+          } catch {
+            resolve(false);
+          }
+        }),
+        new Promise(resolve => setTimeout(() => resolve(false), 3000))
+      ]);
       if (created) {
         return true;
       }
     }
   } catch (e) {
-    console.warn('Unable to open auth redirect in browser tab via chrome.tabs.create', e);
+    console.warn('Unable to open auth redirect in browser tab via tabs.create', e);
   }
 
   try {

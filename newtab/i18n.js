@@ -17,7 +17,6 @@ const LANG_FILES = [
 
 const languages = {};
 const languageLoadPromises = {};
-const refreshedFromDisk = new Set();
 let currentLanguage = 'en';
 let useNative = false; // Keep false: chrome.i18n can stay stale until full extension reload during development.
 let i18nHotReloadEnabled = false;
@@ -82,8 +81,7 @@ async function loadLanguageFile(code) {
     languages[entry.code] = {
       code: entry.code,
       name: entry.name,
-      texts: cachedTexts,
-      fromCache: true
+      texts: cachedTexts
     };
     return true;
   }
@@ -112,8 +110,7 @@ async function loadLanguageFile(code) {
       languages[entry.code] = {
         code: entry.code,
         name: entry.name,
-        texts,
-        fromCache: false
+        texts
       };
       writeCachedLanguage(entry.code, texts);
       return true;
@@ -130,25 +127,6 @@ async function loadLanguageFile(code) {
   return loaded;
 }
 
-function refreshCachedLanguageOnMiss(code) {
-  if (!code || refreshedFromDisk.has(code)) return;
-  const lang = languages[code];
-  if (!lang?.fromCache) return;
-  refreshedFromDisk.add(code);
-  delete languages[code];
-  delete languageLoadPromises[code];
-  try {
-    localStorage.removeItem(getI18nCacheKey(code));
-  } catch {
-    // ignore
-  }
-  void loadLanguageFile(code).then((ok) => {
-    if (!ok) {
-      languages[code] = lang;
-    }
-  });
-}
-
 // --- Translation function ---
 export function t(key) {
   if (useNative && chrome?.i18n?.getMessage) {
@@ -160,15 +138,8 @@ export function t(key) {
   if (lang?.texts?.[key]) return lang.texts[key];
 
   const english = languages.en;
-  if (english?.texts?.[key]) {
-    refreshCachedLanguageOnMiss(currentLanguage);
-    return english.texts[key];
-  }
+  if (english?.texts?.[key]) return english.texts[key];
 
-  refreshCachedLanguageOnMiss(currentLanguage);
-  if (currentLanguage !== 'en') {
-    refreshCachedLanguageOnMiss('en');
-  }
   return key;
 }
 
