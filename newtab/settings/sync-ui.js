@@ -56,13 +56,17 @@ const WEBDAV_EXTRA_PARTS = [
 
 async function resolveEffectiveSyncPassword(config, rawPassword) {
   if (rawPassword) return rawPassword;
-  if (!settingsState.hasSavedVaultSyncPassword || typeof config?.sync?.enc !== "string") {
+  const hasEncryptedSync = typeof config?.sync?.enc === "string" && Boolean(config.sync.enc);
+  if (!settingsState.hasSavedVaultSyncPassword && !hasEncryptedSync) {
     return "";
   }
   if (!isVaultUnlocked() && config.vaultHeader?.check) {
     await tryAutoUnlockVault(config.vaultHeader);
     if (!isVaultUnlocked() && typeof window.promptUnlockVault === "function") {
       await window.promptUnlockVault();
+    }
+    if (!isVaultUnlocked()) {
+      return null;
     }
   }
   const existingRes = await getSecret(config.sync.enc, "sync:credentials", { vaultHeader: config.vaultHeader || null });
@@ -73,7 +77,7 @@ async function resolveEffectiveSyncPassword(config, rawPassword) {
       return "";
     }
   }
-  return "";
+  return existingRes.locked ? null : "";
 }
 
 function updateWebdavExtraConflictButtons(config) {
@@ -331,6 +335,8 @@ export function getSyncFailureMessage(result) {
   switch (result?.reason) {
     case "not-configured":
       return t("syncNotConfigured");
+    case "host-permission-required":
+      return t("hostPermissionRequired") || t("permissionDenied");
     case "credentials-missing":
       return t("syncCredentialsMissing");
     case "credentials-locked":
@@ -660,32 +666,36 @@ export function initSyncSettings({ persistSettings }) {
         return;
       }
 
+      const encryptModeEl = document.getElementById("sync-encrypt-mode");
+      const encryptMode = encryptModeEl?.value === "vault" ? "vault" : "none";
+
+      const targetServerUrl = syncType && syncType.value === "browser" ? "" : (syncUrl?.value || "");
+      const formUsername = syncUsername ? syncUsername.value.trim() : "";
+      const formPassword = await resolveEffectiveSyncPassword(config, syncPassword ? syncPassword.value : "");
+      if (formPassword === null) {
+        if (syncStatus) syncStatus.textContent = "🔒 " + (t("securityStatusLocked") || "Vault locked");
+        return;
+      }
+      if (!formUsername || !formPassword) {
+        if (syncStatus) syncStatus.textContent = "❌ " + t("syncAuthCredentialsRequired");
+        return;
+      }
+
+      if (!confirmInsecureHttpBasicAuth(targetServerUrl, true)) {
+        if (syncStatus) syncStatus.textContent = "❌ " + (t("insecureHttpAuthWarning") || "HTTP URL sends credentials unencrypted.");
+        return;
+      }
+
       config.sync.type = syncType.value || "direct";
       if (syncType && syncType.value === "browser") {
         applyServerUrlChange(config, "");
         config.sync.authMode = "none";
         clearSyncCredentialsInConfig(config);
       } else {
-        applyServerUrlChange(config, syncUrl?.value || "");
+        applyServerUrlChange(config, targetServerUrl);
       }
 
       config.sync.authMode = "basic";
-
-      const encryptModeEl = document.getElementById("sync-encrypt-mode");
-      const encryptMode = encryptModeEl?.value === "vault" ? "vault" : "none";
-
-      const formUsername = syncUsername ? syncUsername.value.trim() : "";
-      const formPassword = await resolveEffectiveSyncPassword(config, syncPassword ? syncPassword.value : "");
-      if (!formUsername || !formPassword) {
-        if (syncStatus) syncStatus.textContent = "❌ " + t("syncAuthCredentialsRequired");
-        return;
-      }
-
-      if (!confirmInsecureHttpBasicAuth(config.sync.serverUrl, true)) {
-        if (syncStatus) syncStatus.textContent = "❌ " + (t("insecureHttpAuthWarning") || "HTTP URL sends credentials unencrypted.");
-        return;
-      }
-
       config.sync.encryptionMode = encryptMode;
 
       if (encryptMode === "none") {
@@ -755,12 +765,14 @@ export function initSyncSettings({ persistSettings }) {
       }
 
       const useBasic = syncAuthMode && syncAuthMode.value === "basic";
+      // Fire permission request synchronously before window.confirm() so Firefox preserves the user gesture.
+      const permPromise = requestHostPermission(url, syncType && syncType.value ? syncType.value : "direct");
       if (!confirmInsecureHttpBasicAuth(url, useBasic)) {
         if (syncTestStatus) syncTestStatus.textContent = "❌ " + (t("insecureHttpAuthWarning") || "HTTP URL sends credentials unencrypted.");
         return;
       }
 
-      const granted = await requestHostPermission(url, syncType && syncType.value ? syncType.value : "direct");
+      const granted = await permPromise;
       if (!granted) {
         if (syncTestStatus) syncTestStatus.textContent = "❌ " + t("permissionDenied");
         return;
@@ -775,6 +787,10 @@ export function initSyncSettings({ persistSettings }) {
         const effectivePassword = useBasic
           ? await resolveEffectiveSyncPassword(await loadConfig(), syncPassword ? syncPassword.value : "")
           : "";
+        if (effectivePassword === null) {
+          if (syncTestStatus) syncTestStatus.textContent = "🔒 " + (t("securityStatusLocked") || "Vault locked");
+          return;
+        }
         const result = await testSyncConnection(
           url,
           useBasic ? (syncUsername ? syncUsername.value : "") : "",

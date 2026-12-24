@@ -462,6 +462,7 @@ const FATAL_SYNC_PAUSE_THRESHOLD = 3;
 const FATAL_SYNC_REASONS = new Set([
   "auth",
   "credentials-decrypt-failed",
+  "host-permission-required",
   "invalid-url",
   "auth-redirect",
   "unexpected-html-response"
@@ -748,7 +749,20 @@ export async function syncWriteUnlocked(sourceState = state, options = {}) {
   state.groups = groups;
   state.tags = tags;
 
-  const readResult = await syncReadDetailed(buildSyncConfigFromConfig(config));
+  const writeSyncCfg = buildSyncConfigFromConfig(config);
+  if (config.sync.type !== 'browser') {
+    const endpointUrl = getSyncFetchUrl(writeSyncCfg.url, writeSyncCfg.type, writeSyncCfg);
+    if (endpointUrl && !(await hasHostPermission(endpointUrl))) {
+      console.warn("syncWrite: missing host permission for sync server", endpointUrl);
+      state.groups = previousGroups;
+      state.tags = previousTags;
+      const permErr = { ok: false, reason: 'host-permission-required' };
+      setLastSyncErrorReason(permErr.reason);
+      await recordSyncResultForPause(config, permErr);
+      return false;
+    }
+  }
+  const readResult = await syncReadDetailed(writeSyncCfg);
   if (!readResult.ok) {
     state.groups = previousGroups;
     state.tags = previousTags;
@@ -1489,9 +1503,11 @@ async function mergeAndWriteAtomically(config, cloudGroups, browserConflictRetri
     }
     const syncCfg = buildSyncConfigFromConfig(config);
     if (config.sync.type !== 'browser') {
-      const endpointUrl = getSyncFetchUrl(syncCfg.serverUrl, syncCfg.type, syncCfg);
+      const endpointUrl = getSyncFetchUrl(syncCfg.url, syncCfg.type, syncCfg);
       if (endpointUrl && !(await hasHostPermission(endpointUrl))) {
-        console.warn("syncNow: missing host permission for sync server", endpointUrl);
+        console.warn("mergeAndWriteAtomically: missing host permission for sync server", endpointUrl);
+        state.groups = previousGroups;
+        state.tags = previousTags;
         setLastSyncErrorReason('host-permission-required');
         return { ok: false, reason: 'host-permission-required' };
       }
@@ -1705,6 +1721,17 @@ export async function syncNow(options = {}) {
       return { ok: false, reason: config.sync.pausedReason, paused: true };
     }
 
+    const syncCfg = buildSyncConfigFromConfig(config);
+    if (config.sync.type !== 'browser') {
+      const endpointUrl = getSyncFetchUrl(syncCfg.url, syncCfg.type, syncCfg);
+      if (endpointUrl && !(await hasHostPermission(endpointUrl))) {
+        console.warn("mergeAndWriteAtomically: missing host permission for sync server", endpointUrl);
+        const permErr = { ok: false, reason: 'host-permission-required' };
+        setLastSyncErrorReason(permErr.reason);
+        await recordSyncResultForPause(config, permErr);
+        return permErr;
+      }
+    }
     const queuedPurged = drainQueuedSyncWritePurgedIds();
     queuedSyncWriteSourceState = null;
     const hasPendingPurges = (Array.isArray(config.sync.pendingPurgedIds) && config.sync.pendingPurgedIds.length > 0) || queuedPurged.length > 0;
@@ -1715,15 +1742,6 @@ export async function syncNow(options = {}) {
     const hasPendingLocalChanges = !lastSyncedLocalHash
       || lastSyncedLocalHash !== localHash
       || hasPendingPurges;
-    const syncCfg = buildSyncConfigFromConfig(config);
-    if (config.sync.type !== 'browser') {
-      const endpointUrl = getSyncFetchUrl(syncCfg.serverUrl, syncCfg.type, syncCfg);
-      if (endpointUrl && !(await hasHostPermission(endpointUrl))) {
-        console.warn("syncNow: missing host permission for sync server", endpointUrl);
-        setLastSyncErrorReason('host-permission-required');
-        return { ok: false, reason: 'host-permission-required' };
-      }
-    }
     const credentials = config.sync.type === 'browser'
       ? { ok: true, username: '', password: '' }
       : await resolveSyncCredentials(syncCfg, 'syncNow');

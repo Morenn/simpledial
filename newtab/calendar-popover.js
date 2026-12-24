@@ -29,6 +29,7 @@ let viewLoadGeneration = 0;
 let lastManualRefreshAt = 0;
 let isManualRefreshInFlight = false;
 let refreshCooldownTimerId = 0;
+let popoverSessionId = 0;
 const resolvedSourceUrls = new Map();
 const MANUAL_REFRESH_COOLDOWN_MS = 30000;
 
@@ -43,11 +44,12 @@ function collectActiveExternalSourceUrls() {
 }
 
 function warmResolvedPrivateSourceUrls() {
+  const sessionId = popoverSessionId;
   for (const s of activeCalendarSources) {
     if (!s || !s.privateUrl || s.enabled === false || (s.type !== "webcal" && s.type !== "caldav")) continue;
     if (resolvedSourceUrls.has(s.id)) continue;
     void resolveCalendarSourceUrl(s).then((res) => {
-      if (isPopoverOpen && res?.ok && res.url) {
+      if (isPopoverOpen && sessionId === popoverSessionId && res?.ok && res.url) {
         resolvedSourceUrls.set(s.id, res.url);
       }
     }).catch(() => {});
@@ -219,32 +221,44 @@ function renderPopover() {
       }
       // Request host permissions synchronously inside the click handler before any await (Firefox user-gesture rule).
       const urls = collectActiveExternalSourceUrls();
+      const hasUnresolvedPrivate = activeCalendarSources.some(
+        (s) => s && s.privateUrl && s.enabled !== false && (s.type === "webcal" || s.type === "caldav") && !resolvedSourceUrls.has(s.id),
+      );
+      if (urls.length === 0 && hasUnresolvedPrivate) {
+        return;
+      }
       const permPromise = urls.length > 0 ? requestHostPermissions(urls) : Promise.resolve(true);
 
       isManualRefreshInFlight = true;
-      lastManualRefreshAt = now;
       refreshBtn.disabled = true;
-      if (refreshCooldownTimerId) {
-        clearTimeout(refreshCooldownTimerId);
-      }
-      refreshCooldownTimerId = setTimeout(() => {
-        refreshCooldownTimerId = 0;
-        if (isPopoverOpen) {
-          renderPopover();
-        }
-      }, MANUAL_REFRESH_COOLDOWN_MS + 50);
       void permPromise
         .catch(() => false)
-        .then(() => reloadEventsForCurrentView({ forceExternal: true }))
-        .finally(() => {
-          isManualRefreshInFlight = false;
-          if (isPopoverOpen) {
-            renderPopover();
-            positionPopover();
+        .then((granted) => {
+          if (!granted && urls.length > 0) {
+            isManualRefreshInFlight = false;
+            refreshBtn.disabled = false;
+            return;
           }
-          void import("./calendar-reminders.js")
-            .then((m) => m.checkDueCalendarReminders())
-            .catch(() => {});
+          lastManualRefreshAt = Date.now();
+          if (refreshCooldownTimerId) {
+            clearTimeout(refreshCooldownTimerId);
+          }
+          refreshCooldownTimerId = setTimeout(() => {
+            refreshCooldownTimerId = 0;
+            if (isPopoverOpen) {
+              renderPopover();
+            }
+          }, MANUAL_REFRESH_COOLDOWN_MS + 50);
+          return reloadEventsForCurrentView({ forceExternal: true }).finally(() => {
+            isManualRefreshInFlight = false;
+            if (isPopoverOpen) {
+              renderPopover();
+              positionPopover();
+            }
+            void import("./calendar-reminders.js")
+              .then((m) => m.checkDueCalendarReminders())
+              .catch(() => {});
+          });
         });
     });
     nav.appendChild(refreshBtn);
@@ -449,6 +463,7 @@ function attachGlobalListeners() {
 export function closeDateTimeCalendarPopover({ restoreFocus = false } = {}) {
   if (!isPopoverOpen || !popoverEl) return;
   isPopoverOpen = false;
+  popoverSessionId++;
   selectedDateKey = null;
   resolvedSourceUrls.clear();
   popoverEl.classList.remove("is-open");
@@ -485,6 +500,7 @@ export async function toggleDateTimeCalendarPopover(targetAnchor) {
   const el = ensurePopoverElement();
   attachGlobalListeners();
   isPopoverOpen = true;
+  popoverSessionId++;
   el.hidden = false;
   el.classList.add("is-open");
   anchorEl.setAttribute("aria-expanded", "true");

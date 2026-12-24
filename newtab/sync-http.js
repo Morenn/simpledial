@@ -54,22 +54,24 @@ export async function maybeOpenAuthRedirectTab(redirectUrl) {
   logonCount++;
 
   try {
-    const tabsApi = globalThis.browser?.tabs || globalThis.chrome?.tabs;
-    if (tabsApi?.create) {
-      const created = await Promise.race([
-        new Promise(resolve => {
-          try {
-            const ret = tabsApi.create({ url: redirectUrl }, () => {
-              resolve(!(globalThis.browser?.runtime?.lastError || globalThis.chrome?.runtime?.lastError));
-            });
-            if (ret && typeof ret.then === 'function') {
-              ret.then(() => resolve(true), () => resolve(false));
+    const browserTabs = globalThis.browser?.tabs;
+    const chromeTabs = globalThis.chrome?.tabs;
+    if (browserTabs?.create || chromeTabs?.create) {
+      let timeoutId = 0;
+      const createPromise = browserTabs?.create
+        ? Promise.resolve(browserTabs.create({ url: redirectUrl })).then(() => true, () => false)
+        : new Promise(resolve => {
+            try {
+              chromeTabs.create({ url: redirectUrl }, () => {
+                resolve(!globalThis.chrome?.runtime?.lastError);
+              });
+            } catch {
+              resolve(false);
             }
-          } catch {
-            resolve(false);
-          }
-        }),
-        new Promise(resolve => setTimeout(() => resolve(false), 3000))
+          });
+      const created = await Promise.race([
+        createPromise.finally(() => { if (timeoutId) clearTimeout(timeoutId); }),
+        new Promise(resolve => { timeoutId = setTimeout(() => resolve(false), 3000); })
       ]);
       if (created) {
         return true;

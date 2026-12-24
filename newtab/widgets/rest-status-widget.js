@@ -402,7 +402,7 @@ export async function pollRestStatusWidget(widget, { force = false } = {}) {
   const el = customRestStatusElementCache.get(widget.id);
   const cached = customRestStatusResultCache.get(widget.id);
   const refreshMs = normalizeRestRefreshSeconds(widget.refreshSeconds) * 1000;
-  if (!force && cached && !(cached.result?.vaultLocked && isVaultUnlocked()) && (Date.now() - cached.timestamp) < refreshMs) {
+  if (!force && cached && cached.result?.text !== "🔒" && !(cached.result?.vaultLocked && isVaultUnlocked()) && (Date.now() - cached.timestamp) < refreshMs) {
     if (el && el.dataset.lastRenderedAt !== String(cached.timestamp)) {
       applyRestStatusToElement(el, widget, cached.result, cached.timestamp);
     }
@@ -412,6 +412,7 @@ export async function pollRestStatusWidget(widget, { force = false } = {}) {
   const permitted = await hasHostPermissionForUrl(widget.endpointUrl);
   if (!permitted) {
     const permResult = { state: "warn", text: "🔒", detail: t("hostPermissionRequired") || "Click to grant host permission" };
+    customRestStatusResultCache.set(widget.id, { timestamp: Date.now(), result: permResult });
     if (el) applyRestStatusToElement(el, widget, permResult);
     return permResult;
   }
@@ -498,16 +499,12 @@ function createRestStatusItemElement(w, { isGroupedItem = false } = {}) {
       }
       return;
     }
-    // Call requestHostPermissions() synchronously before any await so Firefox preserves the user gesture.
+    // Only call requestHostPermissions() when permission is actually missing so linkUrl opens synchronously.
     if (cachedResult?.text === "🔒") {
       const granted = await requestHostPermissions(w.endpointUrl);
       if (granted) {
         await pollRestStatusWidget(w, { force: true });
       }
-      return;
-    }
-    const granted = await requestHostPermissions(w.endpointUrl);
-    if (!granted) {
       return;
     }
     if (isValidRestEndpointUrl(w.linkUrl)) {

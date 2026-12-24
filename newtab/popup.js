@@ -85,7 +85,7 @@ async function renderSaveTabSection(sectionEl, config, onClose) {
 
   let hasTabsPerm = false;
   try {
-    hasTabsPerm = !!(await extApi?.permissions?.contains?.({ permissions: ["tabs"] }));
+    hasTabsPerm = await hasNamedPermission("tabs");
   } catch {
     hasTabsPerm = false;
   }

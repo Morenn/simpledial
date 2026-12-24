@@ -584,7 +584,11 @@ export function initCustomWidgetsSettings() {
           }
         }
         refreshBtn.disabled = false;
-        void renderSystemCalendarSourcesList();
+        void renderSystemCalendarSourcesList().then(() => {
+          if (!granted) {
+            setCalendarFormStatus(t("calendarPermissionDenied") || "Host permission is required to fetch this calendar.", true);
+          }
+        });
       });
 
       const editBtn = document.createElement("button");
@@ -702,7 +706,7 @@ export function initCustomWidgetsSettings() {
         const isPrivateUrl = Boolean(privateCheckbox?.checked) || isEncryptCache;
         let normalizedUrl = normalizeCalendarSourceUrl(urlInput?.value || "");
         // Fire permission request synchronously when URL is known and needs no confirmation/unlock first (Firefox user-gesture rule).
-        const preRequestedPermission = (!isPrivateUrl && !isCaldav && normalizedUrl && !isInsecureHttpUrl(normalizedUrl))
+        const preRequestedPermission = (!isPrivateUrl && normalizedUrl && !isInsecureHttpUrl(normalizedUrl))
           ? requestCalendarSourcePermission(normalizedUrl)
           : null;
         let keepExistingPrivateUrl = false;
@@ -3468,7 +3472,7 @@ export function initCustomWidgetsSettings() {
         } else {
           apiKey = "";
         }
-        await weatherPermPromise;
+        const weatherPermGranted = await weatherPermPromise;
         const weatherFields = {
           type: "weather",
           name,
@@ -3508,7 +3512,9 @@ export function initCustomWidgetsSettings() {
         await applySideSpaces({ appearance: draft });
         await render();
         calculateGridLayout();
-        void pollAllWeatherWidgets({ force: true });
+        if (weatherPermGranted) {
+          void pollAllWeatherWidgets({ force: true });
+        }
         return;
       }
 
@@ -4156,7 +4162,13 @@ export function initCustomWidgetsSettings() {
       // Request synchronously on click before dynamic import() so Firefox preserves the user gesture.
       const permPromise = requestHostPermissions("https://raw.githubusercontent.com/*");
       try {
-        await permPromise;
+        const permGranted = await permPromise;
+        if (!permGranted) {
+          if (customWidgetsLibraryStatus) {
+            customWidgetsLibraryStatus.textContent = "❌ " + (t("widgetExamplesPermissionDenied") || "Host permission for raw.githubusercontent.com was denied.");
+          }
+          return;
+        }
         const { openWidgetExamplesModal } = await import("./widget-examples-ui.js");
         await openWidgetExamplesModal({
           onImport: async (entry, { targetSpace = null } = {}) => {

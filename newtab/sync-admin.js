@@ -1,4 +1,4 @@
-import { requestHostPermissions } from "./permissions.js";
+import { hasHostPermission, requestHostPermissions } from "./permissions.js";
 import { state, saveState, isStackItem } from "./state.js";
 import { loadConfig, updateLastSyncTime } from "./config.js";
 import {
@@ -183,6 +183,10 @@ export async function testSyncConnection(url, username = '', password = '', type
     // Validate URL format and restrict to http/https
     if (!isValidHttpSyncUrl(endpoint)) {
       return { ok: false, reason: 'invalid-url' };
+    }
+
+    if (!(await hasHostPermission(endpoint))) {
+      return { ok: false, reason: 'host-permission-required' };
     }
 
     const headers = {};

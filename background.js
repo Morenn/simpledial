@@ -1,5 +1,6 @@
 import { CONFIG_STORAGE_KEY, loadConfig } from "./newtab/config.js";
 import { refreshActionBadgeFromStorage } from "./newtab/action-badge.js";
+import { hasNamedPermission } from "./newtab/permissions.js";
 
 const BG_ALARM_NAME = "simpledial-bg-poll";
 const BG_POLL_MINUTES = 2;
@@ -7,12 +8,7 @@ const BG_POLL_MINUTES = 2;
 const extApi = typeof browser !== "undefined" ? browser : chrome;
 
 async function hasAlarmsPermission() {
-  try {
-    if (!extApi?.permissions?.contains) return false;
-    return await extApi.permissions.contains({ permissions: ["alarms"] });
-  } catch {
-    return false;
-  }
+  return hasNamedPermission("alarms");
 }
 
 async function clearBackgroundAlarm() {
