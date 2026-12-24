@@ -3112,6 +3112,43 @@ body.is-dragging-bookmark .stack-popover-grid {
 }
 
 .hk-tags-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.hk-tags-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.hk-tags-section.is-system {
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+}
+
+.hk-tags-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.78;
+}
+
+.hk-tags-section-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+}
+
+.hk-tags-section-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 0.45rem;

@@ -2729,5 +2729,11 @@
   },
   "widgetExamplesLoadError": {
     "message": "index.json konnte nicht geladen werden ({error}). Du kannst sie weiterhin auf GitHub durchsuchen."
+  },
+  "hkCustomTagsSection": {
+    "message": "Eigene Tags"
+  },
+  "hkSystemTagsSection": {
+    "message": "System-Tags (nur in diesem Browser)"
   }
 }

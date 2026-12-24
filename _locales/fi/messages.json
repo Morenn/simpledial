@@ -2729,5 +2729,11 @@
   },
   "widgetExamplesLoadError": {
     "message": "Tiedoston index.json lataaminen epäonnistui ({error}). Voit silti selata niitä GitHubissa."
+  },
+  "hkCustomTagsSection": {
+    "message": "Omat tunnisteet"
+  },
+  "hkSystemTagsSection": {
+    "message": "Järjestelmätunnisteet (vain tässä selaimessa)"
   }
 }

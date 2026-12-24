@@ -133,16 +133,7 @@ function renderHousekeeperTagsList() {
   }
 
   hkTagsList.innerHTML = "";
-  const allDisplayTags = [...activeTags, ...SYSTEM_TAGS];
-  if (allDisplayTags.length === 0) {
-    const emptyEl = document.createElement("div");
-    emptyEl.className = "hk-tags-empty";
-    emptyEl.textContent = t("hkBookmarkTagsEmpty") || "No bookmark tags created yet.";
-    hkTagsList.appendChild(emptyEl);
-    return;
-  }
-
-  for (const tag of allDisplayTags) {
+  const buildTagRow = (tag) => {
     const isSystem = !!tag.system;
     const row = document.createElement("div");
     row.className = "hk-tag-row" + (isSystem ? " is-system" : "");
@@ -282,7 +273,50 @@ function renderHousekeeperTagsList() {
     }
 
     row.append(colorInput, nameInput, saveBtn, usageBadge, deleteBtn);
-    hkTagsList.appendChild(row);
+    return row;
+  };
+
+  const appendTagsSection = (titleText, tags, { isSystemSection = false, emptyText = "" } = {}) => {
+    const section = document.createElement("div");
+    section.className = "hk-tags-section" + (isSystemSection ? " is-system" : "");
+
+    const header = document.createElement("div");
+    header.className = "hk-tags-section-header";
+    const titleSpan = document.createElement("span");
+    titleSpan.textContent = titleText;
+    const countSpan = document.createElement("span");
+    countSpan.className = "hk-tags-section-count";
+    countSpan.textContent = String(tags.length);
+    header.append(titleSpan, countSpan);
+    section.appendChild(header);
+
+    const grid = document.createElement("div");
+    grid.className = "hk-tags-section-grid";
+    if (tags.length === 0 && emptyText) {
+      const emptyEl = document.createElement("div");
+      emptyEl.className = "hk-tags-empty";
+      emptyEl.textContent = emptyText;
+      grid.appendChild(emptyEl);
+    } else {
+      for (const tag of tags) {
+        grid.appendChild(buildTagRow(tag));
+      }
+    }
+    section.appendChild(grid);
+    hkTagsList.appendChild(section);
+  };
+
+  appendTagsSection(
+    t("hkCustomTagsSection") || "Custom tags",
+    activeTags,
+    { emptyText: t("hkBookmarkTagsEmpty") || "No bookmark tags created yet." }
+  );
+  if (SYSTEM_TAGS.length > 0) {
+    appendTagsSection(
+      t("hkSystemTagsSection") || "System tags (local to this browser)",
+      SYSTEM_TAGS,
+      { isSystemSection: true }
+    );
   }
 }
 

@@ -2729,5 +2729,11 @@
   },
   "widgetExamplesLoadError": {
     "message": "Kan index.json niet laden ({error}). U kunt ze nog steeds op GitHub bekijken."
+  },
+  "hkCustomTagsSection": {
+    "message": "Aangepaste labels"
+  },
+  "hkSystemTagsSection": {
+    "message": "Systeemlabels (lokaal voor deze browser)"
   }
 }

@@ -2729,5 +2729,11 @@
   },
   "widgetExamplesLoadError": {
     "message": "Nepodařilo se načíst index.json ({error}). Stále je můžete prohlížet na GitHubu."
+  },
+  "hkCustomTagsSection": {
+    "message": "Vlastní štítky"
+  },
+  "hkSystemTagsSection": {
+    "message": "Systémové štítky (pouze v tomto prohlížeči)"
   }
 }

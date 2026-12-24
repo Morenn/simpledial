@@ -2729,5 +2729,11 @@
   },
   "widgetExamplesLoadError": {
     "message": "Impossible de charger index.json ({error}). Vous pouvez toujours les parcourir sur GitHub."
+  },
+  "hkCustomTagsSection": {
+    "message": "Étiquettes personnalisées"
+  },
+  "hkSystemTagsSection": {
+    "message": "Étiquettes système (locales à ce navigateur)"
   }
 }

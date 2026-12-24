@@ -2729,5 +2729,11 @@
   },
   "widgetExamplesLoadError": {
     "message": "Не вдалося завантажити index.json ({error}). Ви все ще можете переглянути їх на GitHub."
+  },
+  "hkCustomTagsSection": {
+    "message": "Власні теги"
+  },
+  "hkSystemTagsSection": {
+    "message": "Системні теги (лише в цьому браузері)"
   }
 }

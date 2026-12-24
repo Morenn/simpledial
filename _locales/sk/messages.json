@@ -2729,5 +2729,11 @@
   },
   "widgetExamplesLoadError": {
     "message": "Nepodarilo sa načítať index.json ({error}). Stále ich môžete prehliadať na GitHube."
+  },
+  "hkCustomTagsSection": {
+    "message": "Vlastné štítky"
+  },
+  "hkSystemTagsSection": {
+    "message": "Systémové štítky (iba v tomto prehliadači)"
   }
 }
