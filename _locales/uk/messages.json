@@ -2639,5 +2639,95 @@
   },
   "tileHeight": {
     "message": "Висота плитки:"
+  },
+  "widgetExamplesTitle": {
+    "message": "Перегляд прикладів віджетів"
+  },
+  "widgetExamplesSearchPlaceholder": {
+    "message": "Пошук прикладів..."
+  },
+  "widgetExamplesFilterByType": {
+    "message": "Фільтрувати за типом віджета"
+  },
+  "widgetExamplesAllTypes": {
+    "message": "Усі типи"
+  },
+  "widgetExamplesTypeSearch": {
+    "message": "Пошук"
+  },
+  "widgetExamplesTypeTimezone": {
+    "message": "Часовий пояс"
+  },
+  "widgetExamplesTypeRest": {
+    "message": "REST"
+  },
+  "widgetExamplesTypeRss": {
+    "message": "RSS"
+  },
+  "widgetExamplesTypeWeather": {
+    "message": "Погода"
+  },
+  "widgetExamplesSelectPreview": {
+    "message": "Виберіть приклад для попереднього перегляду та імпорту."
+  },
+  "widgetExamplesTargetSpace": {
+    "message": "Цільова область"
+  },
+  "widgetExamplesSpaceDefault": {
+    "message": "За замовчуванням"
+  },
+  "widgetExamplesSpaceLeft": {
+    "message": "Ліворуч"
+  },
+  "widgetExamplesSpaceCenter": {
+    "message": "По центру"
+  },
+  "widgetExamplesSpaceRight": {
+    "message": "Праворуч"
+  },
+  "widgetExamplesPresetDefault": {
+    "message": "За замовчуванням шаблону"
+  },
+  "widgetExamplesReset": {
+    "message": "Скинути"
+  },
+  "widgetExamplesUsePresetDefault": {
+    "message": "Використати область шаблону за замовчуванням"
+  },
+  "widgetExamplesPlaceIn": {
+    "message": "Розмістити віджет у: {space}"
+  },
+  "widgetExamplesImporting": {
+    "message": "Імпортування..."
+  },
+  "widgetExamplesImportedTo": {
+    "message": "Імпортовано «{name}» у {space}."
+  },
+  "widgetExamplesImported": {
+    "message": "Імпортовано «{name}»."
+  },
+  "widgetExamplesImportFailed": {
+    "message": "Не вдалося імпортувати."
+  },
+  "widgetExamplesNoneLoaded": {
+    "message": "Приклади не завантажено."
+  },
+  "widgetExamplesNoMatches": {
+    "message": "Жоден приклад не відповідає фільтру."
+  },
+  "widgetExamplesLoadingIndex": {
+    "message": "Завантаження списку прикладів..."
+  },
+  "widgetExamplesPermissionDenied": {
+    "message": "Дозвіл для raw.githubusercontent.com відхилено."
+  },
+  "widgetExamplesIndexEmpty": {
+    "message": "У файлі index.json не знайдено дійсних записів."
+  },
+  "widgetExamplesAvailableCount": {
+    "message": "Доступно прикладів: {count}."
+  },
+  "widgetExamplesLoadError": {
+    "message": "Не вдалося завантажити index.json ({error}). Ви все ще можете переглянути їх на GitHub."
   }
 }

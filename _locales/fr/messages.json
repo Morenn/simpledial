@@ -2639,5 +2639,95 @@
   },
   "tileHeight": {
     "message": "Hauteur de vignette :"
+  },
+  "widgetExamplesTitle": {
+    "message": "Parcourir les exemples de widgets"
+  },
+  "widgetExamplesSearchPlaceholder": {
+    "message": "Rechercher des exemples..."
+  },
+  "widgetExamplesFilterByType": {
+    "message": "Filtrer par type de widget"
+  },
+  "widgetExamplesAllTypes": {
+    "message": "Tous les types"
+  },
+  "widgetExamplesTypeSearch": {
+    "message": "Recherche"
+  },
+  "widgetExamplesTypeTimezone": {
+    "message": "Fuseau horaire"
+  },
+  "widgetExamplesTypeRest": {
+    "message": "REST"
+  },
+  "widgetExamplesTypeRss": {
+    "message": "RSS"
+  },
+  "widgetExamplesTypeWeather": {
+    "message": "Météo"
+  },
+  "widgetExamplesSelectPreview": {
+    "message": "Sélectionnez un exemple pour le prévisualiser et l'importer."
+  },
+  "widgetExamplesTargetSpace": {
+    "message": "Zone cible"
+  },
+  "widgetExamplesSpaceDefault": {
+    "message": "Par défaut"
+  },
+  "widgetExamplesSpaceLeft": {
+    "message": "Gauche"
+  },
+  "widgetExamplesSpaceCenter": {
+    "message": "Centre"
+  },
+  "widgetExamplesSpaceRight": {
+    "message": "Droite"
+  },
+  "widgetExamplesPresetDefault": {
+    "message": "Défaut du préréglage"
+  },
+  "widgetExamplesReset": {
+    "message": "Réinitialiser"
+  },
+  "widgetExamplesUsePresetDefault": {
+    "message": "Utiliser la zone par défaut du préréglage"
+  },
+  "widgetExamplesPlaceIn": {
+    "message": "Placer le widget dans {space}"
+  },
+  "widgetExamplesImporting": {
+    "message": "Importation..."
+  },
+  "widgetExamplesImportedTo": {
+    "message": "« {name} » importé dans {space}."
+  },
+  "widgetExamplesImported": {
+    "message": "« {name} » importé."
+  },
+  "widgetExamplesImportFailed": {
+    "message": "Échec de l'importation."
+  },
+  "widgetExamplesNoneLoaded": {
+    "message": "Aucun exemple chargé."
+  },
+  "widgetExamplesNoMatches": {
+    "message": "Aucun exemple ne correspond au filtre."
+  },
+  "widgetExamplesLoadingIndex": {
+    "message": "Chargement de l'index des exemples..."
+  },
+  "widgetExamplesPermissionDenied": {
+    "message": "L'autorisation pour raw.githubusercontent.com a été refusée."
+  },
+  "widgetExamplesIndexEmpty": {
+    "message": "Aucune entrée valide trouvée dans index.json."
+  },
+  "widgetExamplesAvailableCount": {
+    "message": "{count} exemples disponibles."
+  },
+  "widgetExamplesLoadError": {
+    "message": "Impossible de charger index.json ({error}). Vous pouvez toujours les parcourir sur GitHub."
   }
 }

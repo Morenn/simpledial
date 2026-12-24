@@ -2639,5 +2639,95 @@
   },
   "tileHeight": {
     "message": "Tile height:"
+  },
+  "widgetExamplesTitle": {
+    "message": "Browse Widget Examples"
+  },
+  "widgetExamplesSearchPlaceholder": {
+    "message": "Search examples..."
+  },
+  "widgetExamplesFilterByType": {
+    "message": "Filter by widget type"
+  },
+  "widgetExamplesAllTypes": {
+    "message": "All types"
+  },
+  "widgetExamplesTypeSearch": {
+    "message": "Search"
+  },
+  "widgetExamplesTypeTimezone": {
+    "message": "TimeZone"
+  },
+  "widgetExamplesTypeRest": {
+    "message": "REST"
+  },
+  "widgetExamplesTypeRss": {
+    "message": "RSS"
+  },
+  "widgetExamplesTypeWeather": {
+    "message": "Weather"
+  },
+  "widgetExamplesSelectPreview": {
+    "message": "Select an example to preview and import."
+  },
+  "widgetExamplesTargetSpace": {
+    "message": "Target space"
+  },
+  "widgetExamplesSpaceDefault": {
+    "message": "Default"
+  },
+  "widgetExamplesSpaceLeft": {
+    "message": "Left"
+  },
+  "widgetExamplesSpaceCenter": {
+    "message": "Center"
+  },
+  "widgetExamplesSpaceRight": {
+    "message": "Right"
+  },
+  "widgetExamplesPresetDefault": {
+    "message": "Preset default"
+  },
+  "widgetExamplesReset": {
+    "message": "Reset"
+  },
+  "widgetExamplesUsePresetDefault": {
+    "message": "Use the preset's default space"
+  },
+  "widgetExamplesPlaceIn": {
+    "message": "Place widget in {space}"
+  },
+  "widgetExamplesImporting": {
+    "message": "Importing..."
+  },
+  "widgetExamplesImportedTo": {
+    "message": "Imported \"{name}\" to {space}."
+  },
+  "widgetExamplesImported": {
+    "message": "Imported \"{name}\"."
+  },
+  "widgetExamplesImportFailed": {
+    "message": "Import failed."
+  },
+  "widgetExamplesNoneLoaded": {
+    "message": "No examples loaded."
+  },
+  "widgetExamplesNoMatches": {
+    "message": "No examples match your filter."
+  },
+  "widgetExamplesLoadingIndex": {
+    "message": "Loading examples index..."
+  },
+  "widgetExamplesPermissionDenied": {
+    "message": "Host permission for raw.githubusercontent.com was denied."
+  },
+  "widgetExamplesIndexEmpty": {
+    "message": "No valid entries found in index.json."
+  },
+  "widgetExamplesAvailableCount": {
+    "message": "{count} examples available."
+  },
+  "widgetExamplesLoadError": {
+    "message": "Could not load index.json ({error}). You can still browse them on GitHub."
   }
 }

@@ -2639,5 +2639,95 @@
   },
   "tileHeight": {
     "message": "Výška dlaždice:"
+  },
+  "widgetExamplesTitle": {
+    "message": "Prehliadať príklady widgetov"
+  },
+  "widgetExamplesSearchPlaceholder": {
+    "message": "Hľadať príklady..."
+  },
+  "widgetExamplesFilterByType": {
+    "message": "Filtrovať podľa typu widgetu"
+  },
+  "widgetExamplesAllTypes": {
+    "message": "Všetky typy"
+  },
+  "widgetExamplesTypeSearch": {
+    "message": "Vyhľadávanie"
+  },
+  "widgetExamplesTypeTimezone": {
+    "message": "Časové pásma"
+  },
+  "widgetExamplesTypeRest": {
+    "message": "REST"
+  },
+  "widgetExamplesTypeRss": {
+    "message": "RSS"
+  },
+  "widgetExamplesTypeWeather": {
+    "message": "Počasie"
+  },
+  "widgetExamplesSelectPreview": {
+    "message": "Vyberte príklad pre náhľad a import."
+  },
+  "widgetExamplesTargetSpace": {
+    "message": "Cieľová oblasť"
+  },
+  "widgetExamplesSpaceDefault": {
+    "message": "Predvolené"
+  },
+  "widgetExamplesSpaceLeft": {
+    "message": "Vľavo"
+  },
+  "widgetExamplesSpaceCenter": {
+    "message": "V strede"
+  },
+  "widgetExamplesSpaceRight": {
+    "message": "Vpravo"
+  },
+  "widgetExamplesPresetDefault": {
+    "message": "Predvolené zo šablóny"
+  },
+  "widgetExamplesReset": {
+    "message": "Obnoviť"
+  },
+  "widgetExamplesUsePresetDefault": {
+    "message": "Použiť predvolenú oblasť šablóny"
+  },
+  "widgetExamplesPlaceIn": {
+    "message": "Umiestniť widget do: {space}"
+  },
+  "widgetExamplesImporting": {
+    "message": "Importujem..."
+  },
+  "widgetExamplesImportedTo": {
+    "message": "Importované „{name}“ do {space}."
+  },
+  "widgetExamplesImported": {
+    "message": "Importované „{name}“."
+  },
+  "widgetExamplesImportFailed": {
+    "message": "Import zlyhal."
+  },
+  "widgetExamplesNoneLoaded": {
+    "message": "Žiadne príklady neboli načítané."
+  },
+  "widgetExamplesNoMatches": {
+    "message": "Filtru nezodpovedajú žiadne príklady."
+  },
+  "widgetExamplesLoadingIndex": {
+    "message": "Načítavam zoznam príkladov..."
+  },
+  "widgetExamplesPermissionDenied": {
+    "message": "Oprávnenie pre raw.githubusercontent.com bolo zamietnuté."
+  },
+  "widgetExamplesIndexEmpty": {
+    "message": "V súbore index.json neboli nájdené žiadne platné položky."
+  },
+  "widgetExamplesAvailableCount": {
+    "message": "Dostupných príkladov: {count}."
+  },
+  "widgetExamplesLoadError": {
+    "message": "Nepodarilo sa načítať index.json ({error}). Stále ich môžete prehliadať na GitHube."
   }
 }

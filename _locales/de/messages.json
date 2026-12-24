@@ -2639,5 +2639,95 @@
   },
   "tileHeight": {
     "message": "Kachelhöhe:"
+  },
+  "widgetExamplesTitle": {
+    "message": "Widget-Beispiele durchsuchen"
+  },
+  "widgetExamplesSearchPlaceholder": {
+    "message": "Beispiele suchen..."
+  },
+  "widgetExamplesFilterByType": {
+    "message": "Nach Widget-Typ filtern"
+  },
+  "widgetExamplesAllTypes": {
+    "message": "Alle Typen"
+  },
+  "widgetExamplesTypeSearch": {
+    "message": "Suche"
+  },
+  "widgetExamplesTypeTimezone": {
+    "message": "Zeitzone"
+  },
+  "widgetExamplesTypeRest": {
+    "message": "REST"
+  },
+  "widgetExamplesTypeRss": {
+    "message": "RSS"
+  },
+  "widgetExamplesTypeWeather": {
+    "message": "Wetter"
+  },
+  "widgetExamplesSelectPreview": {
+    "message": "Wähle ein Beispiel zur Vorschau und zum Import."
+  },
+  "widgetExamplesTargetSpace": {
+    "message": "Zielbereich"
+  },
+  "widgetExamplesSpaceDefault": {
+    "message": "Standard"
+  },
+  "widgetExamplesSpaceLeft": {
+    "message": "Links"
+  },
+  "widgetExamplesSpaceCenter": {
+    "message": "Mitte"
+  },
+  "widgetExamplesSpaceRight": {
+    "message": "Rechts"
+  },
+  "widgetExamplesPresetDefault": {
+    "message": "Vorlagen-Standard"
+  },
+  "widgetExamplesReset": {
+    "message": "Zurücksetzen"
+  },
+  "widgetExamplesUsePresetDefault": {
+    "message": "Standardbereich der Vorlage verwenden"
+  },
+  "widgetExamplesPlaceIn": {
+    "message": "Widget platzieren in: {space}"
+  },
+  "widgetExamplesImporting": {
+    "message": "Importiere..."
+  },
+  "widgetExamplesImportedTo": {
+    "message": "„{name}“ nach {space} importiert."
+  },
+  "widgetExamplesImported": {
+    "message": "„{name}“ importiert."
+  },
+  "widgetExamplesImportFailed": {
+    "message": "Import fehlgeschlagen."
+  },
+  "widgetExamplesNoneLoaded": {
+    "message": "Keine Beispiele geladen."
+  },
+  "widgetExamplesNoMatches": {
+    "message": "Keine Beispiele entsprechen dem Filter."
+  },
+  "widgetExamplesLoadingIndex": {
+    "message": "Lade Beispielindex..."
+  },
+  "widgetExamplesPermissionDenied": {
+    "message": "Host-Berechtigung für raw.githubusercontent.com wurde verweigert."
+  },
+  "widgetExamplesIndexEmpty": {
+    "message": "Keine gültigen Einträge in index.json gefunden."
+  },
+  "widgetExamplesAvailableCount": {
+    "message": "{count} Beispiele verfügbar."
+  },
+  "widgetExamplesLoadError": {
+    "message": "index.json konnte nicht geladen werden ({error}). Du kannst sie weiterhin auf GitHub durchsuchen."
   }
 }

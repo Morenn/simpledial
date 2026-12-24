@@ -94,18 +94,18 @@ function getTypeLabel(type) {
   switch (type) {
     case "custom-search":
     case "search":
-      return "Search";
+      return t("widgetExamplesTypeSearch") || "Search";
     case "timezone":
-      return "TimeZone";
+      return t("widgetExamplesTypeTimezone") || "TimeZone";
     case "rest-status":
-      return "REST";
+      return t("widgetExamplesTypeRest") || "REST";
     case "notes":
-      return "Notes";
+      return t("notesDefaultName") || "Notes";
     case "rss-feed":
     case "rss":
-      return "RSS";
+      return t("widgetExamplesTypeRss") || "RSS";
     case "weather":
-      return "Weather";
+      return t("widgetExamplesTypeWeather") || "Weather";
     default:
       return type || "Widget";
   }
@@ -113,6 +113,13 @@ function getTypeLabel(type) {
 
 function ensureModalDom() {
   if (examplesModalEl) return examplesModalEl;
+  const titleText = t("widgetExamplesTitle") || "Browse Widget Examples";
+  const refreshText = t("refresh") || "Refresh";
+  const closeText = t("close") || "Close";
+  const searchPlaceholder = t("widgetExamplesSearchPlaceholder") || "Search examples...";
+  const filterAria = t("widgetExamplesFilterByType") || "Filter by widget type";
+  const allTypesText = t("widgetExamplesAllTypes") || "All types";
+
   const modal = document.createElement("div");
   modal.id = "widget-examples-modal";
   modal.className = "modal hidden";
@@ -122,23 +129,23 @@ function ensureModalDom() {
   modal.innerHTML = `
     <div class="modal-content widget-examples-modal-content">
       <div class="widget-examples-modal-header">
-        <h2 id="widget-examples-modal-title" class="widget-examples-modal-title">🧩 Browse Widget Examples</h2>
+        <h2 id="widget-examples-modal-title" class="widget-examples-modal-title"></h2>
         <div class="widget-examples-header-actions">
           <a class="icon-btn" href="${EXAMPLES_REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <button type="button" id="widget-examples-refresh-btn" class="icon-btn" title="Refresh" aria-label="Refresh">↻</button>
-          <button type="button" id="widget-examples-close-btn" class="icon-btn" aria-label="Close">✕</button>
+          <button type="button" id="widget-examples-refresh-btn" class="icon-btn">↻</button>
+          <button type="button" id="widget-examples-close-btn" class="icon-btn">✕</button>
         </div>
       </div>
       <div class="widget-examples-controls">
-        <input type="search" id="widget-examples-search" class="sync-compact-input" placeholder="Search examples..." aria-label="Search examples">
-        <select id="widget-examples-type-filter" class="appearance-select" aria-label="Filter by widget type">
-          <option value="all">All types</option>
-          <option value="search">Search</option>
-          <option value="timezone">TimeZone</option>
-          <option value="rest-status">REST</option>
-          <option value="notes">Notes</option>
-          <option value="rss-feed">RSS</option>
-          <option value="weather">Weather</option>
+        <input type="search" id="widget-examples-search" class="sync-compact-input">
+        <select id="widget-examples-type-filter" class="appearance-select">
+          <option value="all"></option>
+          <option value="search"></option>
+          <option value="timezone"></option>
+          <option value="rest-status"></option>
+          <option value="notes"></option>
+          <option value="rss-feed"></option>
+          <option value="weather"></option>
         </select>
       </div>
       <div id="widget-examples-status" class="status"></div>
@@ -148,6 +155,30 @@ function ensureModalDom() {
       </div>
     </div>
   `;
+  modal.querySelector("#widget-examples-modal-title").textContent = `🧩 ${titleText}`;
+  const refreshBtn = modal.querySelector("#widget-examples-refresh-btn");
+  refreshBtn.title = refreshText;
+  refreshBtn.setAttribute("aria-label", refreshText);
+  const closeBtn = modal.querySelector("#widget-examples-close-btn");
+  closeBtn.setAttribute("aria-label", closeText);
+  const searchInput = modal.querySelector("#widget-examples-search");
+  searchInput.placeholder = searchPlaceholder;
+  searchInput.setAttribute("aria-label", searchPlaceholder);
+  const typeSelect = modal.querySelector("#widget-examples-type-filter");
+  typeSelect.setAttribute("aria-label", filterAria);
+  const optLabels = {
+    all: allTypesText,
+    search: getTypeLabel("search"),
+    timezone: getTypeLabel("timezone"),
+    "rest-status": getTypeLabel("rest-status"),
+    notes: getTypeLabel("notes"),
+    "rss-feed": getTypeLabel("rss-feed"),
+    weather: getTypeLabel("weather")
+  };
+  for (const [val, label] of Object.entries(optLabels)) {
+    const opt = typeSelect.querySelector(`option[value="${val}"]`);
+    if (opt) opt.textContent = label;
+  }
   document.body.appendChild(modal);
 
   const close = () => closeModal(modal);
@@ -195,7 +226,7 @@ function renderPreview(entry) {
   if (!entry) {
     const empty = document.createElement("div");
     empty.className = "widget-examples-empty";
-    empty.textContent = "Select an example to preview and import.";
+    empty.textContent = t("widgetExamplesSelectPreview") || "Select an example to preview and import.";
     previewEl.appendChild(empty);
     return;
   }
@@ -234,12 +265,12 @@ function renderPreview(entry) {
   previewEl.appendChild(urlEl);
 
   const spaceLabels = {
-    default: "Default",
-    header: "Header",
-    left: "Left",
-    center: "Center",
-    right: "Right",
-    footer: "Footer"
+    default: t("widgetExamplesSpaceDefault") || "Default",
+    header: t("spaceHeader") || "Header",
+    left: t("widgetExamplesSpaceLeft") || "Left",
+    center: t("widgetExamplesSpaceCenter") || "Center",
+    right: t("widgetExamplesSpaceRight") || "Right",
+    footer: t("spaceFooter") || "Footer"
   };
 
   const spaceWrap = document.createElement("div");
@@ -248,14 +279,14 @@ function renderPreview(entry) {
   const spaceHeader = document.createElement("div");
   spaceHeader.className = "widget-examples-space-header";
   const spaceTitle = document.createElement("span");
-  spaceTitle.textContent = "Target space";
+  spaceTitle.textContent = t("widgetExamplesTargetSpace") || "Target space";
   const spaceResetBtn = document.createElement("button");
   spaceResetBtn.type = "button";
   spaceResetBtn.className = `widget-examples-space-default${selectedTargetSpace === "default" ? " is-active" : ""}`;
   spaceResetBtn.textContent = selectedTargetSpace === "default"
-    ? "Preset default"
-    : `${spaceLabels[selectedTargetSpace]} · Reset`;
-  spaceResetBtn.title = "Use the preset's default space";
+    ? (t("widgetExamplesPresetDefault") || "Preset default")
+    : `${spaceLabels[selectedTargetSpace]} · ${t("widgetExamplesReset") || "Reset"}`;
+  spaceResetBtn.title = t("widgetExamplesUsePresetDefault") || "Use the preset's default space";
   spaceHeader.append(spaceTitle, spaceResetBtn);
 
   const spaceMap = document.createElement("div");
@@ -270,8 +301,8 @@ function renderPreview(entry) {
     }
     spaceResetBtn.classList.toggle("is-active", selectedTargetSpace === "default");
     spaceResetBtn.textContent = selectedTargetSpace === "default"
-      ? "Preset default"
-      : `${spaceLabels[selectedTargetSpace]} · Reset`;
+      ? (t("widgetExamplesPresetDefault") || "Preset default")
+      : `${spaceLabels[selectedTargetSpace]} · ${t("widgetExamplesReset") || "Reset"}`;
   };
 
   spaceResetBtn.addEventListener("click", () => {
@@ -285,7 +316,7 @@ function renderPreview(entry) {
     btn.className = `widget-examples-space-btn area-${key}`;
     btn.dataset.space = key;
     btn.textContent = spaceLabels[key];
-    btn.title = `Place widget in ${spaceLabels[key]}`;
+    btn.title = (t("widgetExamplesPlaceIn") || "Place widget in {space}").replace("{space}", spaceLabels[key]);
     btn.addEventListener("click", () => {
       selectedTargetSpace = selectedTargetSpace === key ? "default" : key;
       syncSpaceSelection();
@@ -305,21 +336,25 @@ function renderPreview(entry) {
     if (typeof activeOnImport !== "function") return;
     importBtn.disabled = true;
     const origText = importBtn.textContent;
-    importBtn.textContent = "⏳ Importing...";
+    importBtn.textContent = `⏳ ${t("widgetExamplesImporting") || "Importing..."}`;
     try {
       const targetSpace = selectedTargetSpace === "default" ? null : selectedTargetSpace;
       const result = await activeOnImport(entry, { targetSpace });
       if (result?.ok) {
-        setStatus(targetSpace
-          ? `✅ Imported "${entry.name}" to ${spaceLabels[targetSpace]}.`
-          : `✅ Imported "${entry.name}".`);
+        const msg = targetSpace
+          ? (t("widgetExamplesImportedTo") || 'Imported "{name}" to {space}.')
+              .replace("{name}", entry.name)
+              .replace("{space}", spaceLabels[targetSpace])
+          : (t("widgetExamplesImported") || 'Imported "{name}".')
+              .replace("{name}", entry.name);
+        setStatus(`✅ ${msg}`);
       } else if (result?.cancelled) {
         setStatus("");
       } else {
-        setStatus(`❌ ${result?.error || "Import failed."}`, true);
+        setStatus(`❌ ${result?.error || t("widgetExamplesImportFailed") || "Import failed."}`, true);
       }
     } catch (err) {
-      setStatus(`❌ ${err?.message || "Import failed."}`, true);
+      setStatus(`❌ ${err?.message || t("widgetExamplesImportFailed") || "Import failed."}`, true);
     } finally {
       importBtn.disabled = false;
       importBtn.textContent = origText;
@@ -350,8 +385,8 @@ function renderExamples() {
     const empty = document.createElement("div");
     empty.className = "widget-examples-empty";
     empty.textContent = entries.length === 0
-      ? "No examples loaded."
-      : "No examples match your filter.";
+      ? (t("widgetExamplesNoneLoaded") || "No examples loaded.")
+      : (t("widgetExamplesNoMatches") || "No examples match your filter.");
     listEl.appendChild(empty);
     renderPreview(null);
     return;
@@ -426,10 +461,10 @@ async function loadAndRenderExamples({ force = false } = {}) {
     renderExamples();
     return;
   }
-  setStatus("⏳ Loading examples index...");
+  setStatus(`⏳ ${t("widgetExamplesLoadingIndex") || "Loading examples index..."}`);
   const allowed = await ensureRawGithubPermission();
   if (!allowed) {
-    setStatus("Host permission for raw.githubusercontent.com was denied.", true);
+    setStatus(t("widgetExamplesPermissionDenied") || "Host permission for raw.githubusercontent.com was denied.", true);
     renderExamples();
     return;
   }
@@ -437,13 +472,20 @@ async function loadAndRenderExamples({ force = false } = {}) {
     const raw = await fetchIndexJson();
     cachedIndexEntries = normalizeExamplesIndex(raw);
     if (cachedIndexEntries.length === 0) {
-      setStatus("No valid entries found in index.json.");
+      setStatus(t("widgetExamplesIndexEmpty") || "No valid entries found in index.json.");
     } else {
-      setStatus(`${cachedIndexEntries.length} examples available.`);
+      setStatus(
+        (t("widgetExamplesAvailableCount") || "{count} examples available.")
+          .replace("{count}", String(cachedIndexEntries.length))
+      );
     }
   } catch (err) {
     cachedIndexEntries = [];
-    setStatus(`Could not load index.json (${err?.message || "network error"}). You can still browse them on GitHub.`, true);
+    setStatus(
+      (t("widgetExamplesLoadError") || "Could not load index.json ({error}). You can still browse them on GitHub.")
+        .replace("{error}", err?.message || "network error"),
+      true
+    );
   }
   renderExamples();
 }

@@ -2639,5 +2639,95 @@
   },
   "tileHeight": {
     "message": "Tegelhoogte:"
+  },
+  "widgetExamplesTitle": {
+    "message": "Widgetvoorbeelden bekijken"
+  },
+  "widgetExamplesSearchPlaceholder": {
+    "message": "Voorbeelden zoeken..."
+  },
+  "widgetExamplesFilterByType": {
+    "message": "Filteren op widgettype"
+  },
+  "widgetExamplesAllTypes": {
+    "message": "Alle typen"
+  },
+  "widgetExamplesTypeSearch": {
+    "message": "Zoeken"
+  },
+  "widgetExamplesTypeTimezone": {
+    "message": "Tijdzone"
+  },
+  "widgetExamplesTypeRest": {
+    "message": "REST"
+  },
+  "widgetExamplesTypeRss": {
+    "message": "RSS"
+  },
+  "widgetExamplesTypeWeather": {
+    "message": "Weer"
+  },
+  "widgetExamplesSelectPreview": {
+    "message": "Selecteer een voorbeeld om te bekijken en te importeren."
+  },
+  "widgetExamplesTargetSpace": {
+    "message": "Doelruimte"
+  },
+  "widgetExamplesSpaceDefault": {
+    "message": "Standaard"
+  },
+  "widgetExamplesSpaceLeft": {
+    "message": "Links"
+  },
+  "widgetExamplesSpaceCenter": {
+    "message": "Midden"
+  },
+  "widgetExamplesSpaceRight": {
+    "message": "Rechts"
+  },
+  "widgetExamplesPresetDefault": {
+    "message": "Standaard van voorbeeld"
+  },
+  "widgetExamplesReset": {
+    "message": "Herstellen"
+  },
+  "widgetExamplesUsePresetDefault": {
+    "message": "Gebruik de standaardruimte van het voorbeeld"
+  },
+  "widgetExamplesPlaceIn": {
+    "message": "Plaats widget in {space}"
+  },
+  "widgetExamplesImporting": {
+    "message": "Importeren..."
+  },
+  "widgetExamplesImportedTo": {
+    "message": "\"{name}\" geïmporteerd naar {space}."
+  },
+  "widgetExamplesImported": {
+    "message": "\"{name}\" geïmporteerd."
+  },
+  "widgetExamplesImportFailed": {
+    "message": "Importeren mislukt."
+  },
+  "widgetExamplesNoneLoaded": {
+    "message": "Geen voorbeelden geladen."
+  },
+  "widgetExamplesNoMatches": {
+    "message": "Geen voorbeelden komen overeen met uw filter."
+  },
+  "widgetExamplesLoadingIndex": {
+    "message": "Voorbeeldenindex laden..."
+  },
+  "widgetExamplesPermissionDenied": {
+    "message": "Hosttoestemming voor raw.githubusercontent.com is geweigerd."
+  },
+  "widgetExamplesIndexEmpty": {
+    "message": "Geen geldige vermeldingen gevonden in index.json."
+  },
+  "widgetExamplesAvailableCount": {
+    "message": "{count} voorbeelden beschikbaar."
+  },
+  "widgetExamplesLoadError": {
+    "message": "Kan index.json niet laden ({error}). U kunt ze nog steeds op GitHub bekijken."
   }
 }

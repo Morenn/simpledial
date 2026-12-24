@@ -2639,5 +2639,95 @@
   },
   "tileHeight": {
     "message": "Ruudun korkeus:"
+  },
+  "widgetExamplesTitle": {
+    "message": "Selaa widget-esimerkkejä"
+  },
+  "widgetExamplesSearchPlaceholder": {
+    "message": "Hae esimerkkejä..."
+  },
+  "widgetExamplesFilterByType": {
+    "message": "Suodata widget-tyypin mukaan"
+  },
+  "widgetExamplesAllTypes": {
+    "message": "Kaikki tyypit"
+  },
+  "widgetExamplesTypeSearch": {
+    "message": "Haku"
+  },
+  "widgetExamplesTypeTimezone": {
+    "message": "Aikavyöhyke"
+  },
+  "widgetExamplesTypeRest": {
+    "message": "REST"
+  },
+  "widgetExamplesTypeRss": {
+    "message": "RSS"
+  },
+  "widgetExamplesTypeWeather": {
+    "message": "Sää"
+  },
+  "widgetExamplesSelectPreview": {
+    "message": "Valitse esimerkki esikatselua ja tuontia varten."
+  },
+  "widgetExamplesTargetSpace": {
+    "message": "Kohdealue"
+  },
+  "widgetExamplesSpaceDefault": {
+    "message": "Oletus"
+  },
+  "widgetExamplesSpaceLeft": {
+    "message": "Vasen"
+  },
+  "widgetExamplesSpaceCenter": {
+    "message": "Keski"
+  },
+  "widgetExamplesSpaceRight": {
+    "message": "Oikea"
+  },
+  "widgetExamplesPresetDefault": {
+    "message": "Esiasetuksen oletus"
+  },
+  "widgetExamplesReset": {
+    "message": "Nollaa"
+  },
+  "widgetExamplesUsePresetDefault": {
+    "message": "Käytä esiasetuksen oletusaluetta"
+  },
+  "widgetExamplesPlaceIn": {
+    "message": "Sijoita widget alueelle {space}"
+  },
+  "widgetExamplesImporting": {
+    "message": "Tuodaan..."
+  },
+  "widgetExamplesImportedTo": {
+    "message": "Tuotiin \"{name}\" alueelle {space}."
+  },
+  "widgetExamplesImported": {
+    "message": "Tuotiin \"{name}\"."
+  },
+  "widgetExamplesImportFailed": {
+    "message": "Tuonti epäonnistui."
+  },
+  "widgetExamplesNoneLoaded": {
+    "message": "Esimerkkejä ei ladattu."
+  },
+  "widgetExamplesNoMatches": {
+    "message": "Suodatinta vastaavia esimerkkejä ei löytynyt."
+  },
+  "widgetExamplesLoadingIndex": {
+    "message": "Ladataan esimerkkiluetteloa..."
+  },
+  "widgetExamplesPermissionDenied": {
+    "message": "Isäntäoikeus osoitteelle raw.githubusercontent.com evättiin."
+  },
+  "widgetExamplesIndexEmpty": {
+    "message": "Tiedostosta index.json ei löytynyt kelvollisia merkintöjä."
+  },
+  "widgetExamplesAvailableCount": {
+    "message": "{count} esimerkkiä saatavilla."
+  },
+  "widgetExamplesLoadError": {
+    "message": "Tiedoston index.json lataaminen epäonnistui ({error}). Voit silti selata niitä GitHubissa."
   }
 }
