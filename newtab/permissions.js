@@ -83,3 +83,24 @@ export async function requestNamedPermission(name) {
     return false;
   }
 }
+
+export async function requestPermissions({ origins = [], permissions = [] } = {}) {
+  const normOrigins = normalizeOriginPatterns(origins);
+  const normPerms = Array.from(new Set(
+    (Array.isArray(permissions) ? permissions : [])
+      .filter(p => typeof p === "string" && p.trim())
+      .map(p => p.trim())
+  ));
+  if (normOrigins.length === 0 && normPerms.length === 0) return true;
+  const permApi = getPermissionsApi();
+  if (!permApi?.request) return true;
+  const payload = {};
+  if (normOrigins.length > 0) payload.origins = normOrigins;
+  if (normPerms.length > 0) payload.permissions = normPerms;
+  try {
+    return !!(await permApi.request(payload));
+  } catch (err) {
+    console.warn("requestPermissions failed:", payload, err);
+    return false;
+  }
+}

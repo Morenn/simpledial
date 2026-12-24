@@ -2735,5 +2735,53 @@
   },
   "hkSystemTagsSection": {
     "message": "Järjestelmätunnisteet (vain tässä selaimessa)"
+  },
+  "checkPermissionsBtn": {
+    "message": "Tarkista oikeudet"
+  },
+  "permCheckModalTitle": {
+    "message": "Oikeuksien tarkistus"
+  },
+  "permCheckAllOk": {
+    "message": "Kaikki kunnossa — kaikki tarvittavat oikeudet on myönnetty."
+  },
+  "permCheckMissingCount": {
+    "message": "Löydettiin {count} puuttuvaa oikeutta."
+  },
+  "permCheckGrantBtn": {
+    "message": "Myönnä"
+  },
+  "permCheckGrantAllBtn": {
+    "message": "Myönnä kaikki puuttuvat"
+  },
+  "permCheckLockedCalendars": {
+    "message": "{count} yksityistä kalenterilähdettä ei voitu tarkistaa, koska holvi on lukittu."
+  },
+  "permFeatureSync": {
+    "message": "Synkronointi"
+  },
+  "permFeatureCalendar": {
+    "message": "Kalenteri"
+  },
+  "permFeatureRss": {
+    "message": "RSS"
+  },
+  "permFeatureRest": {
+    "message": "REST"
+  },
+  "permFeatureWeather": {
+    "message": "Sää"
+  },
+  "permFeatureTheme": {
+    "message": "Mukautettu teema"
+  },
+  "permFeatureBackground": {
+    "message": "Tausta"
+  },
+  "permFeatureTabs": {
+    "message": "Välilehtikokoelmat / Tallenna välilehti"
+  },
+  "permCheckNotRequiredInactive": {
+    "message": "Ei vaadita (kokeellinen ominaisuus ei ole käytössä)"
   }
 }

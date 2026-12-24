@@ -2735,5 +2735,53 @@
   },
   "hkSystemTagsSection": {
     "message": "Étiquettes système (locales à ce navigateur)"
+  },
+  "checkPermissionsBtn": {
+    "message": "Vérifier les autorisations"
+  },
+  "permCheckModalTitle": {
+    "message": "Vérification des autorisations"
+  },
+  "permCheckAllOk": {
+    "message": "Tout est OK — toutes les autorisations configurées sont accordées."
+  },
+  "permCheckMissingCount": {
+    "message": "{count} autorisation(s) manquante(s) trouvée(s)."
+  },
+  "permCheckGrantBtn": {
+    "message": "Accorder"
+  },
+  "permCheckGrantAllBtn": {
+    "message": "Tout accorder"
+  },
+  "permCheckLockedCalendars": {
+    "message": "{count} source(s) de calendrier privée(s) n'ont pas pu être vérifiées car le coffre est verrouillé."
+  },
+  "permFeatureSync": {
+    "message": "Synchronisation"
+  },
+  "permFeatureCalendar": {
+    "message": "Calendrier"
+  },
+  "permFeatureRss": {
+    "message": "RSS"
+  },
+  "permFeatureRest": {
+    "message": "REST"
+  },
+  "permFeatureWeather": {
+    "message": "Météo"
+  },
+  "permFeatureTheme": {
+    "message": "Thème personnalisé"
+  },
+  "permFeatureBackground": {
+    "message": "Arrière-plan"
+  },
+  "permFeatureTabs": {
+    "message": "Collections d'onglets / Enregistrer l'onglet"
+  },
+  "permCheckNotRequiredInactive": {
+    "message": "Non requis (fonctionnalité expérimentale non activée)"
   }
 }

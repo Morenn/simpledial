@@ -2735,5 +2735,53 @@
   },
   "hkSystemTagsSection": {
     "message": "System tags (local to this browser)"
+  },
+  "checkPermissionsBtn": {
+    "message": "Check permissions"
+  },
+  "permCheckModalTitle": {
+    "message": "Permissions Check"
+  },
+  "permCheckAllOk": {
+    "message": "Everything OK — all configured permissions are granted."
+  },
+  "permCheckMissingCount": {
+    "message": "{count} missing permission(s) found."
+  },
+  "permCheckGrantBtn": {
+    "message": "Grant"
+  },
+  "permCheckGrantAllBtn": {
+    "message": "Grant all missing"
+  },
+  "permCheckLockedCalendars": {
+    "message": "{count} private calendar source(s) could not be checked because the Vault is locked."
+  },
+  "permFeatureSync": {
+    "message": "Sync"
+  },
+  "permFeatureCalendar": {
+    "message": "Calendar"
+  },
+  "permFeatureRss": {
+    "message": "RSS"
+  },
+  "permFeatureRest": {
+    "message": "REST"
+  },
+  "permFeatureWeather": {
+    "message": "Weather"
+  },
+  "permFeatureTheme": {
+    "message": "Custom Theme"
+  },
+  "permFeatureBackground": {
+    "message": "Background"
+  },
+  "permFeatureTabs": {
+    "message": "Tab Collections / Save Tab"
+  },
+  "permCheckNotRequiredInactive": {
+    "message": "Not required (experimental feature is not active)"
   }
 }

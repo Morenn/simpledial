@@ -2735,5 +2735,53 @@
   },
   "hkSystemTagsSection": {
     "message": "System-Tags (nur in diesem Browser)"
+  },
+  "checkPermissionsBtn": {
+    "message": "Berechtigungen prüfen"
+  },
+  "permCheckModalTitle": {
+    "message": "Berechtigungsprüfung"
+  },
+  "permCheckAllOk": {
+    "message": "Alles OK — alle benötigten Berechtigungen sind erteilt."
+  },
+  "permCheckMissingCount": {
+    "message": "{count} fehlende Berechtigung(en) gefunden."
+  },
+  "permCheckGrantBtn": {
+    "message": "Erteilen"
+  },
+  "permCheckGrantAllBtn": {
+    "message": "Alle fehlenden erteilen"
+  },
+  "permCheckLockedCalendars": {
+    "message": "{count} private Kalenderquelle(n) konnten nicht geprüft werden, da der Tresor gesperrt ist."
+  },
+  "permFeatureSync": {
+    "message": "Synchronisierung"
+  },
+  "permFeatureCalendar": {
+    "message": "Kalender"
+  },
+  "permFeatureRss": {
+    "message": "RSS"
+  },
+  "permFeatureRest": {
+    "message": "REST"
+  },
+  "permFeatureWeather": {
+    "message": "Wetter"
+  },
+  "permFeatureTheme": {
+    "message": "Eigenes Design"
+  },
+  "permFeatureBackground": {
+    "message": "Hintergrund"
+  },
+  "permFeatureTabs": {
+    "message": "Tab-Sammlungen / Tab speichern"
+  },
+  "permCheckNotRequiredInactive": {
+    "message": "Nicht erforderlich (experimentelle Funktion ist nicht aktiv)"
   }
 }

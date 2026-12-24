@@ -155,6 +155,21 @@ function initializeSettingsDirtyTracking() {
     [advExperimentalSaveTabBookmark, "tabs"],
     [advExperimentalTabCollections, "tabs"]
   ];
+  const checkPermissionsBtn = document.getElementById("check-permissions-btn");
+  if (checkPermissionsBtn) {
+    checkPermissionsBtn.addEventListener("click", async () => {
+      checkPermissionsBtn.disabled = true;
+      try {
+        const { openPermissionsCheckModal } = await import("./settings/permissions-check-ui.js");
+        await openPermissionsCheckModal();
+      } catch (err) {
+        console.warn("Failed to open permissions check modal", err);
+      } finally {
+        checkPermissionsBtn.disabled = false;
+      }
+    });
+  }
+
   for (const [checkbox, perm] of optionalPermissionBindings) {
     if (!checkbox) continue;
     checkbox.addEventListener("change", async () => {
@@ -473,8 +488,6 @@ if (openExtensionSettingsBtn) {
   const isGecko = (typeof browser !== "undefined" && typeof browser.runtime?.getBrowserInfo === "function")
     || /\b(?:Firefox|Gecko)\/\d+/i.test(navigator.userAgent || "");
   if (isGecko) {
-    const footer = openExtensionSettingsBtn.closest(".appearance-card-footer");
-    if (footer) footer.style.display = "none";
     openExtensionSettingsBtn.style.display = "none";
   } else {
     openExtensionSettingsBtn.addEventListener("click", () => {

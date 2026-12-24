@@ -2735,5 +2735,53 @@
   },
   "hkSystemTagsSection": {
     "message": "Systeemlabels (lokaal voor deze browser)"
+  },
+  "checkPermissionsBtn": {
+    "message": "Machtigingen controleren"
+  },
+  "permCheckModalTitle": {
+    "message": "Machtigingencontrole"
+  },
+  "permCheckAllOk": {
+    "message": "Alles in orde — alle geconfigureerde machtigingen zijn verleend."
+  },
+  "permCheckMissingCount": {
+    "message": "{count} ontbrekende machtiging(en) gevonden."
+  },
+  "permCheckGrantBtn": {
+    "message": "Verlenen"
+  },
+  "permCheckGrantAllBtn": {
+    "message": "Alle ontbrekende verlenen"
+  },
+  "permCheckLockedCalendars": {
+    "message": "{count} privé-agendabron(nen) konden niet worden gecontroleerd omdat de kluis is vergrendeld."
+  },
+  "permFeatureSync": {
+    "message": "Synchronisatie"
+  },
+  "permFeatureCalendar": {
+    "message": "Agenda"
+  },
+  "permFeatureRss": {
+    "message": "RSS"
+  },
+  "permFeatureRest": {
+    "message": "REST"
+  },
+  "permFeatureWeather": {
+    "message": "Weer"
+  },
+  "permFeatureTheme": {
+    "message": "Aangepast thema"
+  },
+  "permFeatureBackground": {
+    "message": "Achtergrond"
+  },
+  "permFeatureTabs": {
+    "message": "Tabbladcollecties / Tabblad opslaan"
+  },
+  "permCheckNotRequiredInactive": {
+    "message": "Niet vereist (experimentele functie is niet actief)"
   }
 }

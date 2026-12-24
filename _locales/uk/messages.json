@@ -2735,5 +2735,53 @@
   },
   "hkSystemTagsSection": {
     "message": "Системні теги (лише в цьому браузері)"
+  },
+  "checkPermissionsBtn": {
+    "message": "Перевірити дозволи"
+  },
+  "permCheckModalTitle": {
+    "message": "Перевірка дозволів"
+  },
+  "permCheckAllOk": {
+    "message": "Усе гаразд — усі налаштовані дозволи надано."
+  },
+  "permCheckMissingCount": {
+    "message": "Знайдено відсутніх дозволів: {count}."
+  },
+  "permCheckGrantBtn": {
+    "message": "Надати"
+  },
+  "permCheckGrantAllBtn": {
+    "message": "Надати всі відсутні"
+  },
+  "permCheckLockedCalendars": {
+    "message": "Приватні джерела календаря ({count}) неможливо перевірити, оскільки сховище заблоковано."
+  },
+  "permFeatureSync": {
+    "message": "Синхронізація"
+  },
+  "permFeatureCalendar": {
+    "message": "Календар"
+  },
+  "permFeatureRss": {
+    "message": "RSS"
+  },
+  "permFeatureRest": {
+    "message": "REST"
+  },
+  "permFeatureWeather": {
+    "message": "Погода"
+  },
+  "permFeatureTheme": {
+    "message": "Власна тема"
+  },
+  "permFeatureBackground": {
+    "message": "Фон"
+  },
+  "permFeatureTabs": {
+    "message": "Колекції вкладок / Збереження вкладки"
+  },
+  "permCheckNotRequiredInactive": {
+    "message": "Не потрібно (експериментальна функція не активна)"
   }
 }

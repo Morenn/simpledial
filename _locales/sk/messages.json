@@ -2735,5 +2735,53 @@
   },
   "hkSystemTagsSection": {
     "message": "Systémové štítky (iba v tomto prehliadači)"
+  },
+  "checkPermissionsBtn": {
+    "message": "Skontrolovať oprávnenia"
+  },
+  "permCheckModalTitle": {
+    "message": "Kontrola oprávnení"
+  },
+  "permCheckAllOk": {
+    "message": "Všetko v poriadku — všetky potrebné oprávnenia sú udelené."
+  },
+  "permCheckMissingCount": {
+    "message": "Nájdených chýbajúcich oprávnení: {count}."
+  },
+  "permCheckGrantBtn": {
+    "message": "Udeliť"
+  },
+  "permCheckGrantAllBtn": {
+    "message": "Udeliť všetko chýbajúce"
+  },
+  "permCheckLockedCalendars": {
+    "message": "Súkromné zdroje kalendára ({count}) sa nedajú skontrolovať, pretože trezor je zamknutý."
+  },
+  "permFeatureSync": {
+    "message": "Synchronizácia"
+  },
+  "permFeatureCalendar": {
+    "message": "Kalendár"
+  },
+  "permFeatureRss": {
+    "message": "RSS"
+  },
+  "permFeatureRest": {
+    "message": "REST"
+  },
+  "permFeatureWeather": {
+    "message": "Počasie"
+  },
+  "permFeatureTheme": {
+    "message": "Vlastný motív"
+  },
+  "permFeatureBackground": {
+    "message": "Pozadie"
+  },
+  "permFeatureTabs": {
+    "message": "Kolekcie kariet / Uloženie karty"
+  },
+  "permCheckNotRequiredInactive": {
+    "message": "Nevyžaduje sa (experimentálna funkcia nie je aktívna)"
   }
 }

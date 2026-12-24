@@ -2735,5 +2735,53 @@
   },
   "hkSystemTagsSection": {
     "message": "Systémové štítky (pouze v tomto prohlížeči)"
+  },
+  "checkPermissionsBtn": {
+    "message": "Zkontrolovat oprávnění"
+  },
+  "permCheckModalTitle": {
+    "message": "Kontrola oprávnění"
+  },
+  "permCheckAllOk": {
+    "message": "Vše v pořádku — všechna potřebná oprávnění jsou udělena."
+  },
+  "permCheckMissingCount": {
+    "message": "Nalezeno chybějících oprávnění: {count}."
+  },
+  "permCheckGrantBtn": {
+    "message": "Udělit"
+  },
+  "permCheckGrantAllBtn": {
+    "message": "Udělit vše chybějící"
+  },
+  "permCheckLockedCalendars": {
+    "message": "Soukromé zdroje kalendáře ({count}) nelze zkontrolovat, protože trezor je zamčený."
+  },
+  "permFeatureSync": {
+    "message": "Synchronizace"
+  },
+  "permFeatureCalendar": {
+    "message": "Kalendář"
+  },
+  "permFeatureRss": {
+    "message": "RSS"
+  },
+  "permFeatureRest": {
+    "message": "REST"
+  },
+  "permFeatureWeather": {
+    "message": "Počasí"
+  },
+  "permFeatureTheme": {
+    "message": "Vlastní motiv"
+  },
+  "permFeatureBackground": {
+    "message": "Pozadí"
+  },
+  "permFeatureTabs": {
+    "message": "Kolekce karet / Uložení karty"
+  },
+  "permCheckNotRequiredInactive": {
+    "message": "Není vyžadováno (experimentální funkce není aktivní)"
   }
 }
