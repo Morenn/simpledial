@@ -25,18 +25,30 @@ export function resolveWebdavFolderBaseUrl(serverUrl, folderPath = "") {
   return cleanPath ? `${base}/${cleanPath}` : base;
 }
 
-export const DANGEROUS_TOMBSTONE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+export const DANGEROUS_TOMBSTONE_KEYS = new Set(["__proto__", "constructor", "prototype", "toString", "hasOwnProperty", "valueOf"]);
+
+export function toPositiveFiniteTimestamp(value) {
+  const num = Number(value);
+  return Number.isFinite(num) && num > 0 ? num : 0;
+}
 
 export function persistPendingPurgedIdsInConfig(config, purgedIds = []) {
   if (!config?.sync) return false;
   const existing = Array.isArray(config.sync.pendingPurgedIds) ? config.sync.pendingPurgedIds : [];
-  const incoming = Array.isArray(purgedIds) ? purgedIds.filter(Boolean) : [];
+  const incoming = Array.isArray(purgedIds) ? purgedIds.filter(id => typeof id === "string" && id && !DANGEROUS_TOMBSTONE_KEYS.has(id)) : [];
   if (incoming.length === 0) return false;
 
-  const mergedSet = new Set([...existing, ...incoming]);
-  if (mergedSet.size === existing.length) return false;
+  const existingSet = new Set(existing);
+  let added = false;
+  for (const id of incoming) {
+    if (!existingSet.has(id)) {
+      existingSet.add(id);
+      added = true;
+    }
+  }
+  if (!added) return false;
 
-  config.sync.pendingPurgedIds = Array.from(mergedSet);
+  config.sync.pendingPurgedIds = Array.from(existingSet);
   return true;
 }
 
@@ -118,7 +130,7 @@ export function jsonValuesEqual(a, b) {
     const val = a[key];
     if (val === undefined) continue;
     aDefinedCount++;
-    if (b[key] === undefined || !jsonValuesEqual(val, b[key])) {
+    if (!Object.prototype.hasOwnProperty.call(b, key) || b[key] === undefined || !jsonValuesEqual(val, b[key])) {
       return false;
     }
   }

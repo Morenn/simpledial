@@ -2469,3 +2469,76 @@ test("validateSingleLink handles non-HTTP URLs, HEAD fallback, WAF/auth statuses
     globalThis.fetch = originalFetch;
   }
 });
+
+test("tombstone edge-case fixes: timestamps, soft-deleted records, dangerous keys, and jsonValuesEqual", async () => {
+  const {
+    DANGEROUS_TOMBSTONE_KEYS,
+    toPositiveFiniteTimestamp,
+    persistPendingPurgedIdsInConfig,
+    jsonValuesEqual
+  } = await import("../newtab/sync-state.js");
+  const { findAmbiguousLocalOnlyRecords } = await import("../newtab/sync-admin.js");
+  const { getRecordActivityTimestamp, clearQueuedSyncWriteState } = await import("../newtab/sync.js");
+
+  // 1) toPositiveFiniteTimestamp rejects non-finite, zero, and negative values
+  assert.equal(toPositiveFiniteTimestamp(12345), 12345);
+  assert.equal(toPositiveFiniteTimestamp("67890"), 67890);
+  assert.equal(toPositiveFiniteTimestamp(0), 0);
+  assert.equal(toPositiveFiniteTimestamp(-500), 0);
+  assert.equal(toPositiveFiniteTimestamp(Infinity), 0);
+  assert.equal(toPositiveFiniteTimestamp(NaN), 0);
+
+  // 2) DANGEROUS_TOMBSTONE_KEYS & persistPendingPurgedIdsInConfig filtering
+  for (const key of ["__proto__", "constructor", "prototype", "toString", "hasOwnProperty", "valueOf"]) {
+    assert.equal(DANGEROUS_TOMBSTONE_KEYS.has(key), true);
+  }
+  const cfg = { sync: { pendingPurgedIds: [] } };
+  const changed = persistPendingPurgedIdsInConfig(cfg, ["__proto__", "toString", "hasOwnProperty", "valueOf", null, 42, "", "b_valid"]);
+  assert.equal(changed, true);
+  assert.deepEqual(cfg.sync.pendingPurgedIds, ["b_valid"]);
+
+  // 3) jsonValuesEqual checks own properties instead of inherited Object.prototype keys
+  assert.equal(jsonValuesEqual({ toString: "custom" }, {}), false);
+  assert.equal(jsonValuesEqual({ a: 1 }, { a: 1 }), true);
+
+  // 4) getRecordActivityTimestamp ignores negative / non-finite timestamps and falls back consistently
+  assert.equal(getRecordActivityTimestamp({ deleted: true, deletedAt: -100, updatedAt: 500 }), 500);
+  assert.equal(getRecordActivityTimestamp({ deleted: true, deletedAt: Infinity, updatedAt: 400 }), 400);
+  assert.equal(getRecordActivityTimestamp({ deleted: false, updatedAt: -1, createdAt: 300 }), 300);
+
+  // 5) findAmbiguousLocalOnlyRecords skips soft-deleted records
+  const cutoff = 10000;
+  const localGroups = [
+    { id: "g_del", name: "Deleted Group", deleted: true, deletedAt: 100, items: [], sections: [] },
+    {
+      id: "g_live",
+      name: "Live Group",
+      deleted: false,
+      updatedAt: 20000,
+      sections: [
+        { id: "sec_del", title: "Deleted Sec", deleted: true, deletedAt: 100 }
+      ],
+      items: [
+        { id: "b_del", title: "Deleted BM", deleted: true, deletedAt: 100 },
+        {
+          id: "s_live",
+          type: "stack",
+          title: "Stack",
+          deleted: false,
+          updatedAt: 20000,
+          children: [
+            { id: "b_child_del", title: "Deleted Child", deleted: true, deletedAt: 100 }
+          ]
+        }
+      ]
+    }
+  ];
+  const localTags = [{ id: "t_del", name: "Del Tag", deleted: true, deletedAt: 100 }];
+  const cloudGroups = [{ id: "g_live", name: "Live Group", deleted: false, updatedAt: 20000, items: [{ id: "s_live", type: "stack", title: "Stack", deleted: false, updatedAt: 20000, children: [] }], sections: [] }];
+  const ambiguous = findAmbiguousLocalOnlyRecords(localGroups, localTags, cloudGroups, [], cutoff);
+  assert.deepEqual(ambiguous, []);
+
+  // 6) clearQueuedSyncWriteState runs cleanly
+  assert.equal(typeof clearQueuedSyncWriteState, "function");
+  clearQueuedSyncWriteState();
+});

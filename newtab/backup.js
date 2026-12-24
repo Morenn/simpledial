@@ -387,9 +387,11 @@ async function restoreParsedBackupData(parsedData, resolvedType, filename = "bac
     config.sync.pausedReason = null;
     config.sync.consecutiveErrors = 0;
     config.sync.nextRetryAt = 0;
+    config.sync.pendingPurgedIds = [];
     config.browserBookmarksAutoSync = false;
     await saveConfig(config);
-    const { clearLocalTombstoneState } = await import("./sync.js");
+    const { clearLocalTombstoneState, clearQueuedSyncWriteState } = await import("./sync.js");
+    clearQueuedSyncWriteState();
     await clearLocalTombstoneState({ resetDbUid: true });
 
     state.groups = safeParsedData.groups;

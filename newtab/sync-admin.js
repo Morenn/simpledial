@@ -2,6 +2,7 @@ import { state, saveState, isStackItem } from "./state.js";
 import { loadConfig, updateLastSyncTime } from "./config.js";
 import {
   withSyncLock,
+  toPositiveFiniteTimestamp,
   setLastSyncErrorReason,
   ensureNoTrailingSlash,
   normalizeWebdavUrl,
@@ -28,6 +29,7 @@ import {
 import {
   syncReadDetailed,
   syncWriteDetailed,
+  clearQueuedSyncWriteState,
   loadLocalTombstoneState,
   saveLocalTombstoneState,
   sanitizeTombstonesMap,
@@ -264,7 +266,7 @@ export function findAmbiguousLocalOnlyRecords(localGroups = [], localTags = [], 
 
   for (const group of (localGroups || [])) {
     if (!group?.id) continue;
-    if (!cloudIds.has(group.id) && getRecordActivityTimestamp(group) <= tombstonePrunedBefore) {
+    if (!group.deleted && !cloudIds.has(group.id) && getRecordActivityTimestamp(group) <= tombstonePrunedBefore) {
       ambiguous.push({
         kind: "group",
         id: group.id,
@@ -276,7 +278,7 @@ export function findAmbiguousLocalOnlyRecords(localGroups = [], localTags = [], 
       });
     }
     for (const sec of (group.sections || [])) {
-      if (sec?.id && !cloudIds.has(sec.id) && getRecordActivityTimestamp(sec) <= tombstonePrunedBefore) {
+      if (sec?.id && !sec.deleted && !cloudIds.has(sec.id) && getRecordActivityTimestamp(sec) <= tombstonePrunedBefore) {
         ambiguous.push({
           kind: "section",
           id: sec.id,
@@ -290,7 +292,7 @@ export function findAmbiguousLocalOnlyRecords(localGroups = [], localTags = [], 
     }
     for (const item of (group.items || [])) {
       if (!item?.id) continue;
-      if (!cloudIds.has(item.id) && getRecordActivityTimestamp(item) <= tombstonePrunedBefore) {
+      if (!item.deleted && !cloudIds.has(item.id) && getRecordActivityTimestamp(item) <= tombstonePrunedBefore) {
         ambiguous.push({
           kind: isStackItem(item) ? "stack" : "bookmark",
           id: item.id,
@@ -303,7 +305,7 @@ export function findAmbiguousLocalOnlyRecords(localGroups = [], localTags = [], 
       }
       if (isStackItem(item)) {
         for (const child of (item.children || [])) {
-          if (child?.id && !cloudIds.has(child.id) && getRecordActivityTimestamp(child) <= tombstonePrunedBefore) {
+          if (child?.id && !child.deleted && !cloudIds.has(child.id) && getRecordActivityTimestamp(child) <= tombstonePrunedBefore) {
             ambiguous.push({
               kind: "bookmark",
               id: child.id,
@@ -321,7 +323,7 @@ export function findAmbiguousLocalOnlyRecords(localGroups = [], localTags = [], 
   }
 
   for (const tag of (localTags || [])) {
-    if (tag?.id && !cloudIds.has(tag.id) && getRecordActivityTimestamp(tag) <= tombstonePrunedBefore) {
+    if (tag?.id && !tag.deleted && !cloudIds.has(tag.id) && getRecordActivityTimestamp(tag) <= tombstonePrunedBefore) {
       ambiguous.push({
         kind: "tag",
         id: tag.id,
@@ -533,9 +535,9 @@ export async function syncForceDownload() {
     await saveState();
 
     const nextTombstoneState = {
-      dbuid: (typeof readResult.data?.dbuid === "string" && readResult.data.dbuid.trim()) ? readResult.data.dbuid.trim() : generateDbUid(),
+      dbuid: (typeof readResult.data?.dbuid === "string" && readResult.data.dbuid.trim()) ? readResult.data.dbuid.trim() : "",
       tombstones: sanitizeTombstonesMap(readResult.data?.tombstones),
-      tombstonePrunedBefore: Number(readResult.data?.tombstonePrunedBefore) > 0 ? Number(readResult.data.tombstonePrunedBefore) : 0
+      tombstonePrunedBefore: toPositiveFiniteTimestamp(readResult.data?.tombstonePrunedBefore)
     };
     await saveLocalTombstoneState(nextTombstoneState);
 
@@ -549,6 +551,7 @@ export async function syncForceDownload() {
       config.sync.consecutiveErrors = 0;
       config.sync.nextRetryAt = 0;
     }
+    clearQueuedSyncWriteState();
     config.sync.lastSyncedLocalHash = await getGroupsHash(state.groups, state.tags, nextTombstoneState);
     await updateLastSyncTime(config);
     return { ok: true, reason: 'ok', data: readResult.data };
@@ -565,9 +568,9 @@ export async function getStaleDeviceConflictDetails() {
     const localTombstoneState = await loadLocalTombstoneState();
     const localDbuid = localTombstoneState.dbuid || "";
     const remoteDbuid = typeof readResult.data?.dbuid === "string" ? readResult.data.dbuid.trim() : "";
-    const remotePrunedBefore = Number(readResult.data?.tombstonePrunedBefore) > 0
-      ? Number(readResult.data.tombstonePrunedBefore)
-      : 0;
+    const remotePrunedBefore = toPositiveFiniteTimestamp(readResult.data?.tombstonePrunedBefore);
+      // normalized via toPositiveFiniteTimestamp above
+
     const cutoffForReview = remotePrunedBefore > 0 ? remotePrunedBefore : Number.MAX_SAFE_INTEGER;
     const ambiguousItems = findAmbiguousLocalOnlyRecords(
       state.groups,

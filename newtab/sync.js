@@ -3,6 +3,7 @@ import { loadConfig, saveConfig, shouldSync, updateLastSyncTime, logDebug, DEFAU
 import {
   resolveWebdavFolderBaseUrl,
   DANGEROUS_TOMBSTONE_KEYS,
+  toPositiveFiniteTimestamp,
   withSyncLock,
   stableSerialize,
   jsonValuesEqual,
@@ -122,7 +123,7 @@ export async function syncReadDetailed(cfg = null, options = {}) {
           tags: Array.isArray(stored?.tags) ? stored.tags : [],
           dbuid: typeof stored?.dbuid === "string" ? stored.dbuid.trim() : "",
           tombstones: sanitizeTombstonesObject(stored?.tombstones),
-          tombstonePrunedBefore: Number(stored?.tombstonePrunedBefore) > 0 ? Number(stored.tombstonePrunedBefore) : 0
+          tombstonePrunedBefore: toPositiveFiniteTimestamp(stored?.tombstonePrunedBefore)
         }
       };
     } catch (e) {
@@ -240,7 +241,7 @@ export async function syncReadDetailed(cfg = null, options = {}) {
         tags: Array.isArray(parsed.tags) ? parsed.tags : [],
         dbuid: typeof parsed.dbuid === "string" ? parsed.dbuid.trim() : "",
         tombstones: sanitizeTombstonesObject(parsed.tombstones),
-        tombstonePrunedBefore: Number(parsed.tombstonePrunedBefore) > 0 ? Number(parsed.tombstonePrunedBefore) : 0
+        tombstonePrunedBefore: toPositiveFiniteTimestamp(parsed.tombstonePrunedBefore)
       }
     };
 
@@ -268,7 +269,7 @@ export async function syncWriteDetailed(cfg = null, sourceGroups = null, sourceT
     : (Array.isArray(state.tags) ? state.tags : []);
   const tombstonesToWrite = sanitizeTombstonesObject(options?.tombstones);
   const hasTombstones = Object.keys(tombstonesToWrite).length > 0;
-  const prunedBeforeToWrite = Number(options?.tombstonePrunedBefore) > 0 ? Number(options.tombstonePrunedBefore) : 0;
+  const prunedBeforeToWrite = toPositiveFiniteTimestamp(options?.tombstonePrunedBefore);
   const dbuidToWrite = typeof options?.dbuid === "string" ? options.dbuid.trim() : "";
 
   if (resolvedCfg.type === 'browser') {
@@ -522,7 +523,7 @@ export async function saveLocalTombstoneState({ dbuid = "", tombstones, tombston
   const payload = {
     dbuid: typeof dbuid === "string" ? dbuid.trim() : "",
     tombstones: sanitizeTombstonesObject(tombstones),
-    tombstonePrunedBefore: Number(tombstonePrunedBefore) > 0 ? Number(tombstonePrunedBefore) : 0
+    tombstonePrunedBefore: toPositiveFiniteTimestamp(tombstonePrunedBefore)
   };
   await chrome.storage.local.set({ [TOMBSTONE_STORAGE_KEY]: payload });
 }
@@ -554,13 +555,15 @@ function mergeTombstoneMaps(localMap, remoteMap) {
 }
 
 function pruneTombstoneMap(tombstonesMap, currentPrunedBefore, { retentionDays, maxEntries, now = Date.now() }) {
+  const maxAllowedTs = now + CLOCK_SKEW_BUFFER_MS;
   const cutoffMs = now - Math.max(1, retentionDays) * 24 * 60 * 60 * 1000;
   let maxPrunedTs = 0;
   const kept = [];
 
   for (const [id, ts] of sanitizeTombstonesMap(tombstonesMap)) {
+    // keep raw ts intact to avoid cross-client clock-skew ping-pong
     if (ts < cutoffMs) {
-      if (ts > maxPrunedTs) maxPrunedTs = ts;
+      if (ts <= maxAllowedTs && ts > maxPrunedTs) maxPrunedTs = ts;
     } else {
       kept.push([id, ts]);
     }
@@ -570,20 +573,20 @@ function pruneTombstoneMap(tombstonesMap, currentPrunedBefore, { retentionDays, 
     kept.sort((a, b) => a[1] - b[1]);
     const excess = kept.length - maxEntries;
     for (let i = 0; i < excess; i++) {
-      if (kept[i][1] > maxPrunedTs) maxPrunedTs = kept[i][1];
+      if (kept[i][1] <= maxAllowedTs && kept[i][1] > maxPrunedTs) maxPrunedTs = kept[i][1];
     }
     kept.splice(0, excess);
   }
 
   return {
     tombstones: new Map(kept),
-    tombstonePrunedBefore: Math.max(Number(currentPrunedBefore) || 0, maxPrunedTs)
+    tombstonePrunedBefore: Math.max(toPositiveFiniteTimestamp(currentPrunedBefore), maxPrunedTs)
   };
 }
 
 export function getRecordActivityTimestamp(rec) {
   if (!rec || typeof rec !== "object") return 0;
-  return rec.deleted ? (rec.deletedAt || rec.updatedAt || 0) : (rec.updatedAt || rec.createdAt || 0);
+  return rec.deleted ? ((Number.isFinite(Number(rec.deletedAt)) && Number(rec.deletedAt) > 0 ? Number(rec.deletedAt) : 0) || (Number.isFinite(Number(rec.updatedAt)) && Number(rec.updatedAt) > 0 ? Number(rec.updatedAt) : 0)) : ((Number.isFinite(Number(rec.updatedAt)) && Number(rec.updatedAt) > 0 ? Number(rec.updatedAt) : 0) || (Number.isFinite(Number(rec.createdAt)) && Number(rec.createdAt) > 0 ? Number(rec.createdAt) : 0));
 }
 
 function applyTombstonesToData(groups = [], tags = [], tombstonesMap = new Map()) {
@@ -600,6 +603,7 @@ function applyTombstonesToData(groups = [], tags = [], tombstonesMap = new Map()
     if (!rec?.id) return true;
     const purgedAt = tombstonesMap.get(rec.id);
     if (!purgedAt) return true;
+    if (rec.deleted) return false;
     const recTs = getRecordActivityTimestamp(rec);
     if (recTs > purgedAt) {
       resurrectedIds.add(rec.id);
@@ -779,6 +783,15 @@ let queuedSyncWritePurgedIds = new Set();
 let queuedSyncWriteSourceState = null;
 let queuedSyncWriteCooldownMs = SYNC_WRITE_DEBOUNCE_MS;
 
+export function clearQueuedSyncWriteState() {
+  if (queuedSyncWriteTimer !== null) {
+    clearTimeout(queuedSyncWriteTimer);
+    queuedSyncWriteTimer = null;
+  }
+  queuedSyncWritePurgedIds.clear();
+  queuedSyncWriteSourceState = null;
+}
+
 function drainQueuedSyncWritePurgedIds() {
   if (queuedSyncWriteTimer) {
     clearTimeout(queuedSyncWriteTimer);
@@ -817,10 +830,19 @@ export async function flushQueuedSyncWrite(options = {}) {
     }
   }
 
-  const purgedIds = drainQueuedSyncWritePurgedIds();
+  const purgedIds = Array.from(queuedSyncWritePurgedIds);
   const src = queuedSyncWriteSourceState || state;
-  queuedSyncWriteSourceState = null;
-  return await syncWrite(src, purgedIds.length > 0 ? { purgedIds } : undefined);
+  // keep queuedSyncWriteSourceState until syncWrite succeeds
+  const ok = await syncWrite(src, purgedIds.length > 0 ? { purgedIds } : undefined);
+  if (ok) {
+    for (const id of purgedIds) {
+      queuedSyncWritePurgedIds.delete(id);
+    }
+    if (queuedSyncWriteSourceState === src) {
+      queuedSyncWriteSourceState = null;
+    }
+  }
+  return ok;
 }
 
 /**
@@ -873,8 +895,8 @@ export async function syncWrite(sourceState = state, options = {}) {
 }
 
 function pickNewerGroupMeta(localGroup, cloudGroup) {
-  const localTimestamp = localGroup.deleted ? (localGroup.deletedAt || 0) : (localGroup.updatedAt || 0);
-  const cloudTimestamp = cloudGroup.deleted ? (cloudGroup.deletedAt || 0) : (cloudGroup.updatedAt || 0);
+  const localTimestamp = getRecordActivityTimestamp(localGroup);
+  const cloudTimestamp = getRecordActivityTimestamp(cloudGroup);
   if (localTimestamp !== cloudTimestamp) {
     return localTimestamp > cloudTimestamp ? localGroup : cloudGroup;
   }
@@ -884,8 +906,8 @@ function pickNewerGroupMeta(localGroup, cloudGroup) {
 }
 
 function pickNewerRecord(localRecord, cloudRecord) {
-  const localTimestamp = localRecord.deleted ? (localRecord.deletedAt || 0) : (localRecord.updatedAt || 0);
-  const cloudTimestamp = cloudRecord.deleted ? (cloudRecord.deletedAt || 0) : (cloudRecord.updatedAt || 0);
+  const localTimestamp = getRecordActivityTimestamp(localRecord);
+  const cloudTimestamp = getRecordActivityTimestamp(cloudRecord);
   if (localTimestamp !== cloudTimestamp) {
     return localTimestamp > cloudTimestamp ? localRecord : cloudRecord;
   }
@@ -1203,7 +1225,7 @@ export async function getGroupsHash(groups, tags = [], tombstoneState = null) {
       ? tombstoneState.tombstones.size > 0
       : Object.keys(tombstoneState.tombstones).length > 0
   );
-  const prunedBefore = Number(tombstoneState?.tombstonePrunedBefore) > 0 ? Number(tombstoneState.tombstonePrunedBefore) : 0;
+  const prunedBefore = toPositiveFiniteTimestamp(tombstoneState?.tombstonePrunedBefore);
   const dbuid = typeof tombstoneState?.dbuid === "string" ? tombstoneState.dbuid.trim() : "";
   let payload;
   if (hasTombstones || prunedBefore > 0 || dbuid) {
@@ -1295,7 +1317,7 @@ async function mergeAndWriteAtomically(config, cloudGroups, browserConflictRetri
 
   const localTombstoneState = await migratePendingPurgedIdsToTombstones(config, extraPurgedIds);
   const cloudTombstonesMap = sanitizeTombstonesMap(options?.cloudTombstones);
-  const cloudPrunedBefore = Number(options?.cloudTombstonePrunedBefore) > 0 ? Number(options.cloudTombstonePrunedBefore) : 0;
+  const cloudPrunedBefore = toPositiveFiniteTimestamp(options?.cloudTombstonePrunedBefore);
   const localDbuid = localTombstoneState.dbuid || "";
   const remoteDbuid = typeof options?.cloudDbuid === "string" ? options.cloudDbuid.trim() : "";
   const isBootstrap = !config.sync?.lastSync && !config.sync?.lastSyncedLocalHash && isBootstrapPlaceholderState(previousGroups);
@@ -1306,7 +1328,7 @@ async function mergeAndWriteAtomically(config, cloudGroups, browserConflictRetri
   if (!staleResolution) {
     const hasDbuidMismatch = !options?.initializedRemote && (
       (!!localDbuid && !!remoteDbuid && localDbuid !== remoteDbuid)
-      || (!localDbuid && !!remoteDbuid && !config.sync?.lastSync && !isBootstrap && hasMeaningfulGroups(previousGroups))
+      || (!localDbuid && !!remoteDbuid && !isBootstrap && hasMeaningfulGroups(previousGroups) && (!config.sync?.lastSync || (cloudPrunedBefore > 0 && config.sync.lastSync < cloudPrunedBefore)))
     );
     if (hasDbuidMismatch) {
       return {
@@ -1676,10 +1698,11 @@ export async function syncNow(options = {}) {
 
     const queuedPurged = drainQueuedSyncWritePurgedIds();
     queuedSyncWriteSourceState = null;
+    const hasPendingPurges = (Array.isArray(config.sync.pendingPurgedIds) && config.sync.pendingPurgedIds.length > 0) || queuedPurged.length > 0;
     const localTombstoneState = await migratePendingPurgedIdsToTombstones(config, queuedPurged);
     const localHash = await getGroupsHash(state.groups, state.tags, localTombstoneState);
     const lastSyncedLocalHash = config.sync.lastSyncedLocalHash || "";
-    const hasPendingPurges = Array.isArray(config.sync.pendingPurgedIds) && config.sync.pendingPurgedIds.length > 0;
+    // hasPendingPurges computed above before migration cleared config.sync.pendingPurgedIds
     const hasPendingLocalChanges = !lastSyncedLocalHash
       || lastSyncedLocalHash !== localHash
       || hasPendingPurges;
