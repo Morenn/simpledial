@@ -51,7 +51,7 @@ function readCachedLanguage(code) {
 }
 
 function writeCachedLanguage(code, texts) {
-  if (i18nHotReloadEnabled || typeof localStorage === 'undefined') return;
+  if (typeof localStorage === 'undefined') return;
   try {
     const version = runtime?.getManifest?.()?.version || '0';
     const currentPrefix = `${I18N_CACHE_PREFIX}${version}:`;
