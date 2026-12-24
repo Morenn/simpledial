@@ -10,11 +10,11 @@
   "permissions": [
     "storage",
     "bookmarks",
-    "favicon"
+    "favicon",
+    "alarms"
   ],
   "optional_permissions": [
-    "tabs",
-    "alarms"
+    "tabs"
   ],
   "host_permissions": [],
   "optional_host_permissions": [

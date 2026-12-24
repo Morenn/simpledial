@@ -1,3 +1,4 @@
+import { hasHostPermission } from "./permissions.js";
 import { MAX_ICS_BYTES, parseIcsCalendar, serializeIcsEvent } from "./calendar-ics.js";
 import { extractNotesCalendarEvents, NOTES_STORAGE_KEY } from "./calendar-events.js";
 import {
@@ -211,8 +212,7 @@ export async function fetchCaldavSource(
     };
   }
 
-  const { hasHostPermissionForUrl } = await import("./widgets/rest-status-widget.js");
-  const hasPerm = await hasHostPermissionForUrl(normalizedUrl);
+  const hasPerm = await hasHostPermission(normalizedUrl);
   if (!hasPerm) {
     return {
       ok: false,
@@ -315,8 +315,7 @@ export function syncNotesRemindersToCaldav() {
     }
     const normalizedUrl = urlRes.url;
 
-    const { hasHostPermissionForUrl } = await import("./widgets/rest-status-widget.js");
-    if (!(await hasHostPermissionForUrl(normalizedUrl))) return { ok: false, error: "Host permission required" };
+    if (!(await hasHostPermission(normalizedUrl))) return { ok: false, error: "Host permission required" };
 
     const creds = await loadCaldavCredentials(target.id);
     if (!creds.ok) return { ok: false, error: "Vault locked" };

@@ -1,3 +1,4 @@
+import { toOriginMatchPattern, hasHostPermission, requestHostPermissions } from "./permissions.js";
 import { THEME_KEY } from "./state.js";
 import { loadConfig, saveConfig } from "./config.js";
 import { getStorageValue } from "./storage-cache.js";
@@ -172,18 +173,10 @@ export function sanitizeCustomCss(cssText) {
 
 
 function getOriginPattern(rawUrl) {
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-      return `${parsed.protocol}//${parsed.host}/*`;
-    }
-  } catch {
-    // ignore invalid URLs
-  }
-  return null;
+  return toOriginMatchPattern(rawUrl);
 }
 
-export async function fetchAndCacheThemeUrl(rawUrl, { saveCache = true } = {}) {
+export async function fetchAndCacheThemeUrl(rawUrl, { saveCache = true, allowRequest = true } = {}) {
   const trimmed = String(rawUrl || "").trim();
   if (!isAllowedThemeUrl(trimmed)) {
     throw new Error("INVALID_THEME_URL");
@@ -193,12 +186,8 @@ export async function fetchAndCacheThemeUrl(rawUrl, { saveCache = true } = {}) {
   const parsed = new URL(trimmed, baseHref);
 
   const originPattern = getOriginPattern(parsed.href);
-  if (originPattern && typeof chrome !== "undefined" && chrome.permissions?.request) {
-    try {
-      await chrome.permissions.request({ origins: [originPattern] });
-    } catch {
-      // Proceed to fetch in case host permission is already active or not supported
-    }
+  if (allowRequest && originPattern) {
+    await requestHostPermissions(originPattern);
   }
 
   const response = await fetch(parsed.href, { cache: "no-store" });
@@ -323,12 +312,8 @@ export async function fetchBackgroundImageFromUrl(rawUrl) {
   const parsed = new URL(trimmed, baseHref);
 
   const originPattern = getOriginPattern(parsed.href);
-  if (originPattern && typeof chrome !== "undefined" && chrome.permissions?.request) {
-    try {
-      await chrome.permissions.request({ origins: [originPattern] });
-    } catch {
-      // Proceed to fetch in case host permission is already active or not supported
-    }
+  if (originPattern) {
+    await requestHostPermissions(originPattern);
   }
 
   const response = await fetch(parsed.href, { cache: "no-store" });
@@ -452,17 +437,13 @@ export async function applyThemeStyle(config = null, options = {}) {
     // Attempt background fetch only when host permission is already granted or non-http(s) URL
     const originPattern = getOriginPattern(customUrl);
     let canFetchSilently = !originPattern;
-    if (originPattern && typeof chrome !== "undefined" && chrome.permissions?.contains) {
-      try {
-        canFetchSilently = await chrome.permissions.contains({ origins: [originPattern] });
-      } catch {
-        canFetchSilently = false;
-      }
+    if (originPattern) {
+      canFetchSilently = await hasHostPermission(originPattern);
     }
 
     if (canFetchSilently && typeof fetch === "function") {
       try {
-        const fetched = await fetchAndCacheThemeUrl(customUrl, { saveCache: persistCache });
+        const fetched = await fetchAndCacheThemeUrl(customUrl, { saveCache: persistCache, allowRequest: false });
         removeElementIfPresent(THEME_OVERRIDE_LINK_ID);
         setHeadCustomStyle(fetched.css);
         return;

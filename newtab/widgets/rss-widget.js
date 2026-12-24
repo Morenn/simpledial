@@ -1,7 +1,7 @@
 import { t } from "../i18n.js";
 import { isAllowedThemeUrl } from "../color-utils.js";
 import { createCustomWidgetIconElement } from "./shared.js";
-import { requestRestEndpointPermission, requestRestEndpointsPermissions, hasHostPermissionForUrl } from "./rest-status-widget.js";
+import { hasHostPermission, requestHostPermissions } from "../permissions.js";
 import { openModal, closeModal, isTopmostOpenModal } from "../modal-drag.js";
 
 const RSS_CACHE_KEY = "myspeeddial-rss-cache";
@@ -505,14 +505,14 @@ export async function pruneRssStorageForWidgets(activeWidgets = []) {
 }
 
 export async function requestRssFeedPermission(feedUrl) {
-  return requestRestEndpointPermission(feedUrl);
+  return requestHostPermissions(feedUrl);
 }
 
 export async function fetchRssFeedWidget(widget) {
   if (!widget || !isValidRssFeedUrl(widget.feedUrl)) {
     return { ok: false, error: "Invalid feed URL", items: [] };
   }
-  const hasPerm = await hasHostPermissionForUrl(widget.feedUrl);
+  const hasPerm = await hasHostPermission(widget.feedUrl);
   if (!hasPerm) {
     return { ok: false, error: "Permission required", items: [] };
   }
@@ -1047,7 +1047,7 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
     if (triggerBtn && triggerBtn !== refreshBtn) triggerBtn.disabled = true;
     try {
       // Request all feed origins in one call before any await/queue (Firefox user-gesture rule).
-      await requestRestEndpointsPermissions(groupEntry.members.map(w => w.feedUrl));
+      await requestHostPermissions(groupEntry.members.map(w => w.feedUrl));
       await enqueueRssCacheTask(async () => {
         for (const w of groupEntry.members) {
           const res = await fetchRssFeedWidget(w);

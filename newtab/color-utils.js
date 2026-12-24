@@ -1,3 +1,4 @@
+import { hasHostPermission } from "./permissions.js";
 // Shared helpers for custom icons (URLs or emoji/text) and tile color extraction/styling.
 
 const URL_SCHEME_REGEX = /^(https?:|data:|blob:|chrome-extension:|moz-extension:|\/)/i;
@@ -560,15 +561,7 @@ export function clearAllFailedIconUrls() {
 }
 
 async function hasOriginPermissionForIconUrl(url) {
-  if (typeof chrome === "undefined" || !chrome.permissions?.contains) {
-    return true;
-  }
-  try {
-    const parsed = new URL(url);
-    return await chrome.permissions.contains({ origins: [`${parsed.protocol}//${parsed.host}/*`] });
-  } catch {
-    return false;
-  }
+  return hasHostPermission(url);
 }
 
 export function getCachedIconUrlDataUrl(url) {

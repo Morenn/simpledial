@@ -1,3 +1,4 @@
+import { hasNamedPermission, requestNamedPermission } from "../permissions.js";
 import { t } from "../i18n.js";
 import { createCustomWidgetIconElement } from "./shared.js";
 import { openModal, closeModal as hideModalAndReset, isTopmostOpenModal } from "../modal-drag.js";
@@ -197,24 +198,11 @@ export async function saveCollectionsStore(nextStore) {
 }
 
 export async function hasTabsPermission() {
-  const extApi = typeof browser !== "undefined" ? browser : chrome;
-  try {
-    if (!extApi?.permissions?.contains) return false;
-    return !!(await extApi.permissions.contains({ permissions: ["tabs"] }));
-  } catch {
-    return false;
-  }
+  return hasNamedPermission("tabs");
 }
 
 export async function requestTabsPermission() {
-  const extApi = typeof browser !== "undefined" ? browser : chrome;
-  try {
-    if (await hasTabsPermission()) return true;
-    if (!extApi?.permissions?.request) return false;
-    return !!(await extApi.permissions.request({ permissions: ["tabs"] }));
-  } catch {
-    return false;
-  }
+  return requestNamedPermission("tabs");
 }
 
 export function ensureTabCollectionsActivatedInConfig(config) {
@@ -722,6 +710,12 @@ export async function openCollectionsModal(widget) {
 
   if (saveNewBtn) {
     saveNewBtn.onclick = async () => {
+      // Request tabs permission synchronously on click before any await (Firefox user-gesture rule).
+      const tabsGranted = await requestTabsPermission();
+      if (!tabsGranted) {
+        showStatus(t("collectionsTabsPermissionMissing") || "Tabs permission is required to capture open tabs.", true);
+        return;
+      }
       const store = await loadCollectionsStore();
       if (store.collections.length >= MAX_COLLECTIONS) {
         showStatus(t("collectionsMaxReached") || "Maximum number of collections reached (50).", true);

@@ -1,4 +1,5 @@
-﻿import { loadConfig, saveConfig, updateDebugLoggingFlags } from "./config.js";
+﻿import { requestNamedPermission } from "./permissions.js";
+import { loadConfig, saveConfig, updateDebugLoggingFlags } from "./config.js";
 import { t, getCurrentLanguage, setLanguage, resetLanguageToBrowser, getSavedLanguageOverride } from "./i18n.js";
 import { measureAddonStorageUsage, formatStorageBytes } from "./storage-stats.js";
 import { render } from "./render.js";
@@ -152,24 +153,14 @@ function initializeSettingsDirtyTracking() {
 
   const optionalPermissionBindings = [
     [advExperimentalSaveTabBookmark, "tabs"],
-    [advExperimentalTabCollections, "tabs"],
-    [advExperimentalBackgroundWorker, "alarms"]
+    [advExperimentalTabCollections, "tabs"]
   ];
   for (const [checkbox, perm] of optionalPermissionBindings) {
     if (!checkbox) continue;
     checkbox.addEventListener("change", async () => {
       if (!checkbox.checked) return;
-      const permsApi = globalThis.chrome?.permissions || globalThis.browser?.permissions;
-      if (!permsApi?.request) {
-        checkbox.checked = false;
-        return;
-      }
-      try {
-        const granted = await permsApi.request({ permissions: [perm] });
-        if (!granted) checkbox.checked = false;
-      } catch {
-        checkbox.checked = false;
-      }
+      const granted = await requestNamedPermission(perm);
+      if (!granted) checkbox.checked = false;
     });
   }
 }

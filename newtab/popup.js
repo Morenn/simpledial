@@ -1,3 +1,4 @@
+import { hasNamedPermission } from "./permissions.js";
 import { loadConfig, saveConfig } from "./config.js";
 import { THEME_KEY, state, loadState, saveState } from "./state.js";
 import { getStorageValue } from "./storage-cache.js";
@@ -275,6 +276,13 @@ async function renderCreateCollectionSection(sectionEl, config, onCreated, onClo
   saveBtn.addEventListener("click", async () => {
     if (saveBtn.disabled) return;
     saveBtn.disabled = true;
+    const hasTabs = await hasNamedPermission("tabs");
+    if (!hasTabs) {
+      saveBtn.disabled = false;
+      statusEl.textContent = t("collectionsTabsPermissionMissing") || "Tabs permission required — enable Tab Collections in Settings first.";
+      statusEl.className = "popup-save-tab-status is-error";
+      return;
+    }
     const store = await loadCollectionsStore();
     if (store.collections.length >= MAX_COLLECTIONS) {
       saveBtn.disabled = false;

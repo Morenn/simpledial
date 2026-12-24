@@ -1,3 +1,4 @@
+import { requestHostPermissions } from "./permissions.js";
 import { state, saveState, isStackItem } from "./state.js";
 import { loadConfig, updateLastSyncTime } from "./config.js";
 import {
@@ -245,18 +246,7 @@ export async function testSyncConnection(url, username = '', password = '', type
 
 export async function requestHostPermission(url, type = 'direct') {
   const normalizedUrl = getSyncFetchUrl(url, type);
-
-  try {
-    const parsed = new URL(normalizedUrl);
-    const origin = `${parsed.protocol}//${parsed.host}/*`;
-    const granted = await chrome.permissions.request({
-      origins: [origin]
-    });
-    return granted;
-  } catch (e) {
-    console.warn('requestHostPermission: invalid URL', normalizedUrl, e);
-    return false;
-  }
+  return requestHostPermissions(normalizedUrl);
 }
 
 export function findAmbiguousLocalOnlyRecords(localGroups = [], localTags = [], cloudGroups = [], cloudTags = [], tombstonePrunedBefore = 0) {

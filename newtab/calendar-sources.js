@@ -1,5 +1,6 @@
 import { isAllowedThemeUrl } from "./color-utils.js";
 import { MAX_ICS_BYTES, parseIcsCalendar } from "./calendar-ics.js";
+import { hasHostPermission, requestHostPermissions } from "./permissions.js";
 
 export const CALENDAR_CACHE_KEY = "myspeeddial-calendar-cache";
 export const CALENDAR_SECRETS_KEY = "myspeeddial-calendar-secrets";
@@ -167,22 +168,7 @@ export async function resolveCalendarSourceUrl(source) {
 export async function requestCalendarSourcePermission(rawUrl) {
   const url = normalizeCalendarSourceUrl(rawUrl);
   if (!url) return false;
-  let pattern = "";
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
-    pattern = `${parsed.protocol}//${parsed.hostname}/*`;
-  } catch {
-    return false;
-  }
-  const permApi = typeof browser !== "undefined" ? browser?.permissions : chrome?.permissions;
-  if (!permApi?.request) return true;
-  try {
-    // Call request() directly without a preceding await/import so Firefox preserves the user gesture.
-    return await permApi.request({ origins: [pattern] });
-  } catch {
-    return false;
-  }
+  return requestHostPermissions(url);
 }
 
 export async function readCalendarCacheMap() {
@@ -384,8 +370,7 @@ export async function fetchWebcalSource(
     };
   }
 
-  const { hasHostPermissionForUrl } = await import("./widgets/rest-status-widget.js");
-  const hasPerm = await hasHostPermissionForUrl(normalizedUrl);
+  const hasPerm = await hasHostPermission(normalizedUrl);
   if (!hasPerm) {
     return {
       ok: false,

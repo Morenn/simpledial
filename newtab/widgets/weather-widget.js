@@ -1,7 +1,7 @@
 import { loadConfig } from "../config.js";
 import { t, getCurrentLanguage } from "../i18n.js";
 import { getSecret, isVaultUnlocked } from "../crypto.js";
-import { requestRestEndpointPermission, hasHostPermissionForUrl } from "./rest-status-widget.js";
+import { hasHostPermission, requestHostPermissions } from "../permissions.js";
 import { openModal, closeModal, isTopmostOpenModal } from "../modal-drag.js";
 
 export const WEATHER_CACHE_KEY = "myspeeddial-weather-cache";
@@ -85,7 +85,7 @@ export function getWeatherProviderEndpointUrl(provider) {
 }
 
 export async function requestWeatherPermission(provider) {
-  return requestRestEndpointPermission(getWeatherProviderEndpointUrl(provider));
+  return requestHostPermissions(getWeatherProviderEndpointUrl(provider));
 }
 
 export async function searchWeatherLocations(query) {
@@ -93,7 +93,7 @@ export async function searchWeatherLocations(query) {
   if (!q) return [];
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`;
   // Request directly without a preceding await so Firefox preserves the user gesture.
-  const granted = await requestRestEndpointPermission(url);
+  const granted = await requestHostPermissions(url);
   if (!granted) {
     throw new Error("PERMISSION_REQUIRED");
   }
@@ -348,7 +348,7 @@ export async function fetchWeatherWidget(widget) {
   }
   const provider = normalizeWeatherProvider(widget.provider);
   const endpointUrl = getWeatherProviderEndpointUrl(provider);
-  const hasPerm = await hasHostPermissionForUrl(endpointUrl);
+  const hasPerm = await hasHostPermission(endpointUrl);
   if (!hasPerm) {
     return { ok: false, error: "Permission required" };
   }

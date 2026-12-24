@@ -25,6 +25,10 @@ const validateSingleLink = (...args) => import("./housekeeper-links.js").then(m 
 import { t } from "./i18n.js";
 import { loadConfig, logDebug } from "./config.js";
 import { normalizeBookmarkUrl } from "./bookmarks-api.js";
+import {
+  hasHostPermission as checkHostPermission,
+  requestHostPermissions,
+} from "./permissions.js";
 import { syncRovingTabIndex } from "./keyboard-nav.js";
 
 const faviconDebugLog = (...args) => logDebug("favicon", ...args);
@@ -124,24 +128,14 @@ export function startIconHydrationAfterPaint() {
 // never prompts; request() does, so it must only be called from a user
 // gesture (click handler).
 async function hasHostPermission() {
-  try {
-    return await chrome.permissions.contains({ origins: ["*://*/*"] });
-  } catch (err) {
-    console.warn("[favicon] permissions.contains failed", err);
-    return false;
-  }
+  return checkHostPermission("*://*/*");
 }
 
 export async function ensureHostPermission() {
-  try {
-    // Call request() directly without awaiting contains() first so user-gesture
-    // activation is preserved (especially in Firefox). If already granted, this
-    // resolves true immediately without prompting.
-    return await chrome.permissions.request({ origins: ["*://*/*"] });
-  } catch (err) {
-    console.warn("[favicon] permissions.request failed", err);
-    return await hasHostPermission();
-  }
+  // Call request() directly without awaiting contains() first so user-gesture
+  // activation is preserved (especially in Firefox). If already granted, this
+  // resolves true immediately without prompting.
+  return requestHostPermissions("*://*/*");
 }
 
 // ---------- Favicon cache (localStorage only, never synced) ----------

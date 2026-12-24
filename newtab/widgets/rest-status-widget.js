@@ -1,3 +1,4 @@
+import { hasHostPermission, requestHostPermissions } from "../permissions.js";
 import { t } from "../i18n.js";
 import { isAllowedThemeUrl } from "../color-utils.js";
 import { createCustomWidgetIconElement } from "./shared.js";
@@ -279,41 +280,12 @@ export function groupRestStatusWidgets(customWidgets = []) {
   return groups;
 }
 
-function getOriginPermissionPattern(rawUrl) {
-  try {
-    const parsed = new URL(rawUrl);
-    return `${parsed.origin}/*`;
-  } catch {
-    return null;
-  }
-}
-
 export async function hasHostPermissionForUrl(rawUrl) {
-  const pattern = getOriginPermissionPattern(rawUrl);
-  if (!pattern) return false;
-  if (typeof chrome === "undefined" || !chrome.permissions?.contains) return true;
-  try {
-    return await chrome.permissions.contains({ origins: [pattern] });
-  } catch {
-    return true;
-  }
+  return hasHostPermission(rawUrl);
 }
 
 export async function requestRestEndpointsPermissions(rawUrls = []) {
-  const patterns = Array.from(new Set(
-    (Array.isArray(rawUrls) ? rawUrls : [rawUrls])
-      .map(url => getOriginPermissionPattern(url))
-      .filter(Boolean)
-  ));
-  if (patterns.length === 0) return false;
-  const permApi = typeof browser !== "undefined" ? browser?.permissions : chrome?.permissions;
-  if (!permApi?.request) return true;
-  try {
-    // Request all origins in one synchronous call so Firefox preserves the user gesture.
-    return await permApi.request({ origins: patterns });
-  } catch {
-    return false;
-  }
+  return requestHostPermissions(rawUrls);
 }
 
 export async function requestRestEndpointPermission(rawUrl) {
@@ -526,12 +498,16 @@ function createRestStatusItemElement(w, { isGroupedItem = false } = {}) {
       }
       return;
     }
-    const permitted = await hasHostPermissionForUrl(w.endpointUrl);
-    if (!permitted) {
-      const granted = await requestRestEndpointPermission(w.endpointUrl);
+    // Call requestHostPermissions() synchronously before any await so Firefox preserves the user gesture.
+    if (cachedResult?.text === "🔒") {
+      const granted = await requestHostPermissions(w.endpointUrl);
       if (granted) {
         await pollRestStatusWidget(w, { force: true });
       }
+      return;
+    }
+    const granted = await requestHostPermissions(w.endpointUrl);
+    if (!granted) {
       return;
     }
     if (isValidRestEndpointUrl(w.linkUrl)) {

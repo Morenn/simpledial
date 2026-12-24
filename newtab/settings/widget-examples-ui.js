@@ -1,3 +1,4 @@
+import { hasHostPermission, requestHostPermissions } from "../permissions.js";
 import { openModal, closeModal, isTopmostOpenModal } from "../modal-drag.js";
 import { t } from "../i18n.js";
 
@@ -61,17 +62,11 @@ export function normalizeExamplesIndex(raw) {
 }
 
 async function ensureRawGithubPermission() {
-  const permissionsApi = typeof browser !== "undefined" ? browser?.permissions : chrome?.permissions;
-  if (!permissionsApi?.request) return true;
   const origins = ["https://raw.githubusercontent.com/*"];
-  try {
-    if (permissionsApi.contains && await permissionsApi.contains({ origins })) {
-      return true;
-    }
-    return await permissionsApi.request({ origins });
-  } catch {
-    return false;
+  if (await hasHostPermission(origins)) {
+    return true;
   }
+  return requestHostPermissions(origins);
 }
 
 async function fetchIndexJson() {

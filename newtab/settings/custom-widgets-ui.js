@@ -1,4 +1,5 @@
 import { t } from "../i18n.js";
+import { requestHostPermissions } from "../permissions.js";
 import { sanitizeSvgDataUrl } from "../color-utils.js";
 import { render, calculateGridLayout } from "../render.js";
 import { openModal, closeModal } from "../modal-drag.js";
@@ -558,13 +559,20 @@ export function initCustomWidgetsSettings() {
       refreshBtn.textContent = "🔄";
       refreshBtn.title = t("refresh") || "Refresh";
       refreshBtn.addEventListener("click", async () => {
-        refreshBtn.disabled = true;
-        let targetUrl = source.url;
-        if (source.privateUrl) {
-          const secretRes = await loadWebcalSecretUrl(source.id);
-          targetUrl = secretRes.ok ? secretRes.value : "";
+        // Request host permission synchronously inside the click handler before any await (Firefox user-gesture rule).
+        let permPromise = null;
+        if (!source.privateUrl && source.url) {
+          permPromise = requestCalendarSourcePermission(source.url);
         }
-        const granted = targetUrl ? await requestCalendarSourcePermission(targetUrl) : false;
+        refreshBtn.disabled = true;
+        let granted = false;
+        if (permPromise) {
+          granted = await permPromise;
+        } else if (source.privateUrl) {
+          const secretRes = await loadWebcalSecretUrl(source.id);
+          const targetUrl = secretRes.ok ? secretRes.value : "";
+          granted = targetUrl ? await requestCalendarSourcePermission(targetUrl) : false;
+        }
         if (granted) {
           if (source.type === "caldav") {
             await fetchCaldavSource(source, { force: true });
@@ -693,6 +701,10 @@ export function initCustomWidgetsSettings() {
         const isEncryptCache = Boolean(encryptCacheCheckbox?.checked);
         const isPrivateUrl = Boolean(privateCheckbox?.checked) || isEncryptCache;
         let normalizedUrl = normalizeCalendarSourceUrl(urlInput?.value || "");
+        // Fire permission request synchronously when URL is known and needs no confirmation/unlock first (Firefox user-gesture rule).
+        const preRequestedPermission = (!isPrivateUrl && !isCaldav && normalizedUrl && !isInsecureHttpUrl(normalizedUrl))
+          ? requestCalendarSourcePermission(normalizedUrl)
+          : null;
         let keepExistingPrivateUrl = false;
         if (!normalizedUrl && editingCalendarSourceId && !(urlInput?.value || "").trim()) {
           const existingSecret = await loadWebcalSecretUrl(editingCalendarSourceId);
@@ -751,7 +763,9 @@ export function initCustomWidgetsSettings() {
 
         saveCalBtn.disabled = true;
         setCalendarFormStatus(t("loading") || "Checking feed...");
-        const granted = await requestCalendarSourcePermission(normalizedUrl);
+        const granted = preRequestedPermission
+          ? await preRequestedPermission
+          : await requestCalendarSourcePermission(normalizedUrl);
         if (!granted) {
           saveCalBtn.disabled = false;
           setCalendarFormStatus(t("calendarPermissionDenied") || "Host permission is required to fetch this calendar.", true);
@@ -3441,6 +3455,8 @@ export function initCustomWidgetsSettings() {
           return;
         }
         const targetWidgetId = editingCustomWidgetId || `cw-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        // Fire permission request synchronously before any await so Firefox preserves the user gesture.
+        const weatherPermPromise = requestWeatherPermission(provider);
         let apiKey = (customWidgetWeatherApiKey?.value || "").trim();
         if (provider === "openweathermap") {
           if (!apiKey && lockedEncryptedWeatherApiKey) {
@@ -3452,7 +3468,7 @@ export function initCustomWidgetsSettings() {
         } else {
           apiKey = "";
         }
-        await requestWeatherPermission(provider);
+        await weatherPermPromise;
         const weatherFields = {
           type: "weather",
           name,
@@ -4109,10 +4125,7 @@ export function initCustomWidgetsSettings() {
   if (customWidgetBrowseExamplesBtn) {
     customWidgetBrowseExamplesBtn.addEventListener("click", async () => {
       // Request synchronously on click before dynamic import() so Firefox preserves the user gesture.
-      const permApi = typeof browser !== "undefined" ? browser?.permissions : chrome?.permissions;
-      const permPromise = permApi?.request
-        ? permApi.request({ origins: ["https://raw.githubusercontent.com/*"] }).catch(() => false)
-        : Promise.resolve(true);
+      const permPromise = requestHostPermissions("https://raw.githubusercontent.com/*");
       try {
         await permPromise;
         const { openWidgetExamplesModal } = await import("./widget-examples-ui.js");

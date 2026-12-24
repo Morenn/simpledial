@@ -1000,17 +1000,17 @@ async function resolveEffectiveSyncPassword(config, rawPassword) {
 
   if (syncWebdavManualBtn) {
     syncWebdavManualBtn.addEventListener("click", async () => {
+      const url = syncUrl?.value.trim() || "";
+      if (url && !await requestHostPermission(url, syncType?.value || "webdav")) {
+        if (syncWebdavManualStatus) syncWebdavManualStatus.textContent = "❌ " + t("hostPermissionRequired");
+        return;
+      }
       if (settingsState.settingsDirty) {
         const saved = await persistSettings(false);
         if (!saved) {
           if (syncWebdavManualStatus) syncWebdavManualStatus.textContent = "❌ " + t("saveCredentialsFirst");
           return;
         }
-      }
-      const url = syncUrl?.value.trim() || "";
-      if (url && !await requestHostPermission(url, syncType?.value || "webdav")) {
-        if (syncWebdavManualStatus) syncWebdavManualStatus.textContent = "❌ " + t("hostPermissionRequired");
-        return;
       }
       syncWebdavManualBtn.disabled = true;
       if (syncWebdavManualStatus) syncWebdavManualStatus.textContent = "⏳ " + t("syncing");
