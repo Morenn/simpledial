@@ -126,46 +126,61 @@ function ensureModalDom() {
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-modal", "true");
   modal.setAttribute("aria-labelledby", "widget-examples-modal-title");
-  modal.innerHTML = `
-    <div class="modal-content widget-examples-modal-content">
-      <div class="widget-examples-modal-header">
-        <h2 id="widget-examples-modal-title" class="widget-examples-modal-title"></h2>
-        <div class="widget-examples-header-actions">
-          <a class="icon-btn" href="${EXAMPLES_REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <button type="button" id="widget-examples-refresh-btn" class="icon-btn">↻</button>
-          <button type="button" id="widget-examples-close-btn" class="icon-btn">✕</button>
-        </div>
-      </div>
-      <div class="widget-examples-controls">
-        <input type="search" id="widget-examples-search" class="sync-compact-input">
-        <select id="widget-examples-type-filter" class="appearance-select">
-          <option value="all"></option>
-          <option value="search"></option>
-          <option value="timezone"></option>
-          <option value="rest-status"></option>
-          <option value="notes"></option>
-          <option value="rss-feed"></option>
-          <option value="weather"></option>
-        </select>
-      </div>
-      <div id="widget-examples-status" class="status"></div>
-      <div class="widget-examples-body">
-        <div id="widget-examples-list" class="widget-examples-list"></div>
-        <div id="widget-examples-preview" class="widget-examples-preview"></div>
-      </div>
-    </div>
-  `;
-  modal.querySelector("#widget-examples-modal-title").textContent = `🧩 ${titleText}`;
-  const refreshBtn = modal.querySelector("#widget-examples-refresh-btn");
+
+  const content = document.createElement("div");
+  content.className = "modal-content widget-examples-modal-content";
+
+  const header = document.createElement("div");
+  header.className = "widget-examples-modal-header";
+
+  const titleEl = document.createElement("h2");
+  titleEl.id = "widget-examples-modal-title";
+  titleEl.className = "widget-examples-modal-title";
+  titleEl.textContent = `🧩 ${titleText}`;
+
+  const headerActions = document.createElement("div");
+  headerActions.className = "widget-examples-header-actions";
+
+  const githubLink = document.createElement("a");
+  githubLink.className = "icon-btn";
+  githubLink.href = EXAMPLES_REPO_URL;
+  githubLink.target = "_blank";
+  githubLink.rel = "noopener noreferrer";
+  githubLink.textContent = "GitHub ↗";
+
+  const refreshBtn = document.createElement("button");
+  refreshBtn.type = "button";
+  refreshBtn.id = "widget-examples-refresh-btn";
+  refreshBtn.className = "icon-btn";
+  refreshBtn.textContent = "↻";
   refreshBtn.title = refreshText;
   refreshBtn.setAttribute("aria-label", refreshText);
-  const closeBtn = modal.querySelector("#widget-examples-close-btn");
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.id = "widget-examples-close-btn";
+  closeBtn.className = "icon-btn";
+  closeBtn.textContent = "✕";
   closeBtn.setAttribute("aria-label", closeText);
-  const searchInput = modal.querySelector("#widget-examples-search");
+
+  headerActions.append(githubLink, refreshBtn, closeBtn);
+  header.append(titleEl, headerActions);
+
+  const controls = document.createElement("div");
+  controls.className = "widget-examples-controls";
+
+  const searchInput = document.createElement("input");
+  searchInput.type = "search";
+  searchInput.id = "widget-examples-search";
+  searchInput.className = "sync-compact-input";
   searchInput.placeholder = searchPlaceholder;
   searchInput.setAttribute("aria-label", searchPlaceholder);
-  const typeSelect = modal.querySelector("#widget-examples-type-filter");
+
+  const typeSelect = document.createElement("select");
+  typeSelect.id = "widget-examples-type-filter";
+  typeSelect.className = "appearance-select";
   typeSelect.setAttribute("aria-label", filterAria);
+
   const optLabels = {
     all: allTypesText,
     search: getTypeLabel("search"),
@@ -176,9 +191,31 @@ function ensureModalDom() {
     weather: getTypeLabel("weather")
   };
   for (const [val, label] of Object.entries(optLabels)) {
-    const opt = typeSelect.querySelector(`option[value="${val}"]`);
-    if (opt) opt.textContent = label;
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = label;
+    typeSelect.appendChild(opt);
   }
+  controls.append(searchInput, typeSelect);
+
+  const statusEl = document.createElement("div");
+  statusEl.id = "widget-examples-status";
+  statusEl.className = "status";
+
+  const body = document.createElement("div");
+  body.className = "widget-examples-body";
+
+  const listEl = document.createElement("div");
+  listEl.id = "widget-examples-list";
+  listEl.className = "widget-examples-list";
+
+  const previewEl = document.createElement("div");
+  previewEl.id = "widget-examples-preview";
+  previewEl.className = "widget-examples-preview";
+
+  body.append(listEl, previewEl);
+  content.append(header, controls, statusEl, body);
+  modal.appendChild(content);
   document.body.appendChild(modal);
 
   const close = () => closeModal(modal);
