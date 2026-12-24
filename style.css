@@ -3,6 +3,7 @@
 ───────────────────────────────────────────── */
 
 body.theme-dark {
+  color-scheme: dark;
   --bg: #121212;
   --bg2: #1b1b1b;
   --bg3: #222;
@@ -38,6 +39,7 @@ body.theme-dark {
 }
 
 body.theme-light {
+  color-scheme: light;
   --bg: #f5f5f5;
   --bg2: #ffffff;
   --bg3: #e8e8e8;
@@ -834,6 +836,7 @@ body.is-dragging-bookmark #bookmarks-grid {
 .appearance-theme-section select,
 .appearance-select {
   flex: 0 1 190px;
+  min-width: 0;
   width: 100%;
   max-width: 190px;
   min-width: 0;
@@ -1097,6 +1100,7 @@ body.is-dragging-bookmark #bookmarks-grid {
   gap: 8px;
   align-items: center;
   flex: 0 1 190px;
+  min-width: 0;
   max-width: 190px;
 }
 
@@ -1142,7 +1146,9 @@ body.is-dragging-bookmark #bookmarks-grid {
 }
 
 .opacity-slider-container input[type="range"] {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
   padding: 0;
   cursor: pointer;
   height: 6px;
@@ -1155,6 +1161,7 @@ body.is-dragging-bookmark #bookmarks-grid {
 }
 
 .opacity-slider-container input[type="range"]::-webkit-slider-thumb {
+  box-sizing: border-box;
   -webkit-appearance: none;
   appearance: none;
   width: 16px;
@@ -1166,7 +1173,15 @@ body.is-dragging-bookmark #bookmarks-grid {
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
 }
 
+.opacity-slider-container input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+}
+
 .opacity-slider-container input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -1177,6 +1192,7 @@ body.is-dragging-bookmark #bookmarks-grid {
 }
 
 .opacity-value {
+  flex-shrink: 0;
   width: 40px;
   text-align: right;
   font-size: 0.9rem;
@@ -1186,7 +1202,7 @@ body.is-dragging-bookmark #bookmarks-grid {
 
 /* Custom scrollbar styling for modern browsers */
 /* Target key scrollable areas: modal content, settings tab panes, context menu, page main content, bookmarks grid */
-.modal-content, .settings-tab-content, #context-menu, main, .workspace-center-space, .workspace-side-space, .stack-popover-grid, .bm-tags-list, #bookmarks-grid {
+.modal-content, .settings-tab-content, #context-menu, main, .workspace-center-space, .workspace-side-space, .stack-popover-grid, .bm-tags-list, #bookmarks-grid, .widget-examples-list, .widget-examples-preview, .rss-modal-list, .collections-modal-list {
   scrollbar-width: thin; /* Firefox */
   scrollbar-color: var(--accent) var(--bg2);
 }
@@ -1200,7 +1216,11 @@ main::-webkit-scrollbar,
 .workspace-side-space::-webkit-scrollbar,
 .stack-popover-grid::-webkit-scrollbar,
 .bm-tags-list::-webkit-scrollbar,
-#bookmarks-grid::-webkit-scrollbar {
+#bookmarks-grid::-webkit-scrollbar,
+.widget-examples-list::-webkit-scrollbar,
+.widget-examples-preview::-webkit-scrollbar,
+.rss-modal-list::-webkit-scrollbar,
+.collections-modal-list::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
@@ -1213,7 +1233,11 @@ main::-webkit-scrollbar-track,
 .workspace-side-space::-webkit-scrollbar-track,
 .stack-popover-grid::-webkit-scrollbar-track,
 .bm-tags-list::-webkit-scrollbar-track,
-#bookmarks-grid::-webkit-scrollbar-track {
+#bookmarks-grid::-webkit-scrollbar-track,
+.widget-examples-list::-webkit-scrollbar-track,
+.widget-examples-preview::-webkit-scrollbar-track,
+.rss-modal-list::-webkit-scrollbar-track,
+.collections-modal-list::-webkit-scrollbar-track {
   background: var(--bg2);
   border-radius: 8px;
   border: 1px solid var(--border);
@@ -1227,7 +1251,11 @@ main::-webkit-scrollbar-thumb,
 .workspace-side-space::-webkit-scrollbar-thumb,
 .stack-popover-grid::-webkit-scrollbar-thumb,
 .bm-tags-list::-webkit-scrollbar-thumb,
-#bookmarks-grid::-webkit-scrollbar-thumb {
+#bookmarks-grid::-webkit-scrollbar-thumb,
+.widget-examples-list::-webkit-scrollbar-thumb,
+.widget-examples-preview::-webkit-scrollbar-thumb,
+.rss-modal-list::-webkit-scrollbar-thumb,
+.collections-modal-list::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
   border-radius: 8px;
   border: 2px solid transparent;
@@ -1243,7 +1271,11 @@ main::-webkit-scrollbar-thumb:hover,
 .workspace-side-space::-webkit-scrollbar-thumb:hover,
 .stack-popover-grid::-webkit-scrollbar-thumb:hover,
 .bm-tags-list::-webkit-scrollbar-thumb:hover,
-#bookmarks-grid::-webkit-scrollbar-thumb:hover {
+#bookmarks-grid::-webkit-scrollbar-thumb:hover,
+.widget-examples-list::-webkit-scrollbar-thumb:hover,
+.widget-examples-preview::-webkit-scrollbar-thumb:hover,
+.rss-modal-list::-webkit-scrollbar-thumb:hover,
+.collections-modal-list::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
 }
 

@@ -1,6 +1,7 @@
 import { state, saveState } from "../state.js";
 import { loadConfig, saveConfig, logDebug } from "../config.js";
-import { testSyncConnection, requestHostPermission, syncNow, syncForceUpload, syncForceDownload, syncReadTest, syncWriteTest, syncWebdavFolderExtras, resetLogonCount, getStaleDeviceConflictDetails, resolveStaleDeviceConflict, clearSyncPauseState, getLocalDbUid, resolveWebdavExtraConflict } from "../sync.js";
+import { testSyncConnection, syncNow, syncForceUpload, syncForceDownload, syncReadTest, syncWriteTest, syncWebdavFolderExtras, resetLogonCount, getStaleDeviceConflictDetails, resolveStaleDeviceConflict, clearSyncPauseState, getLocalDbUid, resolveWebdavExtraConflict } from "../sync.js";
+import { requestHostPermission } from "../sync-admin.js";
 import { getDeviceInfo, saveDeviceName } from "../backup.js";
 import { t } from "../i18n.js";
 import {

@@ -92,12 +92,10 @@ export async function searchWeatherLocations(query) {
   const q = typeof query === "string" ? query.trim() : "";
   if (!q) return [];
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`;
-  const hasPerm = await hasHostPermissionForUrl(url);
-  if (!hasPerm) {
-    const granted = await requestRestEndpointPermission(url);
-    if (!granted) {
-      throw new Error("PERMISSION_REQUIRED");
-    }
+  // Request directly without a preceding await so Firefox preserves the user gesture.
+  const granted = await requestRestEndpointPermission(url);
+  if (!granted) {
+    throw new Error("PERMISSION_REQUIRED");
   }
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);

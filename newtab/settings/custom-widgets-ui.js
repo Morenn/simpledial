@@ -4105,6 +4105,44 @@ export function initCustomWidgetsSettings() {
     });
   }
 
+  const customWidgetBrowseExamplesBtn = document.getElementById("custom-widget-browse-examples-btn");
+  if (customWidgetBrowseExamplesBtn) {
+    customWidgetBrowseExamplesBtn.addEventListener("click", async () => {
+      // Request synchronously on click before dynamic import() so Firefox preserves the user gesture.
+      const permApi = typeof browser !== "undefined" ? browser?.permissions : chrome?.permissions;
+      const permPromise = permApi?.request
+        ? permApi.request({ origins: ["https://raw.githubusercontent.com/*"] }).catch(() => false)
+        : Promise.resolve(true);
+      try {
+        await permPromise;
+        const { openWidgetExamplesModal } = await import("./widget-examples-ui.js");
+        await openWidgetExamplesModal({
+          onImport: async (entry, { targetSpace = null } = {}) => {
+            const trusted = await confirmTrustedWidgetSource(entry.url);
+            if (!trusted) return { ok: false, cancelled: true };
+            const { url, widgets, autoRouteIcons, autoRouteDefaults } = await fetchCustomWidgetsFromUrl(entry.url);
+            if (!widgets || widgets.length === 0) {
+              return { ok: false, error: t("customSearchImportInvalid") || "No valid custom widgets found." };
+            }
+            const placedWidgets = targetSpace
+              ? widgets.map(w => ({ ...w, space: targetSpace, lastActiveSpace: targetSpace }))
+              : widgets;
+            await mergeImportedCustomWidgets(placedWidgets, {
+              sourceUrl: url,
+              autoRouteIcons,
+              autoRouteDefaults
+            });
+            return { ok: true, count: placedWidgets.length };
+          }
+        });
+      } catch (err) {
+        if (customWidgetsLibraryStatus) {
+          customWidgetsLibraryStatus.textContent = "❌ " + (err?.message || "Failed to open Widget Examples.");
+        }
+      }
+    });
+  }
+
   if (customWidgetToggleUrlBtn && customWidgetUrlImportBox) {
     customWidgetToggleUrlBtn.addEventListener("click", () => {
       const isNowHidden = customWidgetUrlImportBox.classList.toggle("hidden");

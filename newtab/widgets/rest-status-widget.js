@@ -299,16 +299,25 @@ export async function hasHostPermissionForUrl(rawUrl) {
   }
 }
 
-export async function requestRestEndpointPermission(rawUrl) {
-  const pattern = getOriginPermissionPattern(rawUrl);
-  if (!pattern) return false;
-  if (typeof chrome === "undefined" || !chrome.permissions?.request) return true;
+export async function requestRestEndpointsPermissions(rawUrls = []) {
+  const patterns = Array.from(new Set(
+    (Array.isArray(rawUrls) ? rawUrls : [rawUrls])
+      .map(url => getOriginPermissionPattern(url))
+      .filter(Boolean)
+  ));
+  if (patterns.length === 0) return false;
+  const permApi = typeof browser !== "undefined" ? browser?.permissions : chrome?.permissions;
+  if (!permApi?.request) return true;
   try {
-    if (await hasHostPermissionForUrl(rawUrl)) return true;
-    return await chrome.permissions.request({ origins: [pattern] });
+    // Request all origins in one synchronous call so Firefox preserves the user gesture.
+    return await permApi.request({ origins: patterns });
   } catch {
     return false;
   }
+}
+
+export async function requestRestEndpointPermission(rawUrl) {
+  return requestRestEndpointsPermissions([rawUrl]);
 }
 
 const REST_REQUEST_TIMEOUT_MS = 8000;
@@ -639,9 +648,11 @@ export function syncCustomRestStatusWidgetElements(customWidgets = []) {
     container.appendChild(itemsWrap);
     container.appendChild(createRefreshButton(async (e) => {
       e.stopPropagation();
+      // Request all member origins in one call before any await (Firefox user-gesture rule).
+      const ok = await requestRestEndpointsPermissions(grp.members.map(m => m.endpointUrl));
+      if (!ok) return;
       for (const member of grp.members) {
-        const ok = await requestRestEndpointPermission(member.endpointUrl);
-        if (ok) void pollRestStatusWidget(member, { force: true });
+        void pollRestStatusWidget(member, { force: true });
       }
     }));
 

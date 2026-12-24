@@ -1,7 +1,7 @@
 import { t } from "../i18n.js";
 import { isAllowedThemeUrl } from "../color-utils.js";
 import { createCustomWidgetIconElement } from "./shared.js";
-import { requestRestEndpointPermission, hasHostPermissionForUrl } from "./rest-status-widget.js";
+import { requestRestEndpointPermission, requestRestEndpointsPermissions, hasHostPermissionForUrl } from "./rest-status-widget.js";
 import { openModal, closeModal, isTopmostOpenModal } from "../modal-drag.js";
 
 const RSS_CACHE_KEY = "myspeeddial-rss-cache";
@@ -1046,9 +1046,10 @@ export async function openRssFeedModal(groupEntry, barEl = null) {
     if (refreshBtn) refreshBtn.disabled = true;
     if (triggerBtn && triggerBtn !== refreshBtn) triggerBtn.disabled = true;
     try {
+      // Request all feed origins in one call before any await/queue (Firefox user-gesture rule).
+      await requestRestEndpointsPermissions(groupEntry.members.map(w => w.feedUrl));
       await enqueueRssCacheTask(async () => {
         for (const w of groupEntry.members) {
-          await requestRssFeedPermission(w.feedUrl);
           const res = await fetchRssFeedWidget(w);
           rssCacheByWidget[w.id] = {
             fetchedAt: Date.now(),

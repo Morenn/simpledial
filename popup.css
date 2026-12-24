@@ -19,7 +19,10 @@ body.popup-body {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--bg2);
   box-sizing: border-box;
 }
 

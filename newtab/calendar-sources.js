@@ -167,8 +167,22 @@ export async function resolveCalendarSourceUrl(source) {
 export async function requestCalendarSourcePermission(rawUrl) {
   const url = normalizeCalendarSourceUrl(rawUrl);
   if (!url) return false;
-  const { requestRestEndpointPermission } = await import("./widgets/rest-status-widget.js");
-  return requestRestEndpointPermission(url);
+  let pattern = "";
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+    pattern = `${parsed.protocol}//${parsed.hostname}/*`;
+  } catch {
+    return false;
+  }
+  const permApi = typeof browser !== "undefined" ? browser?.permissions : chrome?.permissions;
+  if (!permApi?.request) return true;
+  try {
+    // Call request() directly without a preceding await/import so Firefox preserves the user gesture.
+    return await permApi.request({ origins: [pattern] });
+  } catch {
+    return false;
+  }
 }
 
 export async function readCalendarCacheMap() {
