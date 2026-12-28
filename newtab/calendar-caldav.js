@@ -358,16 +358,31 @@ export function syncNotesRemindersToCaldav() {
         headers["If-None-Match"] = "*";
       }
 
+      const body = serializeIcsEvent(item);
       const controller = new AbortController();
       const timerId = setTimeout(() => controller.abort(), CALDAV_TIMEOUT_MS);
       try {
-        const res = await fetch(href, {
+        let res = await fetch(href, {
           method: "PUT",
           headers,
-          body: serializeIcsEvent(item),
+          body,
           credentials: "omit",
           signal: controller.signal,
         });
+        // Recover from HTTP 412 when pushedNotes cache was empty/locked and the resource already exists.
+        if (res.status === 412 && !prev?.etag) {
+          const retryHeaders = {
+            ...authHeaders,
+            "Content-Type": "text/calendar; charset=utf-8",
+          };
+          res = await fetch(href, {
+            method: "PUT",
+            headers: retryHeaders,
+            body,
+            credentials: "omit",
+            signal: controller.signal,
+          });
+        }
         if (res.ok || res.status === 201 || res.status === 204) {
           pushedMap[uid] = {
             href,

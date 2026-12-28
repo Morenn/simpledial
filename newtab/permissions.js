@@ -24,7 +24,7 @@ function normalizeOriginPatterns(rawUrls) {
   for (const item of list) {
     if (typeof item !== "string" || !item.trim()) continue;
     const trimmed = item.trim();
-    if (trimmed === "*://*/*" || (trimmed.endsWith("/*") && /^https?:\/\//.test(trimmed))) {
+    if (trimmed === "*://*/*") {
       patterns.add(trimmed);
       continue;
     }

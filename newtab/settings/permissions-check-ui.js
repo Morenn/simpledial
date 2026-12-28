@@ -9,7 +9,7 @@ import {
   requestPermissions
 } from "../permissions.js";
 import { openModal, closeModal, isTopmostOpenModal } from "../modal-drag.js";
-import { resolveCalendarSourceUrl } from "../calendar-sources.js";
+import { normalizeCalendarSourceUrl, resolveCalendarSourceUrl } from "../calendar-sources.js";
 import { getSyncFetchUrl } from "../sync-http.js";
 import { getWeatherProviderEndpointUrl } from "../widgets/weather-widget.js";
 
@@ -55,7 +55,10 @@ async function collectPermissionRequirements() {
       continue;
     }
     if (src.url) {
-      addOriginRequirement(byOrigin, src.url, t("permFeatureCalendar") || "Calendar");
+      const normalizedCalUrl = normalizeCalendarSourceUrl(src.url);
+      if (normalizedCalUrl) {
+        addOriginRequirement(byOrigin, normalizedCalUrl, t("permFeatureCalendar") || "Calendar");
+      }
     }
   }
 
@@ -109,6 +112,13 @@ async function collectPermissionRequirements() {
       kind: "permission",
       name: "tabs",
       features: new Set([t("permFeatureTabs") || "Tab Collections / Save Tab"])
+    });
+  }
+  if (config?.advanced?.experimentalBackgroundWorker) {
+    named.set("alarms", {
+      kind: "permission",
+      name: "alarms",
+      features: new Set([t("experimentalBackgroundWorker") || "Background Worker"])
     });
   }
 

@@ -82,8 +82,9 @@ export async function maybeOpenAuthRedirectTab(redirectUrl) {
   }
 
   try {
-    const winRef = window.open(redirectUrl, '_blank', 'noopener,noreferrer');
-    return !!winRef;
+    // Per HTML spec, window.open() with 'noopener' always returns null even on success.
+    window.open(redirectUrl, '_blank', 'noopener,noreferrer');
+    return true;
   } catch (e) {
     console.warn('Unable to open auth redirect in browser tab via window.open', e);
     return false;
