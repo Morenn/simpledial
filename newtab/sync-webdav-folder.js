@@ -227,15 +227,18 @@ const WEBDAV_EXTRA_SECTION_SPECS = {
     buildPayload: (cfg) => buildWidgetsExtraPayload(cfg),
     applyRemote: (cfg, remoteData) => {
       if (remoteData && typeof remoteData === "object") {
-        const localById = new Map(
+        const getWidgetOrigin = (rawUrl) => {
+          if (typeof rawUrl !== "string" || !rawUrl.trim()) return "";
+          try {
+            return new URL(rawUrl.trim()).origin;
+          } catch {
+            return "";
+          }
+        };
+        const localWidgetById = new Map(
           (cfg.appearance?.customWidgets || [])
-            .filter(w => w?.id && w?.authHeaderValue)
-            .map(w => [w.id, w.authHeaderValue])
-        );
-        const localApiKeyById = new Map(
-          (cfg.appearance?.customWidgets || [])
-            .filter(w => w?.id && w?.apiKey)
-            .map(w => [w.id, w.apiKey])
+            .filter(w => w?.id)
+            .map(w => [w.id, w])
         );
         const localDisabledIds = new Set(
           (cfg.appearance?.customWidgets || [])
@@ -248,11 +251,20 @@ const WEBDAV_EXTRA_SECTION_SPECS = {
             if (!w || typeof w !== "object") return w;
             const { disabled: _remoteDisabled, ...restWidget } = w;
             const nextWidget = { ...restWidget };
-            if ("authHeaderValue" in w || (w.id && localById.has(w.id))) {
-              nextWidget.authHeaderValue = w.id && localById.has(w.id) ? localById.get(w.id) : "";
+            const localMatch = w.id ? localWidgetById.get(w.id) : null;
+            const hasLocalAuth = Boolean(localMatch?.authHeaderValue);
+            const hasLocalApiKey = Boolean(localMatch?.apiKey);
+            // Only reattach local secrets when the remote widget still targets the same origin/provider.
+            const sameEndpointOrigin = hasLocalAuth
+              && getWidgetOrigin(localMatch.endpointUrl) !== ""
+              && getWidgetOrigin(localMatch.endpointUrl) === getWidgetOrigin(w.endpointUrl);
+            const sameWeatherProvider = hasLocalApiKey
+              && (localMatch.provider || "open-meteo") === (w.provider || "open-meteo");
+            if ("authHeaderValue" in w || hasLocalAuth) {
+              nextWidget.authHeaderValue = sameEndpointOrigin ? localMatch.authHeaderValue : "";
             }
-            if ("apiKey" in w || (w.id && localApiKeyById.has(w.id))) {
-              nextWidget.apiKey = w.id && localApiKeyById.has(w.id) ? localApiKeyById.get(w.id) : "";
+            if ("apiKey" in w || hasLocalApiKey) {
+              nextWidget.apiKey = sameWeatherProvider ? localMatch.apiKey : "";
             }
             if (w.id && localDisabledIds.has(w.id)) {
               nextWidget.disabled = true;

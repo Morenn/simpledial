@@ -125,6 +125,7 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
 
   try {
     const response = await fetch(url, {
+      credentials: "omit",
       ...options,
       signal: controller.signal
     });

@@ -58,40 +58,43 @@ export function sanitizeSvgMarkup(svgText) {
     try {
       const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
       const root = doc?.documentElement;
-      if (root && !doc.querySelector("parsererror") && root.tagName.toLowerCase() === "svg") {
-        const blockedTags = ["script", "foreignObject", "iframe", "object", "embed", "applet", "meta", "link"];
-        for (const tag of blockedTags) {
-          doc.querySelectorAll(tag).forEach(node => node.remove());
-        }
-        const allNodes = [root, ...root.querySelectorAll("*")];
-        for (const el of allNodes) {
-          for (const attr of Array.from(el.attributes || [])) {
-            const name = attr.name.toLowerCase();
-            const val = String(attr.value || "").trim();
-            if (name.startsWith("on")) {
-              el.removeAttribute(attr.name);
-              continue;
-            }
-            if ((name === "href" || name === "xlink:href" || name === "src" || name === "action" || name === "formaction")
-              && /^(?:javascript:|vbscript:|data:(?!image\/(?:png|jpeg|jpg|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)))/i.test(val)) {
-              el.removeAttribute(attr.name);
-            }
+      if (!root || doc.querySelector("parsererror") || root.tagName.toLowerCase() !== "svg") {
+        return "";
+      }
+      const blockedTags = [
+        "script", "foreignObject", "iframe", "object", "embed", "applet",
+        "meta", "link", "style", "use", "image",
+        "animate", "set", "animateTransform", "animateMotion", "feImage"
+      ];
+      for (const tag of blockedTags) {
+        doc.querySelectorAll(tag).forEach(node => node.remove());
+      }
+      const allNodes = [root, ...root.querySelectorAll("*")];
+      for (const el of allNodes) {
+        for (const attr of Array.from(el.attributes || [])) {
+          const name = attr.name.toLowerCase();
+          const val = String(attr.value || "").trim();
+          if (name.startsWith("on") || name === "style") {
+            el.removeAttribute(attr.name);
+            continue;
+          }
+          if ((name === "href" || name === "xlink:href" || name === "src" || name === "action" || name === "formaction")
+            && /^(?:javascript:|vbscript:|data:(?!image\/(?:png|jpeg|jpg|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)))/i.test(val)) {
+            el.removeAttribute(attr.name);
           }
         }
-        cleaned = new XMLSerializer().serializeToString(root);
       }
+      cleaned = new XMLSerializer().serializeToString(root);
     } catch {
-      // Fall back to regex sanitization below
+      return "";
     }
   }
 
   cleaned = cleaned
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
-    .replace(/<script\b[^>]*\/?>/gi, "")
-    .replace(/<foreignObject\b[^>]*>[\s\S]*?<\/foreignObject>/gi, "")
-    .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi, "")
-    .replace(/\s+on[a-z0-9_-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/\s+(?:xlink:)?href\s*=\s*(?:"\s*(?:javascript:|vbscript:|data:text\/html)[^"]*"|'\s*(?:javascript:|vbscript:|data:text\/html)[^']*')/gi, "");
+    .replace(/<(script|foreignObject|iframe|object|embed|applet|style|animate|animateTransform|animateMotion|feImage)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<(script|foreignObject|iframe|object|embed|applet|meta|link|style|use|image|animate|set|animateTransform|animateMotion|feImage)\b[^>]*\/?>/gi, "")
+    .replace(/\s+(?:on[a-z0-9_-]+|style)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s+(?:xlink:)?(?:href|src|action|formaction)\s*=\s*(?:"\s*(?:javascript:|vbscript:|data:(?!image\/(?:png|jpeg|jpg|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)))[^"]*"|'\s*(?:javascript:|vbscript:|data:(?!image\/(?:png|jpeg|jpg|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)))[^']*'|\s*(?:javascript:|vbscript:|data:(?!image\/(?:png|jpeg|jpg|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)))[^\s>]+)/gi, "");
 
   return cleaned.trim();
 }
