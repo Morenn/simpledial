@@ -54,6 +54,8 @@ const WEBDAV_EXTRA_PARTS = [
   { key: "background", checkbox: syncWebdavBackground, modeSelect: syncWebdavBackgroundMode, syncField: "webdavSyncBackground", modeField: "webdavBackgroundMode", conflictBtn: document.getElementById("sync-webdav-background-conflict-btn"), labelKey: "syncWebdavBackgroundFile", fallbackLabel: "Background (background.json)" }
 ];
 
+const SYNC_DECRYPT_FAILED = Symbol("SYNC_DECRYPT_FAILED");
+
 async function resolveEffectiveSyncPassword(config, rawPassword) {
   if (rawPassword) return rawPassword;
   const hasEncryptedSync = typeof config?.sync?.enc === "string" && Boolean(config.sync.enc);
@@ -76,6 +78,9 @@ async function resolveEffectiveSyncPassword(config, rawPassword) {
     } catch {
       return "";
     }
+  }
+  if (existingRes.error === "DECRYPT_FAILED") {
+    return SYNC_DECRYPT_FAILED;
   }
   return existingRes.locked ? null : "";
 }
@@ -672,6 +677,10 @@ export function initSyncSettings({ persistSettings }) {
       const targetServerUrl = syncType && syncType.value === "browser" ? "" : (syncUrl?.value || "");
       const formUsername = syncUsername ? syncUsername.value.trim() : "";
       const formPassword = await resolveEffectiveSyncPassword(config, syncPassword ? syncPassword.value : "");
+      if (formPassword === SYNC_DECRYPT_FAILED) {
+        if (syncStatus) syncStatus.textContent = "❌ " + (t("syncCredentialsDecryptFailed") || "Failed to decrypt saved sync credentials.");
+        return;
+      }
       if (formPassword === null) {
         if (syncStatus) syncStatus.textContent = "🔒 " + (t("securityStatusLocked") || "Vault locked");
         return;
@@ -777,6 +786,16 @@ export function initSyncSettings({ persistSettings }) {
         if (syncTestStatus) syncTestStatus.textContent = "❌ " + t("permissionDenied");
         return;
       }
+      // Clear a previous missing-permission pause once host permission is granted again.
+      try {
+        const currentCfg = await loadConfig();
+        if (currentCfg?.sync?.pausedReason === "host-permission-required") {
+          clearSyncPauseState(currentCfg);
+          await saveConfig(currentCfg);
+        }
+      } catch {
+        // non-fatal
+      }
 
       if (syncTestStatus) syncTestStatus.textContent = "🔍 " + t("testingConnection");
       syncTest.disabled = true;
@@ -787,6 +806,10 @@ export function initSyncSettings({ persistSettings }) {
         const effectivePassword = useBasic
           ? await resolveEffectiveSyncPassword(await loadConfig(), syncPassword ? syncPassword.value : "")
           : "";
+        if (effectivePassword === SYNC_DECRYPT_FAILED) {
+          if (syncTestStatus) syncTestStatus.textContent = "❌ " + (t("syncCredentialsDecryptFailed") || "Failed to decrypt saved sync credentials.");
+          return;
+        }
         if (effectivePassword === null) {
           if (syncTestStatus) syncTestStatus.textContent = "🔒 " + (t("securityStatusLocked") || "Vault locked");
           return;

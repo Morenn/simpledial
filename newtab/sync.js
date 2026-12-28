@@ -766,6 +766,7 @@ export async function syncWriteUnlocked(sourceState = state, options = {}) {
   if (!readResult.ok) {
     state.groups = previousGroups;
     state.tags = previousTags;
+    setLastSyncErrorReason(readResult.reason || 'sync-failed');
     await recordSyncResultForPause(config, readResult);
     return false;
   }
@@ -787,6 +788,7 @@ export async function syncWriteUnlocked(sourceState = state, options = {}) {
   if (!result.ok) {
     state.groups = previousGroups;
     state.tags = previousTags;
+    setLastSyncErrorReason(result.reason || 'sync-failed');
   }
   await recordSyncResultForPause(config, result);
   return result.ok;
