@@ -317,7 +317,7 @@ export async function fetchAndEvaluateRestWidget(widget) {
         detail: secret.error === "DECRYPT_FAILED"
           ? (t("vaultDecryptFailed") || "Failed to decrypt token")
           : (t("vaultLockedClickToUnlock") || "Vault locked — click badge to unlock"),
-        vaultLocked: true
+        vaultLocked: secret.error !== "DECRYPT_FAILED"
       };
     }
     headers[widget.authHeaderName] = secret.value;
@@ -621,9 +621,9 @@ export function syncCustomRestStatusWidgetElements(customWidgets = []) {
     container.appendChild(itemsWrap);
     container.appendChild(createRefreshButton(async (e) => {
       e.stopPropagation();
-      // Request all member origins in one call before any await (Firefox user-gesture rule).
-      const ok = await requestRestEndpointsPermissions(grp.members.map(m => m.endpointUrl));
-      if (!ok) return;
+      // Request all member origins in one call before any await (Firefox user-gesture rule),
+      // then still poll every member so already-permitted origins refresh even if one is denied.
+      await requestRestEndpointsPermissions(grp.members.map(m => m.endpointUrl));
       for (const member of grp.members) {
         void pollRestStatusWidget(member, { force: true });
       }

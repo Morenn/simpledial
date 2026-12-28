@@ -265,7 +265,7 @@ async function fetchOpenWeatherMap(widget) {
         error: secret.error === "DECRYPT_FAILED"
           ? (t("vaultDecryptFailed") || "Failed to decrypt API key")
           : (t("vaultLockedClickToUnlock") || "Vault locked"),
-        vaultLocked: true
+        vaultLocked: secret.error !== "DECRYPT_FAILED"
       };
     }
     apiKey = typeof secret.value === "string" ? secret.value.trim() : "";
@@ -678,7 +678,7 @@ export async function pollAllWeatherWidgets({ force = false } = {}) {
       .map(w => ({ w, locKey: getWeatherLocKey(w), cache: weatherCacheByWidget[w.id] }))
       .filter(({ w, locKey, cache }) => {
         const refreshMs = normalizeWeatherRefreshMinutes(w.refreshMinutes) * 60 * 1000;
-        return force || !cache?.fetchedAt || cache?.locKey !== locKey || (cache.vaultLocked && isVaultUnlocked()) || (now - cache.fetchedAt) >= refreshMs;
+        return force || !cache?.fetchedAt || cache?.locKey !== locKey || cache?.error === "Permission required" || (cache.vaultLocked && isVaultUnlocked()) || (now - cache.fetchedAt) >= refreshMs;
       });
 
     let changed = false;

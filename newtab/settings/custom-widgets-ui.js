@@ -4007,7 +4007,7 @@ export function initCustomWidgetsSettings() {
         const mGroupKey = typeof m?.groupName === "string" ? m.groupName.trim().toLowerCase() : "";
         if (!mGroupKey) continue;
         const mType = m?.type || "custom-search";
-        if (movedGroupKeys.has(`${mType}:${mGroupKey}`)) {
+        if (movedGroupKeys.has(`${mType}:${mGroupKey}`) && !m?.lockSourceUpdates) {
           existing[i] = { ...m, space: explicitSpace, lastActiveSpace: explicitSpace };
         }
       }

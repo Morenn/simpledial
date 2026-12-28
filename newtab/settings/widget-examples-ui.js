@@ -517,7 +517,7 @@ async function loadAndRenderExamples({ force = false } = {}) {
       );
     }
   } catch (err) {
-    cachedIndexEntries = [];
+    cachedIndexEntries = null;
     setStatus(
       (t("widgetExamplesLoadError") || "Could not load index.json ({error}). You can still browse them on GitHub.")
         .replace("{error}", err?.message || "network error"),

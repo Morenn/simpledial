@@ -1185,7 +1185,7 @@ export function pollAllRssFeedWidgets({ force = false, customWidgets = null } = 
     const staleWidgets = rssWidgets.filter(w => {
       const cache = rssCacheByWidget[w.id];
       const refreshMs = normalizeRssRefreshMinutes(w.refreshMinutes) * 60 * 1000;
-      return force || !cache?.fetchedAt || (now - cache.fetchedAt) >= refreshMs;
+      return force || !cache?.fetchedAt || cache?.error === "Permission required" || (now - cache.fetchedAt) >= refreshMs;
     });
 
     let anyUpdated = false;
