@@ -16,7 +16,6 @@ import {
   downscaleBackgroundImage,
   isAllowedThemeUrl,
   isAllowedBackgroundImage,
-  escapeCssUrl,
   getCustomThemeUrlCache
 } from "../theme.js";
 import { normalizeWidgetOrder } from "../custom-widgets.js";

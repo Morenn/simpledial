@@ -121,18 +121,24 @@ async function renderSaveTabSection(sectionEl, config, onClose) {
   form.className = "popup-save-tab-form";
 
   const titleInput = document.createElement("input");
+  titleInput.id = "popup-save-tab-title";
+  titleInput.name = "title";
   titleInput.type = "text";
   titleInput.className = "popup-save-tab-input";
   titleInput.placeholder = t("bookmarkTitle") || "Title";
   titleInput.value = activeTab?.title || "";
 
   const urlInput = document.createElement("input");
+  urlInput.id = "popup-save-tab-url";
+  urlInput.name = "url";
   urlInput.type = "url";
   urlInput.className = "popup-save-tab-input";
   urlInput.placeholder = t("bookmarkUrl") || "URL";
   urlInput.value = activeTab?.url || "";
 
   const groupSelect = document.createElement("select");
+  groupSelect.id = "popup-save-tab-group";
+  groupSelect.name = "group";
   groupSelect.className = "popup-save-tab-select";
   for (const g of activeGroups) {
     const opt = document.createElement("option");
@@ -146,6 +152,8 @@ async function renderSaveTabSection(sectionEl, config, onClose) {
   groupSelect.value = preferredGroupId;
 
   const sectionSelect = document.createElement("select");
+  sectionSelect.id = "popup-save-tab-section";
+  sectionSelect.name = "section";
   sectionSelect.className = "popup-save-tab-select";
 
   const populateSections = () => {
@@ -249,6 +257,8 @@ async function renderCreateCollectionSection(sectionEl, config, onCreated, onClo
   warningEl.textContent = "⚠️ " + (t("collectionsHttpOnlyWarning") || "Only http:// and https:// tabs will be stored (internal browser pages are skipped).");
 
   const nameInput = document.createElement("input");
+  nameInput.id = "popup-create-collection-name";
+  nameInput.name = "collection-name";
   nameInput.type = "text";
   nameInput.className = "popup-save-tab-input";
   nameInput.maxLength = MAX_COLLECTION_NAME_LENGTH;
@@ -257,6 +267,8 @@ async function renderCreateCollectionSection(sectionEl, config, onCreated, onClo
   const allWinRow = document.createElement("label");
   allWinRow.className = "checkbox-row";
   const allWinCb = document.createElement("input");
+  allWinCb.id = "popup-create-collection-all-windows";
+  allWinCb.name = "all-windows";
   allWinCb.type = "checkbox";
   const allWinSpan = document.createElement("span");
   allWinSpan.textContent = t("collectionsAllWindows") || "All windows";
@@ -803,6 +815,7 @@ function renderNotesSection(sectionEl, notesWidgets, notesByWidgetId, onNotesMut
           label.className = `popup-notes-todo${todo.done ? " is-done" : ""}`;
           const cb = document.createElement("input");
           cb.type = "checkbox";
+          cb.name = `todo-${entry.id}-${todo.id}`;
           cb.checked = !!todo.done;
           cb.addEventListener("change", async () => {
             const store = await loadNotesStore();
@@ -880,6 +893,8 @@ function renderManageSection(sectionEl, config, onChanged, onClose) {
     const row = document.createElement("label");
     row.className = "popup-manage-row";
     const cb = document.createElement("input");
+    cb.id = "popup-manage-collections";
+    cb.name = "popup-show-collections";
     cb.type = "checkbox";
     cb.checked = config?.appearance?.popupShowCollections !== false;
     cb.addEventListener("change", async () => {
@@ -903,6 +918,7 @@ function renderManageSection(sectionEl, config, onChanged, onClose) {
     row.className = "popup-manage-row";
     const cb = document.createElement("input");
     cb.type = "checkbox";
+    cb.name = `popup-widget-${item.key || item.memberIds?.[0] || item.label}`;
     cb.checked = item.checked;
     cb.addEventListener("change", async () => {
       const idSet = new Set(item.memberIds);

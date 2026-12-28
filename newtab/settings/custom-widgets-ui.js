@@ -460,6 +460,7 @@ export function initCustomWidgetsSettings() {
 
       const toggle = document.createElement("input");
       toggle.type = "checkbox";
+      toggle.name = `calendar-source-enabled-${source.id}`;
       toggle.checked = source.enabled !== false;
       toggle.title = t("enable") || "Enable";
       toggle.addEventListener("change", async () => {

@@ -694,7 +694,7 @@ function ensureRssModalElement() {
       </div>
       <div class="rss-modal-tabs hidden"></div>
       <div class="rss-modal-search">
-        <input type="text" class="rss-modal-search-input" autocomplete="off" spellcheck="false" />
+        <input type="text" id="rss-modal-search-input" name="rss-modal-search" class="rss-modal-search-input" autocomplete="off" spellcheck="false" />
         <button type="button" class="icon-btn rss-modal-search-clear hidden" aria-label="Clear">✕</button>
         <button type="button" class="icon-btn rss-unread-filter-btn"></button>
       </div>
