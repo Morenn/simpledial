@@ -1,5 +1,5 @@
 import { state, saveState, generateId, loadState, STORAGE_KEY, THEME_KEY, ACTIVE_GROUP_KEY, SYSTEM_TAGS_KEY, applyStateFromStorageChange, applySystemTagsFromStorageChange } from "./state.js";
-import { loadTheme, applyCachedThemeMode, applySideSpaces, BACKGROUND_IMAGE_CACHE_KEY, CUSTOM_THEME_CSS_CACHE_KEY, CUSTOM_THEME_URL_CACHE_KEY } from "./theme.js";
+import { loadTheme, applyCachedThemeMode, applySideSpaces, CUSTOM_THEME_CSS_CACHE_KEY, CUSTOM_THEME_URL_CACHE_KEY } from "./theme.js";
 import { render, updateFooter, getSyncErrorLabel, isShowDeletedEnabled, bindShowDeletedToggleListener } from "./render.js";
 import { refreshBookmarkIconsIfNeeded } from "./bookmarks.js";
 import { loadConfig, updateDebugLoggingFlags, logDebug, CONFIG_STORAGE_KEY } from "./config.js";
@@ -521,7 +521,6 @@ export function updateShowDeletedButtonAppearance() {
     SYSTEM_TAGS_KEY,
     ACTIVE_GROUP_KEY,
     THEME_KEY,
-    BACKGROUND_IMAGE_CACHE_KEY,
     CUSTOM_THEME_CSS_CACHE_KEY,
     CUSTOM_THEME_URL_CACHE_KEY
   ]);

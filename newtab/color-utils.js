@@ -707,7 +707,7 @@ export function applyCachedIconImageSrc(imgEl, iconUrl) {
     imgEl.src = cached;
     return;
   }
-  if (isHttpIconUrl(iconUrl) && (isUrlHostExcludedFromIconRefresh(iconUrl) || isIconUrlExcluded(iconUrl))) {
+  if (isHttpIconUrl(iconUrl) && (isUrlHostExcludedFromIconRefresh(iconUrl) || isIconUrlExcluded(iconUrl) || isIconUrlInCooldown(iconUrl))) {
     delete imgEl.dataset.pendingRemoteIcon;
     queueMicrotask(() => {
       if (imgEl.isConnected) {

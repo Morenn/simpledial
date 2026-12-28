@@ -50,7 +50,6 @@ const bgImageUrlStatus = document.getElementById("bg-image-url-status");
 const bgSizeSelect = document.getElementById("bg-size-select");
 const bgDimSlider = document.getElementById("bg-dim-slider");
 const bgDimValue = document.getElementById("bg-dim-value");
-const bgPreview = document.getElementById("bg-preview");
 const bgRemoveBtn = document.getElementById("bg-remove-btn");
 const resetAppearanceBtn = document.getElementById("reset-appearance-btn");
 const tileOpacitySlider = document.getElementById("tile-opacity-slider");
@@ -78,65 +77,6 @@ const massDisableColorFromIconBtn = document.getElementById("mass-disable-color-
 const massColorFromIconStatus = document.getElementById("mass-color-from-icon-status");
 
 const SEASONAL_BACKGROUND_THEMES = new Set(["spring", "summer", "autumn", "winter"]);
-
-let bgPreviewGeneration = 0;
-
-async function createDownscaledPreviewUrl(dataUrl, maxWidth = 240, maxHeight = 135) {
-  if (!dataUrl || typeof createImageBitmap !== "function" || typeof fetch !== "function" || typeof document === "undefined") {
-    return dataUrl;
-  }
-  try {
-    const res = await fetch(dataUrl);
-    const blob = await res.blob();
-    const srcBitmap = await createImageBitmap(blob);
-    try {
-      const scale = Math.min(1, maxWidth / srcBitmap.width, maxHeight / srcBitmap.height);
-      if (scale >= 1) return dataUrl;
-      const targetW = Math.max(1, Math.round(srcBitmap.width * scale));
-      const targetH = Math.max(1, Math.round(srcBitmap.height * scale));
-      const canvas = document.createElement("canvas");
-      canvas.width = targetW;
-      canvas.height = targetH;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return dataUrl;
-      let resized = null;
-      try {
-        resized = await createImageBitmap(blob, { resizeWidth: targetW, resizeHeight: targetH, resizeQuality: "medium" });
-        ctx.drawImage(resized, 0, 0, targetW, targetH);
-      } catch {
-        ctx.drawImage(srcBitmap, 0, 0, targetW, targetH);
-      } finally {
-        if (resized && resized !== srcBitmap) resized.close?.();
-      }
-      const webp = canvas.toDataURL("image/webp", 0.7);
-      return webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", 0.7);
-    } finally {
-      srcBitmap.close?.();
-    }
-  } catch {
-    return dataUrl;
-  }
-}
-
-export function setBgPreviewImage(dataUrl) {
-  if (!bgPreview) return;
-  const gen = ++bgPreviewGeneration;
-  if (!dataUrl || !isAllowedBackgroundImage(dataUrl)) {
-    bgPreview.style.backgroundImage = "";
-    bgPreview.style.display = "none";
-    return;
-  }
-  void createDownscaledPreviewUrl(dataUrl).then(previewUrl => {
-    if (gen !== bgPreviewGeneration || !bgPreview) return;
-    if (!isAllowedBackgroundImage(previewUrl)) {
-      bgPreview.style.backgroundImage = "";
-      bgPreview.style.display = "none";
-      return;
-    }
-    bgPreview.style.backgroundImage = `url('${escapeCssUrl(previewUrl)}')`;
-    bgPreview.style.display = "block";
-  });
-}
 
 export { updateShowDeletedButtonAppearance };
 
@@ -343,8 +283,6 @@ export function syncAppearanceControlsFromDraft(draft) {
   }
   window.renderWidgetOrderList?.(draft);
 
-  setBgPreviewImage(draft.backgroundImage || null);
-
   if (bgImageInput) bgImageInput.value = "";
   if (bgImageUrlInput) bgImageUrlInput.value = draft.backgroundImageUrl || "";
   setBackgroundUrlStatusMessage("");
@@ -403,7 +341,6 @@ export function populateAppearanceSettings(config) {
     bgImageUrlInput.value = config.appearance?.backgroundImageUrl || "";
   }
   setBackgroundUrlStatusMessage("");
-  setBgPreviewImage(config.appearance?.backgroundImage || null);
 
   if (tileOpacitySlider) {
     const opacityPercent = Math.round((config.appearance?.tileOpacity ?? 1) * 100);
@@ -654,8 +591,6 @@ async function applyBackgroundFromUrlInput() {
     bgImageUrlInput.value = url;
     if (bgImageInput) bgImageInput.value = "";
 
-    setBgPreviewImage(dataUrl);
-
     await applyBackground({ appearance: { ...draft } });
     setBackgroundUrlStatusMessage("✅");
     markSettingsDirty();
@@ -760,8 +695,6 @@ export function initAppearanceSettings() {
         if (bgImageUrlInput) bgImageUrlInput.value = "";
         setBackgroundUrlStatusMessage("");
 
-        setBgPreviewImage(base64Data);
-
         await applyBackground({ appearance: { ...draft } });
         markSettingsDirty();
       } catch (error) {
@@ -798,7 +731,6 @@ export function initAppearanceSettings() {
       draft.backgroundImage = null;
       draft.backgroundImageUrl = "";
 
-      setBgPreviewImage(null);
       if (bgImageInput) bgImageInput.value = "";
       if (bgImageUrlInput) bgImageUrlInput.value = "";
       setBackgroundUrlStatusMessage("");

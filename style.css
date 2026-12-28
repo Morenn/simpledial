@@ -937,19 +937,6 @@ body.is-dragging-bookmark #bookmarks-grid {
   white-space: nowrap;
 }
 
-.bg-preview {
-  width: 48px;
-  height: 28px;
-  flex-shrink: 0;
-  background: var(--bg3);
-  border-radius: 4px;
-  margin-bottom: 0;
-  border: 1px solid var(--border);
-  display: none;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
 
 .bg-remove-btn {
   flex: 0 0 auto;
