@@ -529,6 +529,7 @@ async function loadAndRenderExamples({ force = false } = {}) {
 
 export async function openWidgetExamplesModal({ onImport } = {}) {
   activeOnImport = typeof onImport === "function" ? onImport : null;
+  selectedTargetSpace = "default";
   const modal = ensureModalDom();
   openModal(modal);
   modal.querySelector("#widget-examples-search")?.focus({ preventScroll: true });

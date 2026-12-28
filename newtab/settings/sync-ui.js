@@ -790,7 +790,7 @@ export function initSyncSettings({ persistSettings }) {
       try {
         const currentCfg = await loadConfig();
         if (currentCfg?.sync?.pausedReason === "host-permission-required") {
-          clearSyncPauseState(currentCfg);
+          await clearSyncPauseState(currentCfg);
           await saveConfig(currentCfg);
         }
       } catch {

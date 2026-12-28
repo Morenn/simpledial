@@ -332,7 +332,7 @@ export async function readResponseTextWithLimit(response, maxBytes = MAX_ICS_BYT
   }
 
   const text = await response.text();
-  if (text.length > maxBytes) {
+  if (new TextEncoder().encode(text).byteLength > maxBytes) {
     throw new Error(`Calendar feed exceeds ${Math.round(maxBytes / (1024 * 1024))} MB limit`);
   }
   return text;

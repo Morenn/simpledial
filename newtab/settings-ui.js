@@ -209,9 +209,10 @@ async function persistSettings(closeAfterSave = false) {
   applyHousekeeperToConfig(config);
   applyBackupToConfig(config);
 
-  const prevEncryptedCalIds = (Array.isArray(config?.appearance?.calendarSources) ? config.appearance.calendarSources : [])
-    .filter(s => s?.encryptCache && s.id)
-    .map(s => s.id)
+  const prevCalendarSources = Array.isArray(config?.appearance?.calendarSources) ? config.appearance.calendarSources : [];
+  const prevCalendarSig = prevCalendarSources
+    .filter(s => s?.id)
+    .map(s => `${s.id}:${s.encryptCache ? 1 : 0}`)
     .sort()
     .join(",");
 
@@ -255,12 +256,13 @@ async function persistSettings(closeAfterSave = false) {
   };
 
   await saveConfig(config);
-  const nextEncryptedCalIds = (Array.isArray(config?.appearance?.calendarSources) ? config.appearance.calendarSources : [])
-    .filter(s => s?.encryptCache && s.id)
-    .map(s => s.id)
+  const nextCalendarSources = Array.isArray(config?.appearance?.calendarSources) ? config.appearance.calendarSources : [];
+  const nextCalendarSig = nextCalendarSources
+    .filter(s => s?.id)
+    .map(s => `${s.id}:${s.encryptCache ? 1 : 0}`)
     .sort()
     .join(",");
-  if (nextEncryptedCalIds !== prevEncryptedCalIds) {
+  if (nextCalendarSig !== prevCalendarSig) {
     const { updateCalendarCacheMap } = await import("./calendar-sources.js");
     await updateCalendarCacheMap(() => true);
   }

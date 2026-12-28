@@ -30,11 +30,11 @@ function decodeXmlEntities(text) {
   return text
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
       const cp = parseInt(hex, 16);
-      return Number.isFinite(cp) ? String.fromCodePoint(cp) : _;
+      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : _;
     })
     .replace(/&#([0-9]+);/g, (_, dec) => {
       const cp = parseInt(dec, 10);
-      return Number.isFinite(cp) ? String.fromCodePoint(cp) : _;
+      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : _;
     })
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
@@ -160,6 +160,10 @@ export async function deleteCaldavCredentials(sourceId) {
   const next = { ...secretsMap };
   delete next[sourceId];
   await chrome.storage.local.set({ [CALDAV_SECRETS_KEY]: next });
+}
+
+function normalizeCaldavEtagForIfMatch(etag) {
+  return String(etag || "").trim().replace(/^W\//i, "").replace(/-gzip(?="?$)/i, "");
 }
 
 function buildCaldavResourceUrl(collectionUrl, uid) {
@@ -339,7 +343,7 @@ export function syncNotesRemindersToCaldav() {
     const noteEvents = extractNotesCalendarEvents(notesStored?.[NOTES_STORAGE_KEY], Date.now());
     const desiredByUid = new Map();
     for (const ev of noteEvents) {
-      const uid = `simpledial-note-${ev.todoId || ev.startMs}`;
+      const uid = `simpledial-note-${ev.todoId || `${ev.entryId || ""}-${ev.startMs}`}`;
       const hash = `${ev.title}|${ev.startMs}|${ev.done ? 1 : 0}`;
       desiredByUid.set(uid, {
         uid,
@@ -368,7 +372,7 @@ export function syncNotesRemindersToCaldav() {
         "Content-Type": "text/calendar; charset=utf-8",
       };
       if (prev?.etag) {
-        headers["If-Match"] = prev.etag;
+        headers["If-Match"] = normalizeCaldavEtagForIfMatch(prev.etag);
       } else {
         headers["If-None-Match"] = "*";
       }
@@ -420,7 +424,7 @@ export function syncNotesRemindersToCaldav() {
         continue;
       }
       const headers = { ...authHeaders };
-      if (prev.etag) headers["If-Match"] = prev.etag;
+      if (prev.etag) headers["If-Match"] = normalizeCaldavEtagForIfMatch(prev.etag);
       const controller = new AbortController();
       const timerId = setTimeout(() => controller.abort(), CALDAV_TIMEOUT_MS);
       try {

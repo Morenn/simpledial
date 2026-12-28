@@ -67,6 +67,7 @@ export function validateAndBuildTabBookmark({ title = "", url = "", sectionId = 
 
 async function renderSaveTabSection(sectionEl, config, onClose) {
   if (!sectionEl) return;
+  sectionEl.dataset.closeToken = String(Number(sectionEl.dataset.closeToken || 0) + 1);
   sectionEl.innerHTML = "";
   const extApi = typeof browser !== "undefined" ? browser : chrome;
 
