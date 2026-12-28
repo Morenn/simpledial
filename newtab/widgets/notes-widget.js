@@ -264,16 +264,31 @@ function getNotesDataSync(widgetId) {
   return notesDataCache.get(widgetId);
 }
 
+function buildNotesReminderSignature(data) {
+  const parts = [];
+  for (const entry of data?.entries || []) {
+    for (const todo of entry?.todos || []) {
+      if (!todo?.remindAt) continue;
+      parts.push(`${entry.id || ""}|${entry.title || ""}|${todo.id || ""}|${todo.text || ""}|${todo.remindAt}|${todo.done ? 1 : 0}`);
+    }
+  }
+  return parts.join(";");
+}
+
 function updateNotesData(widgetId, updater) {
   const run = async () => {
     await ensureNotesStoreLoaded();
     const current = normalizeNotesWidgetData(getNotesDataSync(widgetId));
+    const prevReminderSig = buildNotesReminderSignature(current);
     const next = normalizeNotesWidgetData(updater(current));
+    const nextReminderSig = buildNotesReminderSignature(next);
     notesDataCache.set(widgetId, next);
     await persistNotesStore();
-    void import("../calendar-caldav.js")
-      .then((m) => m.syncNotesRemindersToCaldav())
-      .catch(() => {});
+    if (prevReminderSig !== nextReminderSig) {
+      void import("../calendar-caldav.js")
+        .then((m) => m.syncNotesRemindersToCaldav())
+        .catch(() => {});
+    }
     refreshNotesWidgetDom(widgetId);
     if (activeModalWidgetId === widgetId) {
       renderNotesModalContent(widgetId);

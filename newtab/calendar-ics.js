@@ -45,9 +45,12 @@ function parseContentLine(line) {
   return { name, params, value };
 }
 
-function getTimeZoneOffsetMs(utcMs, timeZone) {
-  try {
-    const fmt = new Intl.DateTimeFormat("en-US", {
+const tzFormatterCache = new Map();
+
+function getTimeZoneFormatter(timeZone) {
+  let fmt = tzFormatterCache.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-US", {
       timeZone,
       hour12: false,
       year: "numeric",
@@ -57,6 +60,14 @@ function getTimeZoneOffsetMs(utcMs, timeZone) {
       minute: "2-digit",
       second: "2-digit",
     });
+    tzFormatterCache.set(timeZone, fmt);
+  }
+  return fmt;
+}
+
+function getTimeZoneOffsetMs(utcMs, timeZone) {
+  try {
+    const fmt = getTimeZoneFormatter(timeZone);
     const parts = {};
     for (const part of fmt.formatToParts(new Date(utcMs))) {
       if (part.type !== "literal") {

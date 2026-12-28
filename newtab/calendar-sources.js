@@ -427,8 +427,10 @@ export async function fetchWebcalSource(
     const message = err?.name === "AbortError" ? "Request timed out" : (err?.message || "Fetch failed");
     if (cached) {
       await updateCalendarCacheMap((map) => {
-        map[source.id] = { ...(map[source.id] || cached), lastError: message };
-      });
+        const prev = map[source.id] || cached;
+        if (prev.lastError === message) return false;
+        map[source.id] = { ...prev, lastError: message };
+      }, source?.encryptCache ? { encryptSourceIds: [source.id] } : {});
     }
     return {
       ok: false,

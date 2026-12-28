@@ -177,9 +177,9 @@ export function getAvailableLanguages() {
 }
 
 // --- Initialize language system ---
-export async function initLanguage() {
+export async function initLanguage(preloadedConfig = null) {
   try {
-    const config = await loadConfig();
+    const config = preloadedConfig || await loadConfig();
     i18nHotReloadEnabled = !!config?.advanced?.i18nHotReload;
   } catch {
     i18nHotReloadEnabled = false;
@@ -216,9 +216,14 @@ export async function initLanguage() {
   useNative = false;
   document.documentElement.lang = currentLanguage;
 
-  // Keep english cached for stable fallback after first load.
+  // Keep english cached for stable fallback, deferred until idle so startup isn't slowed.
   if (currentLanguage !== 'en' && !languages.en) {
-    void loadLanguageFile('en');
+    const loadEn = () => { void loadLanguageFile('en'); };
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(loadEn, { timeout: 2500 });
+    } else {
+      setTimeout(loadEn, 1500);
+    }
   }
 }
 

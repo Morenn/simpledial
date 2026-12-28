@@ -283,7 +283,7 @@ export async function syncWriteDetailed(cfg = null, sourceGroups = null, sourceT
       if (prunedBeforeToWrite > 0) syncPayload.tombstonePrunedBefore = prunedBeforeToWrite;
       await chrome.storage.sync.set({ [CLOUD_STORAGE_KEY]: syncPayload });
       const verified = await chrome.storage.sync.get(CLOUD_STORAGE_KEY);
-      if (stableSerialize(verified[CLOUD_STORAGE_KEY]?.groups || []) !== stableSerialize(groupsToWrite)) {
+      if (!jsonValuesEqual(verified[CLOUD_STORAGE_KEY]?.groups || [], groupsToWrite)) {
         console.warn('syncWrite(browser): stored data changed during write; keeping local changes for retry');
         return { ok: false, reason: 'browser-sync-conflict' };
       }
@@ -1738,8 +1738,10 @@ export async function syncNow(options = {}) {
     queuedSyncWriteSourceState = null;
     const hasPendingPurges = (Array.isArray(config.sync.pendingPurgedIds) && config.sync.pendingPurgedIds.length > 0) || queuedPurged.length > 0;
     const localTombstoneState = await migratePendingPurgedIdsToTombstones(config, queuedPurged);
-    const localHash = await getGroupsHash(state.groups, state.tags, localTombstoneState);
     const lastSyncedLocalHash = config.sync.lastSyncedLocalHash || "";
+    const localHash = (!lastSyncedLocalHash || hasPendingPurges)
+      ? ""
+      : await getGroupsHash(state.groups, state.tags, localTombstoneState);
     // hasPendingPurges computed above before migration cleared config.sync.pendingPurgedIds
     const hasPendingLocalChanges = !lastSyncedLocalHash
       || lastSyncedLocalHash !== localHash

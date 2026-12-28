@@ -73,6 +73,16 @@ if (extApi?.alarms?.onAlarm?.addListener) {
 if (extApi?.storage?.onChanged?.addListener) {
   extApi.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local" || !changes?.[CONFIG_STORAGE_KEY]) return;
+    const oldVal = changes[CONFIG_STORAGE_KEY].oldValue;
+    const newVal = changes[CONFIG_STORAGE_KEY].newValue;
+    if (
+      oldVal && newVal &&
+      Boolean(oldVal.advanced?.experimentalBackgroundWorker) === Boolean(newVal.advanced?.experimentalBackgroundWorker) &&
+      JSON.stringify(oldVal.appearance?.calendarSources ?? null) === JSON.stringify(newVal.appearance?.calendarSources ?? null) &&
+      JSON.stringify(oldVal.appearance?.customWidgets ?? null) === JSON.stringify(newVal.appearance?.customWidgets ?? null)
+    ) {
+      return;
+    }
     void runBackgroundTick();
   });
 }

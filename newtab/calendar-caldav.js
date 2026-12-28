@@ -297,6 +297,7 @@ export async function fetchCaldavSource(
     const message = err?.name === "AbortError" ? "Request timed out" : (err?.message || "CalDAV fetch failed");
     await updateCalendarCacheMap((map) => {
       const prev = map[source.id] || {};
+      if (prev.lastError === message) return false;
       map[source.id] = { ...prev, lastError: message };
     }, source?.encryptCache ? { encryptSourceIds: [source.id] } : {});
     return {
@@ -357,6 +358,7 @@ export function syncNotesRemindersToCaldav() {
 
     const cacheMap = await readCalendarCacheMap();
     const pushedMap = { ...(cacheMap[target.id]?.pushedNotes || {}) };
+    let pushedChanged = false;
     const authHeaders = creds.username || creds.password
       ? { Authorization: encodeBasicAuth(creds.username, creds.password) }
       : {};
@@ -408,6 +410,7 @@ export function syncNotesRemindersToCaldav() {
             etag: res.headers.get("etag") || prev?.etag || "",
             hash: item.hash,
           };
+          pushedChanged = true;
         }
       } catch {
         // Leave item pending so next reminder sync retries.
@@ -421,6 +424,7 @@ export function syncNotesRemindersToCaldav() {
       if (desiredByUid.has(uid)) continue;
       if (!prev?.href) {
         delete pushedMap[uid];
+        pushedChanged = true;
         continue;
       }
       const headers = { ...authHeaders };
@@ -436,6 +440,7 @@ export function syncNotesRemindersToCaldav() {
         });
         if (res.ok || res.status === 404 || res.status === 410) {
           delete pushedMap[uid];
+          pushedChanged = true;
         }
       } catch {
         // Leave pending delete so next sync retries.
@@ -444,10 +449,12 @@ export function syncNotesRemindersToCaldav() {
       }
     }
 
-    await updateCalendarCacheMap((map) => {
-      const prev = map[target.id] || {};
-      map[target.id] = { ...prev, pushedNotes: pushedMap };
-    });
+    if (pushedChanged) {
+      await updateCalendarCacheMap((map) => {
+        const prev = map[target.id] || {};
+        map[target.id] = { ...prev, pushedNotes: pushedMap };
+      }, target?.encryptCache ? { encryptSourceIds: [target.id] } : {});
+    }
 
     return { ok: true };
   });

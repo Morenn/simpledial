@@ -17,6 +17,8 @@ let rssReadLoaded = false;
 let rssReadByWidget = {};
 let rssLockedByWidget = {};
 let rssPollingIntervalId = null;
+let rssVisibilityBound = false;
+let lastPrunedRssIdsKey = null;
 
 if (typeof chrome !== "undefined" && chrome.storage?.onChanged?.addListener) {
   chrome.storage.onChanged.addListener((changes, areaName) => {
@@ -1176,7 +1178,11 @@ export function pollAllRssFeedWidgets({ force = false, customWidgets = null } = 
       }
     }
 
-    await pruneRssStorageForWidgets(widgets);
+    const rssIdsKey = widgets.filter(w => w?.type === "rss-feed" && w.id).map(w => w.id).sort().join(",");
+    if (rssIdsKey !== lastPrunedRssIdsKey) {
+      await pruneRssStorageForWidgets(widgets);
+      lastPrunedRssIdsKey = rssIdsKey;
+    }
 
     const rssWidgets = widgets.filter(w => w?.type === "rss-feed" && !w.disabled && w.space !== "disabled" && isValidRssFeedUrl(w.feedUrl));
     if (rssWidgets.length === 0) return;
@@ -1224,4 +1230,12 @@ export function startRssFeedPolling() {
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     void pollAllRssFeedWidgets();
   }, 60 * 1000);
+  if (!rssVisibilityBound && typeof document !== "undefined") {
+    rssVisibilityBound = true;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        void pollAllRssFeedWidgets();
+      }
+    });
+  }
 }

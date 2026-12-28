@@ -105,20 +105,28 @@ export async function saveCustomThemeUrlCache(url, cssText) {
   });
 }
 
+let lastBgValidation = { raw: null, allowed: false };
+
 function isAllowedBackgroundImage(bgImage) {
   if (!bgImage || typeof bgImage !== "string") return false;
+  if (bgImage === lastBgValidation.raw) return lastBgValidation.allowed;
 
   const trimmed = bgImage.trim();
-  if (!trimmed || /[\r\n]/.test(trimmed)) return false;
+  if (!trimmed || /[\r\n]/.test(trimmed)) {
+    lastBgValidation = { raw: bgImage, allowed: false };
+    return false;
+  }
 
+  let allowed = false;
   try {
     const baseHref = typeof window !== "undefined" && window.location?.href ? window.location.href : "https://localhost/";
     const parsed = new URL(trimmed, baseHref);
-    if (parsed.protocol !== "data:") return false;
-    return isSafeDataImageUrl(trimmed);
+    allowed = parsed.protocol === "data:" && isSafeDataImageUrl(trimmed);
   } catch {
-    return false;
+    allowed = false;
   }
+  lastBgValidation = { raw: bgImage, allowed };
+  return allowed;
 }
 
 function normalizeCssEscapesAndComments(cssText) {

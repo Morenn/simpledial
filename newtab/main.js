@@ -1,5 +1,5 @@
 import { state, saveState, generateId, loadState, STORAGE_KEY, THEME_KEY, ACTIVE_GROUP_KEY, SYSTEM_TAGS_KEY, applyStateFromStorageChange, applySystemTagsFromStorageChange } from "./state.js";
-import { loadTheme, applyCachedThemeMode, applySideSpaces, CUSTOM_THEME_CSS_CACHE_KEY, CUSTOM_THEME_URL_CACHE_KEY } from "./theme.js";
+import { loadTheme, applyCachedThemeMode, applySideSpaces, BACKGROUND_IMAGE_CACHE_KEY, CUSTOM_THEME_CSS_CACHE_KEY, CUSTOM_THEME_URL_CACHE_KEY } from "./theme.js";
 import { render, updateFooter, getSyncErrorLabel, isShowDeletedEnabled, bindShowDeletedToggleListener } from "./render.js";
 import { refreshBookmarkIconsIfNeeded } from "./bookmarks.js";
 import { loadConfig, updateDebugLoggingFlags, logDebug, CONFIG_STORAGE_KEY } from "./config.js";
@@ -521,16 +521,17 @@ export function updateShowDeletedButtonAppearance() {
     SYSTEM_TAGS_KEY,
     ACTIVE_GROUP_KEY,
     THEME_KEY,
+    BACKGROUND_IMAGE_CACHE_KEY,
     CUSTOM_THEME_CSS_CACHE_KEY,
     CUSTOM_THEME_URL_CACHE_KEY
   ]);
   const tPrefetchEnd = perfNow();
-  const [langRes, stateRes, configRes] = await Promise.all([
-    timeStep(() => initLanguage()),
+  const [stateRes, configRes] = await Promise.all([
     timeStep(() => loadState()),
     timeStep(() => loadConfig())
   ]);
   let config = configRes.res;
+  const langRes = await timeStep(() => initLanguage(config));
   const tAfterData = perfNow();
 
   // 4) Load and apply theme using already-loaded config
@@ -738,7 +739,7 @@ export function updateShowDeletedButtonAppearance() {
         })();
       }
     }
-    updateSettingsModalText();
+    updateSettingsModalText("#stack-popover, #context-menu, .modal");
     void updateFooter(null, { allowLazyLoad: true });
     setTimeout(() => {
       const hasBookmarks = Array.isArray(state.groups) && state.groups.some(
@@ -819,8 +820,22 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   updateHeaderManualSyncButton(configChange.newValue);
   maybeStartSyncLoop(configChange.newValue);
   maybeLoadBrowserBookmarksSync(configChange.newValue);
+  const shallowEqualAppearance = (a, b) => {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    if (keysA.length !== keysB.length) return false;
+    for (const k of keysA) {
+      if (!Object.prototype.hasOwnProperty.call(b, k)) return false;
+      if (a[k] === b[k]) continue;
+      if (typeof a[k] !== "object" || typeof b[k] !== "object" || a[k] === null || b[k] === null) return false;
+      if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) return false;
+    }
+    return true;
+  };
   const appearanceChanged = themeChange ||
-    JSON.stringify(configChange.oldValue?.appearance ?? null) !== JSON.stringify(configChange.newValue?.appearance ?? null);
+    !shallowEqualAppearance(configChange.oldValue?.appearance ?? null, configChange.newValue?.appearance ?? null);
   if (appearanceChanged) {
     void loadTheme(configChange.newValue).then(() => {
       startActiveCustomWidgets(configChange.newValue);
@@ -1205,9 +1220,8 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
       const cfg = await loadConfig();
       maybeStartSyncLoop(cfg);
       maybeLoadBrowserBookmarksSync(cfg);
-      await loadTheme();
-      await applySideSpaces(cfg);
-      await render();
+      await loadTheme(cfg);
+      await render(cfg);
       updateUIText();
       updateClock();
     } catch (err) {

@@ -13,6 +13,8 @@ let weatherCacheLoaded = false;
 let weatherCacheLoadPromise = null;
 let weatherPollTimer = null;
 let weatherPollInFlight = false;
+let weatherVisibilityBound = false;
+let lastPrunedWeatherIdsKey = null;
 
 export function normalizeWeatherDisplaySize(value) {
   return (value === "pill" || value === "small" || value === "medium") ? value : "small";
@@ -670,7 +672,11 @@ export async function pollAllWeatherWidgets({ force = false } = {}) {
     const config = await loadConfig();
     const customWidgets = Array.isArray(config?.appearance?.customWidgets) ? config.appearance.customWidgets : [];
     const active = customWidgets.filter(w => w?.type === "weather" && w.space !== "disabled");
-    await pruneWeatherStorageForWidgets(customWidgets);
+    const weatherIdsKey = customWidgets.filter(w => w?.type === "weather" && w.id).map(w => w.id).sort().join(",");
+    if (weatherIdsKey !== lastPrunedWeatherIdsKey) {
+      await pruneWeatherStorageForWidgets(customWidgets);
+      lastPrunedWeatherIdsKey = weatherIdsKey;
+    }
     if (active.length === 0) return;
 
     const now = Date.now();
@@ -713,4 +719,12 @@ export function startWeatherPolling() {
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     void pollAllWeatherWidgets({ force: false });
   }, WEATHER_POLL_TICK_MS);
+  if (!weatherVisibilityBound && typeof document !== "undefined") {
+    weatherVisibilityBound = true;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        void pollAllWeatherWidgets({ force: false });
+      }
+    });
+  }
 }

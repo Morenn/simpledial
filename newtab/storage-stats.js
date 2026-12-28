@@ -50,7 +50,7 @@ async function getAreaBytesInUse(area) {
   return null;
 }
 
-export async function measureAddonStorageUsage({ includeCategories = true } = {}) {
+export async function measureAddonStorageUsage({ includeCategories = true, includeSync = includeCategories } = {}) {
   const categories = {
     bookmarks: 0,
     config: 0,
@@ -100,7 +100,7 @@ export async function measureAddonStorageUsage({ includeCategories = true } = {}
   }
 
   let syncBytes = 0;
-  if (typeof chrome !== "undefined" && chrome.storage?.sync) {
+  if (includeSync && typeof chrome !== "undefined" && chrome.storage?.sync) {
     const exactSync = await getAreaBytesInUse(chrome.storage.sync);
     if (exactSync !== null) {
       syncBytes = exactSync;
