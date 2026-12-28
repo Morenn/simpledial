@@ -23,6 +23,7 @@ function resolveExampleUrl(rawPathOrUrl) {
     if (/^https?:\/\//i.test(trimmed)) {
       const parsed = new URL(trimmed);
       if (parsed.protocol !== "https:") return "";
+      if (parsed.origin !== new URL(EXAMPLES_RAW_BASE_URL).origin) return "";
       return parsed.href;
     }
     const cleanRel = trimmed.replace(/^\/+/, "");

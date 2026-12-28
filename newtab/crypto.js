@@ -265,9 +265,14 @@ async function decryptVaultBlock(key, block, aad = "") {
   return decryptBytes(key, fromBase64Url(block.ct), fromBase64Url(block.iv), aad);
 }
 
-async function verifyVaultCheck(key, check) {
+function buildVaultHeaderAad(header) {
+  if (!header || (Number(header.v) || 1) < 2) return "";
+  return `v=${header.v}|kdf=${header.kdf || ""}|iter=${header.iterations || ""}|salt=${header.salt || ""}`;
+}
+
+async function verifyVaultCheck(key, check, aad = "") {
   try {
-    const out = await decryptVaultBlock(key, check);
+    const out = await decryptVaultBlock(key, check, aad);
     return textDecoder.decode(out) === VAULT_CHECK_PLAINTEXT;
   } catch {
     return false;
@@ -329,13 +334,17 @@ async function wrapDek(password, rawDek, dekKey, kdf = DEFAULT_VAULT_KDF) {
     extractable: false,
     base64UrlSalt: true
   });
-  return {
-    v: 1,
+  const header = {
+    v: 2,
     kdf: resolved.kdf,
     iterations: resolved.iterations,
-    salt,
-    wrappedKey: await encryptVaultBlock(kek, rawDek),
-    check: await encryptVaultBlock(dekKey, textEncoder.encode(VAULT_CHECK_PLAINTEXT)),
+    salt
+  };
+  const aad = buildVaultHeaderAad(header);
+  return {
+    ...header,
+    wrappedKey: await encryptVaultBlock(kek, rawDek, aad),
+    check: await encryptVaultBlock(dekKey, textEncoder.encode(VAULT_CHECK_PLAINTEXT), aad),
     passwordChangedAt: Date.now()
   };
 }
@@ -369,14 +378,15 @@ export async function unlockVault(password, header, { autoLockMinutes = 0, store
     extractable: false,
     base64UrlSalt: true
   });
+  const aad = buildVaultHeaderAad(header);
   let rawDek;
   try {
-    rawDek = await decryptVaultBlock(kek, header.wrappedKey);
+    rawDek = await decryptVaultBlock(kek, header.wrappedKey, aad);
   } catch {
     throw new Error("WRONG_PASSWORD");
   }
   const key = await importRawKey(rawDek, false);
-  if (!(await verifyVaultCheck(key, header.check))) {
+  if (!(await verifyVaultCheck(key, header.check, aad))) {
     throw new Error("WRONG_PASSWORD");
   }
   vaultDek = key;
@@ -402,7 +412,7 @@ export async function tryAutoUnlockVault(header, { autoLockMinutes = 0 } = {}) {
     const raw = await readSessionKey();
     if (!raw || raw.length !== 32) return false;
     const key = await importRawKey(raw, false);
-    if (!(await verifyVaultCheck(key, header.check))) {
+    if (!(await verifyVaultCheck(key, header.check, buildVaultHeaderAad(header)))) {
       await clearSessionKey();
       return false;
     }
@@ -434,6 +444,7 @@ if (vaultLockChannel) {
   vaultLockChannel.addEventListener("message", (event) => {
     if (event?.data?.type === "lock") {
       vaultDek = null;
+      sessionPersisted = false;
     }
   });
 }
@@ -442,6 +453,7 @@ if (ext?.storage?.onChanged?.addListener) {
   ext.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === "session" && changes?.[SESSION_KEY] && !changes[SESSION_KEY].newValue) {
       vaultDek = null;
+      sessionPersisted = false;
     }
   });
 }
@@ -454,17 +466,7 @@ export async function changeVaultPassword(oldPassword, newPassword, header, { kd
     throw err;
   }
   const existingRec = autoLockMinutes === undefined ? await readSessionRecord() : null;
-  await unlockVault(oldPassword, header, { autoLockMinutes: autoLockMinutes ?? 0 });
-  if (autoLockMinutes === undefined && existingRec?.exp > Date.now() && ext?.storage?.session?.set) {
-    const recAfterUnlock = await readSessionRecord();
-    if (recAfterUnlock?.k && vaultDek) {
-      try {
-        await ext.storage.session.set({ [SESSION_KEY]: { k: recAfterUnlock.k, exp: existingRec.exp } });
-      } catch {
-        // ignore
-      }
-    }
-  }
+  await unlockVault(oldPassword, header, { storeSession: false });
   const resolved = resolveVaultKdf(header.kdf || "PBKDF2-SHA256", header.iterations);
   const { key: kek } = await deriveKeyFromPassword(oldPassword, header.salt, {
     iterations: resolved.iterations,
@@ -472,7 +474,17 @@ export async function changeVaultPassword(oldPassword, newPassword, header, { kd
     extractable: false,
     base64UrlSalt: true
   });
-  const rawDek = await decryptVaultBlock(kek, header.wrappedKey);
+  const rawDek = await decryptVaultBlock(kek, header.wrappedKey, buildVaultHeaderAad(header));
+  if (autoLockMinutes === undefined && existingRec?.exp > Date.now() && ext?.storage?.session?.set) {
+    try {
+      await ext.storage.session.set({ [SESSION_KEY]: { k: toBase64Url(rawDek), exp: existingRec.exp } });
+      sessionPersisted = true;
+    } catch {
+      // ignore
+    }
+  } else {
+    await storeSessionKey(rawDek, autoLockMinutes ?? 0);
+  }
   const targetKdf = kdf || header.kdf || DEFAULT_VAULT_KDF;
   return wrapDek(newPassword, rawDek, vaultDek, targetKdf);
 }

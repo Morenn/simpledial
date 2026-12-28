@@ -335,7 +335,15 @@ export async function fetchAndEvaluateRestWidget(widget) {
     const latencyMs = Date.now() - start;
     let data = null;
     if (method === "GET" && res.ok) {
+      const MAX_REST_RESPONSE_BYTES = 512 * 1024;
+      const contentLength = Number(res.headers?.get?.("content-length") || 0);
+      if (contentLength > MAX_REST_RESPONSE_BYTES) {
+        return evaluateRestResponse({ ok: false, status: res.status, error: "Response too large (max 512KB)" }, widget);
+      }
       const text = await res.text();
+      if (text.length > MAX_REST_RESPONSE_BYTES) {
+        return evaluateRestResponse({ ok: false, status: res.status, error: "Response too large (max 512KB)" }, widget);
+      }
       if (text) {
         try {
           data = JSON.parse(text);

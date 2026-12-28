@@ -78,7 +78,7 @@ test("crypto vault setup, setSecret/getSecret with AAD, lock, session auto-unloc
   await assert.rejects(() => cryptoMod.setupVault("a1".repeat(257)), /PASSWORD_POLICY_FAILED/);
 
   const header = await cryptoMod.setupVault("Correct-horse-1");
-  assert.equal(header.v, 1);
+  assert.equal(header.v, 2);
   assert.equal(header.kdf, "PBKDF2-SHA512");
   assert.equal(header.iterations, 210000);
   assert.ok(Number.isFinite(header.passwordChangedAt));

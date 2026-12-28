@@ -164,19 +164,25 @@ function sanitizeCssUrlFunctionTarget(target) {
 
 export function sanitizeCustomCss(cssText) {
   if (!cssText || typeof cssText !== "string") return "";
-  return normalizeCssEscapesAndComments(cssText)
-    // Strip @import rules so external stylesheets cannot be loaded
-    .replace(/@import\s+(?:url\([^)]*\)|"[^"]*"|'[^']*'|[^;\r\n]+)\s*(?:;|$)/gim, "")
-    // Strip external or scriptable url(...) / src(...) references; allow safe inline data:image/* (with sanitized SVG) and #fragment
-    .replace(/(?:url|src)\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s"']*))\s*\)/gi, (_, dq, sq, uq) => {
-      return sanitizeCssUrlFunctionTarget(dq ?? sq ?? uq ?? "");
-    })
-    // Strip image-set(...) / -webkit-image-set(...) bare string URLs
-    .replace(/(?:-webkit-)?image-set\(([^)]*)\)/gi, "none")
-    // Strip legacy script-execution CSS constructs
-    .replace(/expression\s*\(/gi, "/* blocked */(")
-    .replace(/-moz-binding\s*:/gi, "/* blocked */:")
-    .replace(/<\/style/gi, "<\\/style");
+  let out = cssText;
+  for (let pass = 0; pass < 4; pass++) {
+    const next = normalizeCssEscapesAndComments(out)
+      // Strip @import rules so external stylesheets cannot be loaded
+      .replace(/@import\s+(?:url\([^)]*\)|"[^"]*"|'[^']*'|[^;\r\n]+)\s*(?:;|$)/gim, "")
+      // Strip external or scriptable url(...) / src(...) references; allow safe inline data:image/* (with sanitized SVG) and #fragment
+      .replace(/(?:url|src)\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s"']*))\s*\)/gi, (_, dq, sq, uq) => {
+        return sanitizeCssUrlFunctionTarget(dq ?? sq ?? uq ?? "");
+      })
+      // Strip image-set(...) / -webkit-image-set(...) bare string URLs
+      .replace(/(?:-webkit-)?image-set\(([^)]*)\)/gi, "none")
+      // Strip legacy script-execution CSS constructs
+      .replace(/expression\s*\(/gi, "/* blocked */(")
+      .replace(/-moz-binding\s*:/gi, "/* blocked */:")
+      .replace(/<\/style/gi, "<\\/style");
+    if (next === out) break;
+    out = next;
+  }
+  return out;
 }
 
 
@@ -198,7 +204,19 @@ export async function fetchAndCacheThemeUrl(rawUrl, { saveCache = true, allowReq
     await requestHostPermissions(originPattern);
   }
 
-  const response = await fetch(parsed.href, { cache: "no-store" });
+  const MAX_THEME_CSS_BYTES = 512 * 1024;
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timerId = controller ? setTimeout(() => controller.abort(), 10000) : null;
+  let response;
+  try {
+    response = await fetch(parsed.href, {
+      cache: "no-store",
+      credentials: "omit",
+      ...(controller ? { signal: controller.signal } : {})
+    });
+  } finally {
+    if (timerId !== null) clearTimeout(timerId);
+  }
   if (!response.ok) {
     throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
   }
@@ -207,8 +225,15 @@ export async function fetchAndCacheThemeUrl(rawUrl, { saveCache = true, allowReq
   if (contentType.includes("text/html")) {
     throw new Error("URL returned HTML instead of CSS");
   }
+  const contentLength = Number(response.headers?.get?.("content-length") || 0);
+  if (contentLength > MAX_THEME_CSS_BYTES) {
+    throw new Error("Theme CSS file is too large (max 512KB)");
+  }
 
   const cssText = await response.text();
+  if (cssText.length > MAX_THEME_CSS_BYTES) {
+    throw new Error("Theme CSS file is too large (max 512KB)");
+  }
   if (!cssText || !cssText.trim()) {
     throw new Error("Theme CSS file is empty");
   }

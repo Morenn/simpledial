@@ -108,6 +108,7 @@ export async function saveCaldavCredentials(sourceId, { username = "", password 
     import("./config.js"),
   ]);
   const vaultHeader = (await loadConfig())?.vaultHeader || null;
+  const secretOpts = { vaultHeader, requireVault: Boolean(vaultHeader?.check) };
   const stored = await chrome.storage.local.get(CALDAV_SECRETS_KEY);
   const secretsMap = stored?.[CALDAV_SECRETS_KEY] && typeof stored[CALDAV_SECRETS_KEY] === "object"
     ? { ...stored[CALDAV_SECRETS_KEY] }
@@ -115,10 +116,10 @@ export async function saveCaldavCredentials(sourceId, { username = "", password 
   const existing = secretsMap[sourceId] || {};
   const trimmedUser = String(username || "").trim().slice(0, 256);
   const nextUsername = trimmedUser !== ""
-    ? await setSecret(trimmedUser, `calendar:${sourceId}:username`, { vaultHeader })
+    ? await setSecret(trimmedUser, `calendar:${sourceId}:username`, secretOpts)
     : (existing.username || "");
   const nextPassword = password !== undefined && password !== ""
-    ? await setSecret(String(password), `calendar:${sourceId}:password`, { vaultHeader })
+    ? await setSecret(String(password), `calendar:${sourceId}:password`, secretOpts)
     : (existing.password || "");
   secretsMap[sourceId] = {
     ...existing,

@@ -625,14 +625,30 @@ export async function fetchIconAsDataUrl(iconUrl, force = false, { requireImageT
   if (!response.ok) {
     throw new Error(`icon-fetch-failed:${response.status}`);
   }
+  const MAX_ICON_FETCH_BYTES = 2 * 1024 * 1024;
+  const contentLength = Number(response.headers?.get?.("content-length") || 0);
+  if (contentLength > MAX_ICON_FETCH_BYTES) {
+    throw new Error("icon-blob-too-large");
+  }
   const iconBlob = await response.blob();
   if (!iconBlob || iconBlob.size === 0) {
     throw new Error("icon-blob-empty");
   }
-  if (requireImageType && iconBlob.type && !iconBlob.type.startsWith("image/")) {
+  if (iconBlob.size > MAX_ICON_FETCH_BYTES) {
+    throw new Error("icon-blob-too-large");
+  }
+  if (requireImageType && (!iconBlob.type || !iconBlob.type.startsWith("image/"))) {
     throw new Error("icon-blob-not-image");
   }
-  return await blobToDataUrl(iconBlob);
+  const dataUrl = await blobToDataUrl(iconBlob);
+  if (/^data:image\/svg\+xml/i.test(dataUrl)) {
+    const safeSvg = sanitizeSvgDataUrl(dataUrl);
+    if (!safeSvg) {
+      throw new Error("icon-svg-unsafe");
+    }
+    return safeSvg;
+  }
+  return dataUrl;
 }
 
 export async function cacheIconUrlIfNeeded(url) {

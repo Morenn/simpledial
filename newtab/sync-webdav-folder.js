@@ -115,6 +115,7 @@ export function buildConfigExtraPayload(config) {
   delete appearance.widgetOrder;
   delete appearance.widgetAlign;
   delete appearance.widgetNewRow;
+  delete appearance.calendarSources;
 
   const housekeeper = stripLocalHousekeeperFields(
     config.housekeeper,
@@ -204,7 +205,7 @@ const WEBDAV_EXTRA_SECTION_SPECS = {
     buildPayload: (cfg) => buildConfigExtraPayload(cfg),
     applyRemote: (cfg, remoteData) => {
       if (remoteData?.appearance) {
-        const { showDeleted: _sd, lockTiles: _lt, ...remoteAppearance } = remoteData.appearance;
+        const { showDeleted: _sd, lockTiles: _lt, calendarSources: _cs, ...remoteAppearance } = remoteData.appearance;
         cfg.appearance = { ...cfg.appearance, ...remoteAppearance };
       }
       if (remoteData?.housekeeper) {

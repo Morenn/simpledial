@@ -99,9 +99,23 @@ export async function searchWeatherLocations(query) {
   if (!granted) {
     throw new Error("PERMISSION_REQUIRED");
   }
-  const res = await fetch(url);
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timerId = controller ? setTimeout(() => controller.abort(), 10000) : null;
+  let res;
+  try {
+    res = await fetch(url, {
+      credentials: "omit",
+      ...(controller ? { signal: controller.signal } : {})
+    });
+  } finally {
+    if (timerId !== null) clearTimeout(timerId);
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
+  const contentLength = Number(res.headers?.get?.("content-length") || 0);
+  if (contentLength > 512 * 1024) throw new Error("Response too large");
+  const text = await res.text();
+  if (text.length > 512 * 1024) throw new Error("Response too large");
+  const data = JSON.parse(text);
   const list = Array.isArray(data?.results) ? data.results : [];
   return list.map(r => {
     const parts = [r.name, r.admin1, r.country_code].filter(Boolean);
