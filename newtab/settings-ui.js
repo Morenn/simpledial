@@ -123,8 +123,15 @@ function initializeSettingsDirtyTracking() {
   const trackedElements = document.querySelectorAll(
     "#sync-tab input, #sync-tab select, #appearance-tab input, #appearance-tab select, #housekeeper-tab input, #backups-tab input, #advanced-tab input, #export-tab input"
   );
+  const permissionGatedCheckboxes = new Set([
+    advExperimentalFaviconFetchLink,
+    advExperimentalFaviconFetchManifest,
+    advExperimentalSaveTabBookmark,
+    advExperimentalTabCollections
+  ].filter(Boolean));
   trackedElements.forEach(el => {
     if (el.type === "hidden" || el.dataset.noDirty === "true") return;
+    if (permissionGatedCheckboxes.has(el)) return;
     el.addEventListener("input", markSettingsDirty);
     el.addEventListener("change", markSettingsDirty);
   });
@@ -143,11 +150,16 @@ function initializeSettingsDirtyTracking() {
   for (const checkbox of [advExperimentalFaviconFetchLink, advExperimentalFaviconFetchManifest]) {
     if (!checkbox) continue;
     checkbox.addEventListener("change", async () => {
-      if (!checkbox.checked) return;
+      if (!checkbox.checked) {
+        markSettingsDirty();
+        return;
+      }
       const granted = await ensureHostPermission();
       if (!granted) {
         checkbox.checked = false;
+        return;
       }
+      markSettingsDirty();
     });
   }
 
@@ -173,9 +185,16 @@ function initializeSettingsDirtyTracking() {
   for (const [checkbox, perm] of optionalPermissionBindings) {
     if (!checkbox) continue;
     checkbox.addEventListener("change", async () => {
-      if (!checkbox.checked) return;
+      if (!checkbox.checked) {
+        markSettingsDirty();
+        return;
+      }
       const granted = await requestNamedPermission(perm);
-      if (!granted) checkbox.checked = false;
+      if (!granted) {
+        checkbox.checked = false;
+        return;
+      }
+      markSettingsDirty();
     });
   }
 }
@@ -189,6 +208,12 @@ async function persistSettings(closeAfterSave = false) {
 
   applyHousekeeperToConfig(config);
   applyBackupToConfig(config);
+
+  const prevEncryptedCalIds = (Array.isArray(config?.appearance?.calendarSources) ? config.appearance.calendarSources : [])
+    .filter(s => s?.encryptCache && s.id)
+    .map(s => s.id)
+    .sort()
+    .join(",");
 
   const appearanceOk = await applyAppearanceToConfig(config, { setSyncStatusMessage });
   if (!appearanceOk) {
@@ -230,7 +255,12 @@ async function persistSettings(closeAfterSave = false) {
   };
 
   await saveConfig(config);
-  if (Array.isArray(settingsState.appearanceDraft?.calendarSources) && settingsState.appearanceDraft.calendarSources.length > 0) {
+  const nextEncryptedCalIds = (Array.isArray(config?.appearance?.calendarSources) ? config.appearance.calendarSources : [])
+    .filter(s => s?.encryptCache && s.id)
+    .map(s => s.id)
+    .sort()
+    .join(",");
+  if (nextEncryptedCalIds !== prevEncryptedCalIds) {
     const { updateCalendarCacheMap } = await import("./calendar-sources.js");
     await updateCalendarCacheMap(() => true);
   }

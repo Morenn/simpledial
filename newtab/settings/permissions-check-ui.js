@@ -299,13 +299,20 @@ async function renderPermissionsCheck() {
   const missingOrigins = missing.filter(m => m.kind === "origin").map(m => m.value);
   const missingPerms = missing.filter(m => m.kind === "permission").map(m => m.value);
 
+  const setAllGrantButtonsDisabled = (disabled) => {
+    grantAllBtn.disabled = disabled;
+    listEl.querySelectorAll(".perm-check-grant-btn").forEach((btn) => {
+      btn.disabled = disabled;
+    });
+  };
+
   grantAllBtn.classList.remove("hidden");
   grantAllBtn.onclick = () => {
     // Call requestPermissions() synchronously inside the click handler (Firefox user-gesture rule).
     const permPromise = requestPermissions({ origins: missingOrigins, permissions: missingPerms });
-    grantAllBtn.disabled = true;
+    setAllGrantButtonsDisabled(true);
     void permPromise.finally(() => {
-      grantAllBtn.disabled = false;
+      setAllGrantButtonsDisabled(false);
       void renderPermissionsCheck();
     });
   };
@@ -336,9 +343,9 @@ async function renderPermissionsCheck() {
       const req = item.kind === "permission"
         ? requestNamedPermission(item.value)
         : requestHostPermissions(item.value);
-      grantBtn.disabled = true;
+      setAllGrantButtonsDisabled(true);
       void req.finally(() => {
-        grantBtn.disabled = false;
+        setAllGrantButtonsDisabled(false);
         void renderPermissionsCheck();
       });
     });

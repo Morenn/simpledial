@@ -76,3 +76,15 @@ if (extApi?.storage?.onChanged?.addListener) {
     void runBackgroundTick();
   });
 }
+
+if (extApi?.permissions?.onAdded?.addListener) {
+  extApi.permissions.onAdded.addListener(() => {
+    void runBackgroundTick();
+  });
+}
+
+if (extApi?.permissions?.onRemoved?.addListener) {
+  extApi.permissions.onRemoved.addListener(() => {
+    void runBackgroundTick();
+  });
+}

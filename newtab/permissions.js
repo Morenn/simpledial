@@ -12,6 +12,8 @@ export function toOriginMatchPattern(rawUrl) {
     const parsed = new URL(rawUrl);
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
     if (!parsed.hostname) return null;
+    // WebExtensions match patterns do not support bracketed IPv6 host literals.
+    if (parsed.hostname.startsWith("[")) return null;
     return `${parsed.protocol}//${parsed.hostname}/*`;
   } catch {
     return null;
