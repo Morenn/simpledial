@@ -210,8 +210,10 @@ async function renderSaveTabSection(sectionEl, config, onClose) {
     }
     statusEl.textContent = "✅ " + (t("popupSaveTabSaved") || "Saved!");
     statusEl.className = "popup-save-tab-status is-success";
+    const closeToken = String(Number(sectionEl.dataset.closeToken || 0) + 1);
+    sectionEl.dataset.closeToken = closeToken;
     setTimeout(() => {
-      if (!sectionEl.classList.contains("hidden")) onClose?.();
+      if (!sectionEl.classList.contains("hidden") && sectionEl.dataset.closeToken === closeToken) onClose?.();
     }, 650);
   });
 
@@ -222,6 +224,7 @@ async function renderSaveTabSection(sectionEl, config, onClose) {
 
 async function renderCreateCollectionSection(sectionEl, config, onCreated, onClose) {
   if (!sectionEl) return;
+  sectionEl.dataset.closeToken = String(Number(sectionEl.dataset.closeToken || 0) + 1);
   sectionEl.innerHTML = "";
 
   const headerRow = document.createElement("div");
@@ -325,8 +328,10 @@ async function renderCreateCollectionSection(sectionEl, config, onCreated, onClo
     statusEl.textContent = `✅ ${colName} (${res.tabs.length})`;
     statusEl.className = "popup-save-tab-status is-success";
     await onCreated?.();
+    const closeToken = String(Number(sectionEl.dataset.closeToken || 0) + 1);
+    sectionEl.dataset.closeToken = closeToken;
     setTimeout(() => {
-      if (!sectionEl.classList.contains("hidden")) onClose?.();
+      if (!sectionEl.classList.contains("hidden") && sectionEl.dataset.closeToken === closeToken) onClose?.();
     }, 650);
   });
 
@@ -556,6 +561,7 @@ function renderRemindersSection(sectionEl, notesByWidgetId, customWidgets, calen
   heading.textContent = t("popupRemindersTitle") || "Reminders";
   sectionEl.appendChild(heading);
 
+  let currentDueCalendar = dueCalendar;
   const locale = getCurrentLanguage();
   for (const reminder of dueCalendar) {
     const ev = reminder?.event;
@@ -593,7 +599,8 @@ function renderRemindersSection(sectionEl, notesByWidgetId, customWidgets, calen
       if (typeof onDismissCalendarReminder === "function") {
         await onDismissCalendarReminder(reminder);
       }
-      const remaining = dueCalendar.filter(r => r.key !== reminder.key);
+      const remaining = currentDueCalendar.filter(r => r.key !== reminder.key);
+      currentDueCalendar = remaining;
       const latestNotes = await loadNotesStore();
       if (typeof onStateMutated === "function") {
         onStateMutated({ nextNotes: latestNotes, nextCalendar: remaining });
@@ -641,7 +648,7 @@ function renderRemindersSection(sectionEl, notesByWidgetId, customWidgets, calen
         if (typeof onStateMutated === "function") {
           onStateMutated({ nextNotes: store, rerenderNotes: true });
         }
-        renderRemindersSection(sectionEl, store, customWidgets, dueCalendar, onDismissCalendarReminder, onStateMutated);
+        renderRemindersSection(sectionEl, store, customWidgets, currentDueCalendar, onDismissCalendarReminder, onStateMutated);
         void refreshActionBadgeFromStorage();
       }
     });
@@ -661,7 +668,7 @@ function renderRemindersSection(sectionEl, notesByWidgetId, customWidgets, calen
         if (typeof onStateMutated === "function") {
           onStateMutated({ nextNotes: store, rerenderNotes: true });
         }
-        renderRemindersSection(sectionEl, store, customWidgets, dueCalendar, onDismissCalendarReminder, onStateMutated);
+        renderRemindersSection(sectionEl, store, customWidgets, currentDueCalendar, onDismissCalendarReminder, onStateMutated);
         void refreshActionBadgeFromStorage();
       }
     });

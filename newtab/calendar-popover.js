@@ -3,7 +3,7 @@ import { getCurrentLanguage, t } from "./i18n.js";
 import { buildCalendarMonthGrid, normalizeWeekStartsOn } from "./calendar-grid.js";
 import { ensureModalsCssLoaded } from "./modal-drag.js";
 import { requestHostPermissions } from "./permissions.js";
-import { resolveCalendarSourceUrl } from "./calendar-sources.js";
+import { CALENDAR_CACHE_KEY, normalizeCalendarSourceUrl, resolveCalendarSourceUrl } from "./calendar-sources.js";
 import {
   NOTES_STORAGE_KEY,
   formatLocalDateKey,
@@ -338,6 +338,12 @@ function renderPopover() {
           viewMonth = day.month;
           renderPopover();
           positionPopover();
+          void reloadEventsForCurrentView().then((fresh) => {
+            if (fresh && isPopoverOpen) {
+              renderPopover();
+              positionPopover();
+            }
+          });
         });
       }
       table.appendChild(dayCell);
@@ -423,6 +429,7 @@ function handleDocumentPointerDown(event) {
 function handleDocumentKeyDown(event) {
   if (!isPopoverOpen) return;
   if (event.key === "Escape") {
+    if (document.querySelector(".modal:not(.hidden)")) return;
     event.stopPropagation();
     closeDateTimeCalendarPopover({ restoreFocus: true });
   }
@@ -446,7 +453,8 @@ function attachGlobalListeners() {
   if (!storageListenerAttached && typeof chrome !== "undefined" && chrome.storage?.onChanged) {
     storageListenerAttached = true;
     chrome.storage.onChanged.addListener((changes, areaName) => {
-      if (areaName !== "local" || !changes?.[NOTES_STORAGE_KEY] || !isPopoverOpen) return;
+      if (areaName !== "local" || !isPopoverOpen) return;
+      if (!changes?.[NOTES_STORAGE_KEY] && !changes?.[CALENDAR_CACHE_KEY]) return;
       void reloadEventsForCurrentView().then(() => {
         if (selectedDateKey && !eventsByDate.has(selectedDateKey)) {
           selectedDateKey = null;
@@ -489,9 +497,10 @@ export async function toggleDateTimeCalendarPopover(targetAnchor) {
   viewYear = now.getFullYear();
   viewMonth = now.getMonth();
 
+  const openSession = ++popoverSessionId;
   const config = await loadConfig();
   await ensureModalsCssLoaded();
-  if (isPopoverOpen) return;
+  if (isPopoverOpen || openSession !== popoverSessionId) return;
   activeWeekStartsOn = normalizeWeekStartsOn(config?.appearance?.calendarWeekStartsOn);
   activeCalendarSources = Array.isArray(config?.appearance?.calendarSources)
     ? config.appearance.calendarSources

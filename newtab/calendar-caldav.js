@@ -26,15 +26,30 @@ const CALDAV_REPORT_BODY = [
   "</C:calendar-query>",
 ].join("\n");
 
-function decodeXmlText(value) {
-  if (typeof value !== "string") return "";
-  const stripped = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
-  return stripped
+function decodeXmlEntities(text) {
+  return text
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const cp = parseInt(hex, 16);
+      return Number.isFinite(cp) ? String.fromCodePoint(cp) : _;
+    })
+    .replace(/&#([0-9]+);/g, (_, dec) => {
+      const cp = parseInt(dec, 10);
+      return Number.isFinite(cp) ? String.fromCodePoint(cp) : _;
+    })
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&");
+}
+
+function decodeXmlText(value) {
+  if (typeof value !== "string") return "";
+  // Keep CDATA content literal; only decode XML entities outside CDATA sections.
+  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>|([^<]+)/g, (match, cdata, text) => {
+    if (cdata !== undefined) return cdata;
+    return decodeXmlEntities(text);
+  });
 }
 
 function extractXmlTag(block, tagName) {

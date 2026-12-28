@@ -148,7 +148,7 @@ export async function deleteWebcalSecretUrl(sourceId) {
 }
 
 export async function resolveCalendarSourceUrl(source) {
-  if (source?.privateUrl) {
+  if (source?.privateUrl || source?.encryptCache) {
     const secretRes = await loadWebcalSecretUrl(source.id);
     if (!secretRes.ok) {
       return { ok: false, error: "Vault locked", url: "" };
