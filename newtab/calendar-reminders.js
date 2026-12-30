@@ -151,6 +151,10 @@ export async function getDueCalendarReminders({ prune = true } = {}) {
  * Pull CalDAV events in [-1 day, +7 days], show bottom-right toast notifications for any due
  * or missed reminders within that window, and prune older entries from storage.
  */
+function isContextInvalidatedError(err) {
+  return /Extension context invalidated/i.test(String(err?.message || err || ""));
+}
+
 export async function checkDueCalendarReminders() {
   if (checkInFlight || typeof chrome === "undefined" || !chrome.storage?.local) return;
   checkInFlight = true;
@@ -162,6 +166,15 @@ export async function checkDueCalendarReminders() {
     if (dueReminders.length > 0) {
       void import("./action-badge.js").then(m => m.refreshActionBadgeFromStorage()).catch(() => {});
     }
+  } catch (err) {
+    if (isContextInvalidatedError(err)) {
+      if (reminderIntervalId) {
+        clearInterval(reminderIntervalId);
+        reminderIntervalId = 0;
+      }
+      return;
+    }
+    throw err;
   } finally {
     checkInFlight = false;
   }
