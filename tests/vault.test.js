@@ -537,6 +537,8 @@ test("unlockVault upgrades legacy or low-iteration vault header while preserving
   const lowIterHeader = { ...baseHeader, iterations: 10000, passwordChangedAt: oldChangedAt };
   assert.equal(cryptoMod.needsVaultHeaderUpgrade(lowIterHeader), true);
   assert.equal(cryptoMod.needsVaultHeaderUpgrade({ ...baseHeader, v: 1 }), true);
+  assert.equal(cryptoMod.needsVaultHeaderUpgrade({ ...baseHeader, v: 3 }), false);
+  assert.equal(cryptoMod.needsVaultHeaderUpgrade({ ...baseHeader, kdf: "ARGON2ID" }), false);
 
   // Re-wrap a real low-iteration v2 header to test full end-to-end upgrade on unlock
   const rawDek = crypto.getRandomValues(new Uint8Array(32));

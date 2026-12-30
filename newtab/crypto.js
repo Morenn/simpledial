@@ -352,7 +352,12 @@ async function wrapDek(password, rawDek, dekKey, kdf = DEFAULT_VAULT_KDF, { pass
 
 export function needsVaultHeaderUpgrade(header) {
   if (!header?.salt || !header?.wrappedKey || !header?.check) return false;
-  if (header.v !== 2) return true;
+  const ver = Number(header.v) || 1;
+  if (ver > 2) return false;
+  if (header.kdf && !Object.prototype.hasOwnProperty.call(VAULT_KDF_PRESETS, header.kdf)) {
+    return false;
+  }
+  if (ver < 2) return true;
   if (!header.kdf) return true;
   const target = resolveVaultKdf(header.kdf, undefined, { enforceMinIterations: true });
   const currentIterations = Number(header.iterations);
@@ -410,9 +415,14 @@ export async function unlockVault(password, header, { autoLockMinutes = 0, store
   if (upgradeIfNeeded && needsVaultHeaderUpgrade(header)) {
     const target = resolveVaultKdf(header.kdf || DEFAULT_VAULT_KDF, undefined, { enforceMinIterations: true });
     const prevChangedAt = Number(header.passwordChangedAt);
+    const preservedChangedAt = Number.isFinite(prevChangedAt) && prevChangedAt > 0 ? prevChangedAt : 0;
     const upgradedHeader = await wrapDek(password, rawDek, key, target.kdf, {
-      passwordChangedAt: Number.isFinite(prevChangedAt) && prevChangedAt > 0 ? prevChangedAt : Date.now()
+      passwordChangedAt: preservedChangedAt
     });
+    // Abort persisting upgrade if vault was locked concurrently during PBKDF2 derivation
+    if (vaultDek !== key) {
+      return { upgraded: false, header };
+    }
     return { upgraded: true, header: upgradedHeader };
   }
   return { upgraded: false, header };
