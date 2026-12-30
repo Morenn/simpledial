@@ -1,5 +1,5 @@
-import { state, saveState, loadState, STORAGE_KEY, THEME_KEY, ACTIVE_GROUP_KEY, SYSTEM_TAGS_KEY, applyStateFromStorageChange, applySystemTagsFromStorageChange } from "./state.js";
-import { loadTheme, applyCachedThemeMode, applySideSpaces, CUSTOM_THEME_CSS_CACHE_KEY, CUSTOM_THEME_URL_CACHE_KEY } from "./theme.js";
+import { state, loadState, STORAGE_KEY, THEME_KEY, ACTIVE_GROUP_KEY, SYSTEM_TAGS_KEY, applyStateFromStorageChange, applySystemTagsFromStorageChange } from "./state.js";
+import { loadTheme, applyCachedThemeMode, CUSTOM_THEME_CSS_CACHE_KEY, CUSTOM_THEME_URL_CACHE_KEY } from "./theme.js";
 import { render, updateFooter, getSyncErrorLabel, isShowDeletedEnabled, bindShowDeletedToggleListener } from "./render.js";
 import { refreshBookmarkIconsIfNeeded } from "./bookmarks.js";
 import { loadConfig, updateDebugLoggingFlags, logDebug, CONFIG_STORAGE_KEY } from "./config.js";
@@ -14,7 +14,7 @@ import {
   hasAnyPrivateItems,
   applyPrivateBookmarksFromStorageChange
 } from "./private-bookmarks.js";
-import { initPrivacyVeil, syncPrivacyVeilConfig } from "./privacy-veil.js";
+import { initPrivacyVeil, syncPrivacyVeilConfig, BLANK_CONTEXT_IGNORED_SELECTOR } from "./privacy-veil.js";
 import { openSectionModal } from "./section-modal.js";
 
 let tzWidgetMod = null;
@@ -131,31 +131,12 @@ function startActiveCustomWidgets(config) {
   void import("./action-badge.js").then(m => m.refreshActionBadgeFromStorage()).catch(() => {});
 }
 
-if (typeof chrome !== "undefined" && chrome.storage?.onChanged?.addListener) {
-  const BADGE_WATCH_KEYS = new Set([
-    "myspeeddial-widget-notes",
-    "myspeeddial-rss-cache",
-    "myspeeddial-rss-read",
-    "myspeeddial-caldav-notified"
-  ]);
-  chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== "local" || !changes) return;
-    let shouldRefresh = Object.keys(changes).some(k => BADGE_WATCH_KEYS.has(k));
-    if (!shouldRefresh && changes["myspeeddial-config"]) {
-      const oldApp = changes["myspeeddial-config"].oldValue?.appearance || {};
-      const newApp = changes["myspeeddial-config"].newValue?.appearance || {};
-      if (
-        JSON.stringify(oldApp.customWidgets || []) !== JSON.stringify(newApp.customWidgets || []) ||
-        JSON.stringify(oldApp.calendarSources || []) !== JSON.stringify(newApp.calendarSources || [])
-      ) {
-        shouldRefresh = true;
-      }
-    }
-    if (shouldRefresh) {
-      void import("./action-badge.js").then(m => m.refreshActionBadgeFromStorage()).catch(() => {});
-    }
-  });
-}
+const BADGE_WATCH_KEYS = new Set([
+  "myspeeddial-widget-notes",
+  "myspeeddial-rss-cache",
+  "myspeeddial-rss-read",
+  "myspeeddial-caldav-notified"
+]);
 
 // Make t global for modules that don't import it
 window.t = t;
@@ -445,7 +426,6 @@ document.getElementById("footer-shortcut-palette")?.addEventListener("click", as
 // contextmenu loads lazily on first right-click; dragdrop loads lazily only when tiles are unlocked
 
 let contextMenuLoaded = false;
-const BLANK_CONTEXT_IGNORED_SELECTOR = ".modal, #context-menu, #context-move-to-submenu, #stack-popover, input, textarea, select, button, a, label, [role='button'], [contenteditable='true']";
 document.addEventListener("contextmenu", async e => {
   if (contextMenuLoaded) return;
   const rawTarget = e.target;
@@ -850,7 +830,24 @@ export function updateShowDeletedButtonAppearance() {
 })();
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName !== "local") return;
+  if (areaName !== "local" || !changes) return;
+
+  let shouldRefreshBadge = Object.keys(changes).some(k => BADGE_WATCH_KEYS.has(k));
+  const configChange = changes[CONFIG_STORAGE_KEY];
+  if (!shouldRefreshBadge && configChange) {
+    const oldApp = configChange.oldValue?.appearance || {};
+    const newApp = configChange.newValue?.appearance || {};
+    if (
+      JSON.stringify(oldApp.customWidgets || []) !== JSON.stringify(newApp.customWidgets || []) ||
+      JSON.stringify(oldApp.calendarSources || []) !== JSON.stringify(newApp.calendarSources || [])
+    ) {
+      shouldRefreshBadge = true;
+    }
+  }
+  if (shouldRefreshBadge) {
+    void import("./action-badge.js").then(m => m.refreshActionBadgeFromStorage()).catch(() => {});
+  }
+
   let shouldRender = false;
   const dataChange = changes[STORAGE_KEY];
   if (dataChange?.newValue && applyStateFromStorageChange(dataChange.newValue)) {
@@ -880,7 +877,6 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   }
 
   const themeChange = changes[THEME_KEY];
-  const configChange = changes["myspeeddial-config"];
   if (!configChange?.newValue) {
     if (themeChange) {
       void loadTheme();

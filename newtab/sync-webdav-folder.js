@@ -944,7 +944,7 @@ export async function syncWebdavFolderExtras(config = null, options = {}) {
       () => syncWebdavFolderExtrasLocked(config, options),
       isManual ? { ifAvailable: true } : {}
     );
-    if (res?.skipped) {
+    if (res?.skipped && res?.ok !== true) {
       return { ok: false, inProgress: true };
     }
     return res;

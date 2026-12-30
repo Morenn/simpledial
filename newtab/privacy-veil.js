@@ -2,6 +2,8 @@ import { t } from "./i18n.js";
 
 const PRIVACY_VEIL_ACTIVE_KEY = "myspeeddial-privacy-veil-active";
 
+export const BLANK_CONTEXT_IGNORED_SELECTOR = ".modal, #context-menu, #context-move-to-submenu, #stack-popover, input, textarea, select, button, a, label, [role='button'], [contenteditable='true']";
+
 const IGNORED_DBLCLICK_SELECTOR = [
   ".bookmark-tile",
   ".group-tab",

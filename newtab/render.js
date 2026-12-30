@@ -31,7 +31,6 @@ import {
 // ======================================================
 // GRID LAYOUT CONSTANTS
 // ======================================================
-const TILE_HEIGHT = 43; // tile height + row gap (40px + 3px)
 const COLUMN_WIDTH = 360; // column width in pixels (20% wider)
 const INITIAL_HEIGHT_RATIO = 0.75; // Start with 70% of browser height
 const MAX_HEIGHT_RATIO = 0.95; // Extend to 90% if needed

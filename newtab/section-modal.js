@@ -105,7 +105,7 @@ export function applySectionPresentation(sectionEl, sectionGrid, section) {
   sectionEl.classList.toggle("section-width-two-thirds", opts.width === "two-thirds");
   sectionEl.classList.toggle("section-width-full", opts.width === "full");
 
-  const isCollapsed = isSectionEffectivelyCollapsed({ ...section, ...opts });
+  const isCollapsed = isSectionEffectivelyCollapsed(section);
   sectionEl.classList.toggle("is-collapsible", opts.collapsible);
   sectionEl.classList.toggle("has-max-rows", opts.maxRows > 0);
   sectionEl.classList.toggle("is-collapsed", isCollapsed);
@@ -188,7 +188,6 @@ function bindListeners() {
   els.bgColorInput?.addEventListener("input", updatePreview);
   els.bgOpacityInput?.addEventListener("input", updatePreview);
   els.collapsibleCheckbox?.addEventListener("change", syncCollapseControls);
-  els.autoCollapseCheckbox?.addEventListener("change", syncCollapseControls);
 
   els.maxRowsInput?.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

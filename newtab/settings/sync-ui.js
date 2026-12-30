@@ -1,4 +1,4 @@
-import { state, saveState } from "../state.js";
+import { state } from "../state.js";
 import { loadConfig, saveConfig, logDebug } from "../config.js";
 import { testSyncConnection, syncNow, syncForceUpload, syncForceDownload, syncReadTest, syncWriteTest, syncWebdavFolderExtras, resetLogonCount, getStaleDeviceConflictDetails, resolveStaleDeviceConflict, clearSyncPauseState, getLocalDbUid, resolveWebdavExtraConflict } from "../sync.js";
 import { requestHostPermission } from "../sync-admin.js";
@@ -1281,7 +1281,6 @@ async function openWebdavExtraConflictModal(key) {
     networkBlockReason = t("syncInvalidUrl") || "Remote server URL is missing or invalid.";
   } else if (config?.sync?.authMode === "basic" && config?.sync?.encryptionMode === "vault") {
     try {
-      const { isVaultUnlocked, tryAutoUnlockVault } = await import("../crypto.js");
       let unlocked = isVaultUnlocked();
       if (!unlocked && config.vaultHeader?.check) {
         unlocked = await tryAutoUnlockVault(config.vaultHeader, {

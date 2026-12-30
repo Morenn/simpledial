@@ -1,5 +1,4 @@
 import { t } from "../i18n.js";
-import { applyCachedIconImageSrc } from "../color-utils.js";
 import { resolveCustomWidgetIcon, createCustomSearchIconContent } from "./shared.js";
 
 const validTimeZoneCache = new Map();

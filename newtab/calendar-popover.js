@@ -3,7 +3,7 @@ import { getCurrentLanguage, t } from "./i18n.js";
 import { buildCalendarMonthGrid, normalizeWeekStartsOn } from "./calendar-grid.js";
 import { ensureModalsCssLoaded } from "./modal-drag.js";
 import { requestHostPermissions } from "./permissions.js";
-import { CALENDAR_CACHE_KEY, normalizeCalendarSourceUrl, resolveCalendarSourceUrl } from "./calendar-sources.js";
+import { CALENDAR_CACHE_KEY, resolveCalendarSourceUrl } from "./calendar-sources.js";
 import {
   NOTES_STORAGE_KEY,
   formatLocalDateKey,

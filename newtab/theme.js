@@ -857,7 +857,7 @@ export async function applyGroupTileSize(config = null) {
 }
 
 // ---------- Lock/Unlock tile movements ----------
-export async function applyTilesLock(config = null) {
+export async function applyTilesLock(config = null, { syncWidgetDrag = true } = {}) {
   if (typeof document === "undefined") return;
   if (!config) {
     config = await loadConfig();
@@ -879,7 +879,9 @@ export async function applyTilesLock(config = null) {
     lockBtn.setAttribute("data-i18n-title-key", titleKey);
     lockBtn.setAttribute("data-i18n-aria-key", titleKey);
   }
-  void import("./widget-drag.js").then(m => m.syncWidgetDragState()).catch(() => {});
+  if (syncWidgetDrag) {
+    void import("./widget-drag.js").then(m => m.syncWidgetDragState()).catch(() => {});
+  }
 }
 
 
@@ -1103,7 +1105,7 @@ export async function applySideSpaces(config = null) {
   document.body.classList.toggle("tall-bookmark-tiles", !!appearance.tallBookmarkTiles);
   document.body.classList.toggle("clickable-bookmark-tags", appearance.clickableTags !== false);
   document.body.classList.toggle("highlight-side-spaces", highlightSideSpaces);
-  await applyTilesLock(config);
+  await applyTilesLock(config, { syncWidgetDrag: false });
 
   const topBar = document.getElementById("top-bar");
   if (topBar) {

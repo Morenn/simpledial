@@ -2,7 +2,7 @@ import { handleGroupContext } from "./groups.js";
 import { handleBookmarkContext, moveBookmarkToGroup, isBookmarkIconExcludedById, openBookmarkModal } from "./bookmarks.js";
 import { state, isStackItem, findBookmarkLocation } from "./state.js";
 import { isItemPrivate } from "./private-bookmarks.js";
-import { isPrivacyVeilActive, isPrivacyVeilEnabled, setPrivacyVeilActive } from "./privacy-veil.js";
+import { isPrivacyVeilActive, isPrivacyVeilEnabled, setPrivacyVeilActive, BLANK_CONTEXT_IGNORED_SELECTOR } from "./privacy-veil.js";
 
 // ---------- Context menu ----------
 const contextMenu = document.getElementById("context-menu");
@@ -10,8 +10,6 @@ const moveToItem = document.getElementById("context-move-to");
 const moveToSubmenu = document.getElementById("context-move-to-submenu");
 let contextTarget = null;
 let manageItemsContainer = null;
-
-const BLANK_CONTEXT_IGNORED_SELECTOR = ".modal, #context-menu, #context-move-to-submenu, #stack-popover, input, textarea, select, button, a, label, [role='button'], [contenteditable='true']";
 
 const MANAGE_MENU_BUTTON_SPECS = [
   { id: "theme-toggle", fallbackIcon: "🌓", fallbackLabel: "Switch theme" },
