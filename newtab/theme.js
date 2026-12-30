@@ -1049,7 +1049,9 @@ export async function applySideSpaces(config = null) {
   const highlightSideSpaces = !!appearance.highlightSideSpaces;
   const groupsSpace = normalizeWidgetSpace(appearance.groupsSpace, "header");
   const searchSpace = normalizeWidgetSpace(appearance.searchSpace, "center");
-  const manageSpace = normalizeWidgetSpace(appearance.manageSpace, "header");
+  const manageSpace = appearance.manageSpace === "disabled"
+    ? "disabled"
+    : normalizeWidgetSpace(appearance.manageSpace, "header");
   const syncStatusSpace = appearance.syncStatusSpace === "disabled"
     ? "disabled"
     : normalizeWidgetSpace(appearance.syncStatusSpace, "footer");

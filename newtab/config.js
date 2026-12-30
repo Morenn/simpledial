@@ -97,7 +97,7 @@ export const defaultConfig = {
     lockTiles: false,
     groupsSpace: "header", // "header", "left", "center", "right", "footer"
     searchSpace: "center", // "header", "left", "center", "right", "footer"
-    manageSpace: "header", // "header", "left", "center", "right", "footer"
+    manageSpace: "header", // "disabled", "header", "left", "center", "right", "footer"
     syncStatusSpace: "footer", // "disabled", "header", "left", "center", "right", "footer"
     shortcutPaletteSpace: "footer", // "disabled", "header", "left", "center", "right", "footer"
     bookmarksCountSpace: "footer", // "disabled", "header", "left", "center", "right", "footer"
