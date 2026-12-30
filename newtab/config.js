@@ -198,19 +198,33 @@ export function logDebug(channel, ...args) {
 
 const DANGEROUS_OBJECT_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
-export function sanitizeParsedJson(value) {
-  if (Array.isArray(value)) {
-    return value.map((item) => sanitizeParsedJson(item));
+const MAX_JSON_SANITIZE_DEPTH = 64;
+
+export function sanitizeParsedJson(value, depth = 0, seen = null) {
+  if (depth > MAX_JSON_SANITIZE_DEPTH) {
+    throw new Error("JSON nesting depth exceeded");
   }
   if (!value || typeof value !== "object") {
     return value;
   }
-  const clean = {};
-  for (const key of Object.keys(value)) {
-    if (DANGEROUS_OBJECT_KEYS.has(key)) continue;
-    clean[key] = sanitizeParsedJson(value[key]);
+  const activeSeen = seen || new WeakSet();
+  if (activeSeen.has(value)) {
+    return null;
   }
-  return clean;
+  activeSeen.add(value);
+  try {
+    if (Array.isArray(value)) {
+      return value.map((item) => sanitizeParsedJson(item, depth + 1, activeSeen));
+    }
+    const clean = {};
+    for (const key of Object.keys(value)) {
+      if (DANGEROUS_OBJECT_KEYS.has(key)) continue;
+      clean[key] = sanitizeParsedJson(value[key], depth + 1, activeSeen);
+    }
+    return clean;
+  } finally {
+    activeSeen.delete(value);
+  }
 }
 
 export function parseJsonSafely(text) {

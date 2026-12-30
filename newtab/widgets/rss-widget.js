@@ -191,14 +191,36 @@ function extractFirstTagText(block, tagNames) {
   return "";
 }
 
+function extractXmlTagBlocks(text, tagName, maxBlocks = 200) {
+  const openRe = new RegExp(`<${tagName}(?=[\\s/>])`, "ig");
+  const closeRe = new RegExp(`</${tagName}\\s*>`, "ig");
+  const blocks = [];
+  let cursor = 0;
+  while (cursor < text.length && blocks.length < maxBlocks) {
+    openRe.lastIndex = cursor;
+    const openMatch = openRe.exec(text);
+    if (!openMatch) break;
+    const openEnd = text.indexOf(">", openMatch.index + openMatch[0].length);
+    if (openEnd === -1) break;
+    // Skip self-closing tags (<item /> / <entry/>) so we don't swallow following content.
+    if (text[openEnd - 1] === "/") {
+      cursor = openEnd + 1;
+      continue;
+    }
+    closeRe.lastIndex = openEnd + 1;
+    const closeMatch = closeRe.exec(text);
+    if (!closeMatch) break;
+    blocks.push(text.slice(openEnd + 1, closeMatch.index));
+    cursor = closeMatch.index + closeMatch[0].length;
+  }
+  return blocks;
+}
+
 function parseXmlViaRegex(text, feedUrl) {
   const isAtom = /<feed\b/i.test(text) && /<entry\b/i.test(text);
   const items = [];
   if (isAtom) {
-    const entryRe = /<entry\b[^>]*>([\s\S]*?)<\/entry>/gi;
-    let m;
-    while ((m = entryRe.exec(text)) !== null) {
-      const block = m[1];
+    for (const block of extractXmlTagBlocks(text, "entry")) {
       const title = extractFirstTagText(block, ["title"]);
       const altMatch = block.match(/<link\b[^>]*rel=["']alternate["'][^>]*href=["']([^"']+)["'][^>]*\/?>/i)
         || block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i);
@@ -211,10 +233,7 @@ function parseXmlViaRegex(text, feedUrl) {
     return { feedTitle: extractFirstTagText(text, ["title"]), items };
   }
 
-  const itemRe = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
-  let m;
-  while ((m = itemRe.exec(text)) !== null) {
-    const block = m[1];
+  for (const block of extractXmlTagBlocks(text, "item")) {
     const title = extractFirstTagText(block, ["title"]);
     const linkText = extractFirstTagText(block, ["link"]);
     const guidText = extractFirstTagText(block, ["guid"]);

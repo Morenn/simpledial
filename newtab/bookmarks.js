@@ -1133,7 +1133,7 @@ function pickBestSizedIcon(candidates, srcKey, baseUrl, defaultSize = 0) {
         resolvedHref,
         size: (!c.sizes || c.sizes === "any")
           ? defaultSize
-          : Math.max(...String(c.sizes).split(" ").map(s => parseInt(s, 10) || 0))
+          : String(c.sizes).split(" ").reduce((max, s) => Math.max(max, parseInt(s, 10) || 0), 0)
       };
     })
     .filter(Boolean)

@@ -51,24 +51,38 @@ function createImportedStack(title, children, sectionId = null, now = Date.now()
   };
 }
 
-function collectBookmarksFlat(folderNode, sectionId = null, now = Date.now()) {
-  const results = [];
-  for (const child of folderNode.children || []) {
-    if (isBookmarkNode(child)) {
-      results.push(createImportedBookmark(child, sectionId, now));
-    } else if (isFolderNode(child)) {
-      results.push(...collectBookmarksFlat(child, sectionId, now));
+const MAX_BOOKMARK_TREE_DEPTH = 64;
+
+function collectBookmarksFlat(folderNode, sectionId = null, now = Date.now(), results = [], depth = 0, seen = new WeakSet()) {
+  if (!folderNode || typeof folderNode !== "object" || depth > MAX_BOOKMARK_TREE_DEPTH || seen.has(folderNode)) {
+    return results;
+  }
+  seen.add(folderNode);
+  try {
+    for (const child of folderNode.children || []) {
+      if (isBookmarkNode(child)) {
+        results.push(createImportedBookmark(child, sectionId, now));
+      } else if (isFolderNode(child)) {
+        collectBookmarksFlat(child, sectionId, now, results, depth + 1, seen);
+      }
     }
+  } finally {
+    seen.delete(folderNode);
   }
   return results;
 }
 
-function countBookmarksRecursive(node) {
-  if (!node) return 0;
+function countBookmarksRecursive(node, depth = 0, seen = new WeakSet()) {
+  if (!node || typeof node !== "object" || depth > MAX_BOOKMARK_TREE_DEPTH || seen.has(node)) return 0;
   if (isBookmarkNode(node)) return 1;
+  seen.add(node);
   let count = 0;
-  for (const child of node.children || []) {
-    count += countBookmarksRecursive(child);
+  try {
+    for (const child of node.children || []) {
+      count += countBookmarksRecursive(child, depth + 1, seen);
+    }
+  } finally {
+    seen.delete(node);
   }
   return count;
 }
@@ -79,9 +93,11 @@ function countBookmarksRecursive(node) {
 export function listBookmarkFolders(tree) {
   const folders = [];
   const roots = Array.isArray(tree) ? tree : [];
+  const seen = new WeakSet();
 
   function walk(node, depth) {
-    if (!isFolderNode(node)) return;
+    if (!isFolderNode(node) || depth > MAX_BOOKMARK_TREE_DEPTH || seen.has(node)) return;
+    seen.add(node);
     const directBookmarks = (node.children || []).filter(isBookmarkNode).length;
     const totalBookmarks = countBookmarksRecursive(node);
 
@@ -100,6 +116,7 @@ export function listBookmarkFolders(tree) {
         walk(child, depth + 1);
       }
     }
+    seen.delete(node);
   }
 
   for (const root of roots) {

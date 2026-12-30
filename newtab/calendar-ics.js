@@ -168,9 +168,11 @@ function parseRrule(rawRrule) {
   }
   if (!rule.FREQ) return null;
   const parsedUntil = rule.UNTIL ? parseIcsDateValue(rule.UNTIL) : null;
+  const rawInterval = Number(rule.INTERVAL);
+  const interval = Number.isFinite(rawInterval) && rawInterval >= 1 ? Math.floor(rawInterval) : 1;
   return {
     freq: rule.FREQ,
-    interval: Math.max(1, Number(rule.INTERVAL) || 1),
+    interval,
     count: Number(rule.COUNT) > 0 ? Number(rule.COUNT) : null,
     untilMs: parsedUntil ? (parsedUntil.allDay ? parsedUntil.ms + DAY_MS - 1 : parsedUntil.ms) : null,
     byDay: rule.BYDAY ? rule.BYDAY.split(",").map((s) => s.trim()) : null,
@@ -216,15 +218,18 @@ function expandEventOccurrences(baseEvent, rangeStartMs, rangeEndMs) {
         .map((token) => WEEKDAY_CODES.indexOf(token.slice(-2)))
         .filter((idx) => idx >= 0),
     );
+    if (targetDays.size === 0) return results;
     const startDate = new Date(baseEvent.startMs);
     const weekStart = new Date(startDate.getTime());
     weekStart.setDate(weekStart.getDate() - weekStart.getDay());
 
     let scanned = 0;
-    for (let weekIdx = 0; scanned < MAX_RRULE_ITERATIONS && results.length < MAX_RRULE_OCCURRENCES; weekIdx += rule.interval) {
+    let weekSteps = 0;
+    for (let weekIdx = 0; weekSteps < MAX_RRULE_ITERATIONS && scanned < MAX_RRULE_ITERATIONS && results.length < MAX_RRULE_OCCURRENCES; weekIdx += rule.interval, weekSteps += 1) {
       const baseWeek = new Date(weekStart.getTime());
       baseWeek.setDate(baseWeek.getDate() + weekIdx * 7);
-      if (baseWeek.getTime() > untilMs) break;
+      const baseWeekMs = baseWeek.getTime();
+      if (!Number.isFinite(baseWeekMs) || baseWeekMs > untilMs) break;
 
       for (let dow = 0; dow < 7; dow += 1) {
         if (!targetDays.has(dow)) continue;
