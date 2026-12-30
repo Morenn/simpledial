@@ -787,15 +787,25 @@ export async function resolveWebdavExtraConflict(key, resolution) {
       return { ok: true, resolution };
     }
 
-    const { folderBase, headers } = await buildWebdavFolderRequestContext("resolveWebdavExtraConflict");
+    let folderBase;
+    let headers;
+    try {
+      ({ folderBase, headers } = await buildWebdavFolderRequestContext("resolveWebdavExtraConflict"));
+    } catch (err) {
+      return { ok: false, reason: err?.message || "credentials-error" };
+    }
     const fileUrl = `${folderBase}/${spec.filename}`;
+
+    if (key === "private") {
+      await loadPrivateBookmarks();
+    }
 
     if (resolution === "remote") {
       const remoteRes = await webdavGetJsonFile(fileUrl, headers);
       if (!remoteRes.ok || remoteRes.notFound || remoteRes.data?.data === undefined) {
         return { ok: false, reason: remoteRes.notFound ? "not-found" : "http-error", status: remoteRes.status };
       }
-      spec.applyRemote(config, remoteRes.data.data);
+      await spec.applyRemote(config, remoteRes.data.data);
       config.sync.lastSyncedExtraHashes[key] = await hashExtraPayload(spec.buildPayload(config));
       config.sync.lastSeenExtraUpdatedAt[key] = Number(remoteRes.data.updatedAt || 0) || 0;
       config.sync[spec.syncFlag] = true;

@@ -1267,12 +1267,55 @@ async function openWebdavExtraConflictModal(key) {
       if (btn) btn.disabled = disabled;
     }
   };
+  const setNetworkChoicesDisabled = (disabled) => {
+    for (const btn of [useRemoteBtn, useLocalBtn]) {
+      if (btn) btn.disabled = disabled;
+    }
+  };
   setDisabled(false);
 
+  // Check remote URL and credentials/vault availability before allowing Use Remote / Use Local
+  const rawServerUrl = typeof config?.sync?.serverUrl === "string" ? config.sync.serverUrl.trim() : "";
+  let networkBlockReason = "";
+  if (!rawServerUrl) {
+    networkBlockReason = t("syncInvalidUrl") || "Remote server URL is missing or invalid.";
+  } else if (config?.sync?.authMode === "basic" && config?.sync?.encryptionMode === "vault") {
+    try {
+      const { isVaultUnlocked, tryAutoUnlockVault } = await import("../crypto.js");
+      let unlocked = isVaultUnlocked();
+      if (!unlocked && config.vaultHeader?.check) {
+        unlocked = await tryAutoUnlockVault(config.vaultHeader, {
+          autoLockMinutes: config.vaultAutoLockMinutes || 0
+        });
+      }
+      if (!unlocked) {
+        networkBlockReason = t("vaultLockedClickToUnlock") || "Vault is locked. Unlock it to use remote or local sync resolution.";
+      }
+    } catch {
+      networkBlockReason = t("vaultLockedClickToUnlock") || "Vault is locked. Unlock it to use remote or local sync resolution.";
+    }
+  } else if (config?.sync?.authMode === "basic" && !config?.sync?.password) {
+    networkBlockReason = t("syncCredentialsMissing") || "Sync credentials are missing.";
+  }
+
+  if (networkBlockReason) {
+    setNetworkChoicesDisabled(true);
+    if (statusEl) statusEl.textContent = "🔒 " + networkBlockReason;
+  }
+
   const runChoice = async (resolution) => {
+    if ((resolution === "remote" || resolution === "local") && networkBlockReason) {
+      if (statusEl) statusEl.textContent = "🔒 " + networkBlockReason;
+      return;
+    }
     setDisabled(true);
     if (statusEl) statusEl.textContent = "⏳ " + (t("syncing") || "Syncing...");
-    const res = await resolveWebdavExtraConflict(key, resolution);
+    let res;
+    try {
+      res = await resolveWebdavExtraConflict(key, resolution);
+    } catch (err) {
+      res = { ok: false, reason: err?.message || "sync-error" };
+    }
     if (res?.ok) {
       closeModal(modal);
       const latest = await loadConfig();
@@ -1284,6 +1327,9 @@ async function openWebdavExtraConflictModal(key) {
     } else {
       if (statusEl) statusEl.textContent = "❌ " + getSyncFailureMessage(res);
       setDisabled(false);
+      if (networkBlockReason) {
+        setNetworkChoicesDisabled(true);
+      }
     }
   };
 
