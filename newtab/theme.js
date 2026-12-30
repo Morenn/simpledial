@@ -871,7 +871,7 @@ export async function applyTilesLock(config = null) {
     lockBtn.textContent = isLocked ? "🔒" : "🔓";
     lockBtn.classList.toggle("locked", isLocked);
     const titleKey = isLocked ? "unlockTiles" : "lockTiles";
-    const fallback = isLocked ? "Unlock tile movements" : "Lock tile movements";
+    const fallback = isLocked ? "Unlock tile/widget movement" : "Lock tile/widget movement";
     const translated = t(titleKey);
     const titleText = translated && translated !== titleKey ? translated : fallback;
     lockBtn.title = titleText;
@@ -879,6 +879,7 @@ export async function applyTilesLock(config = null) {
     lockBtn.setAttribute("data-i18n-title-key", titleKey);
     lockBtn.setAttribute("data-i18n-aria-key", titleKey);
   }
+  void import("./widget-drag.js").then(m => m.syncWidgetDragState()).catch(() => {});
 }
 
 
@@ -1149,12 +1150,14 @@ export async function applySideSpaces(config = null) {
   };
   const customAlignMap = {};
   const customNewRowMap = {};
+  const customGroupKeyById = {};
   const groupSpaceByKey = new Map();
   for (const cw of customWidgets) {
     if (!cw?.id) continue;
     const gName = typeof cw.groupName === "string" ? cw.groupName.trim() : "";
     if (!gName) continue;
     const gKey = `${cw.type || "custom-search"}:${gName.toLowerCase()}`;
+    customGroupKeyById[cw.id] = gKey;
     if (!groupSpaceByKey.has(gKey) || cw.isDefault) {
       groupSpaceByKey.set(gKey, cw.space === "disabled" ? "disabled" : normalizeWidgetSpace(cw.space, "right"));
     }
@@ -1197,6 +1200,8 @@ export async function applySideSpaces(config = null) {
     if (space === "disabled") {
       el.style.display = "none";
       el.dataset.space = "disabled";
+      el.dataset.widgetKey = key;
+      el.draggable = false;
       delete el.dataset.widgetAlign;
       continue;
     }
@@ -1246,6 +1251,8 @@ export async function applySideSpaces(config = null) {
       targetContainer.appendChild(el);
     }
     el.dataset.space = space;
+    el.dataset.widgetKey = key;
+    el.dataset.widgetGroupKey = customGroupKeyById[key] || key;
   }
 
   if (searchWidget) {
@@ -1291,6 +1298,8 @@ export async function applySideSpaces(config = null) {
     );
     pageFooter.style.display = hasFooterWidget ? "" : "none";
   }
+
+  void import("./widget-drag.js").then(m => m.initWidgetDrag(applySideSpaces)).catch(() => {});
 }
 
 // ---------- Toggle theme & tile lock ----------

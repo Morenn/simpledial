@@ -661,13 +661,18 @@ function initializeGlobalDragListeners() {
   dragListenersInitialized = true;
 
   document.addEventListener("dragstart", e => {
-    if (document.body?.classList.contains("tiles-locked")) {
-      e.preventDefault();
-      return;
-    }
-
     const targetEl = toElement(e.target);
     if (!targetEl) return;
+
+    // Allow dragging inside modals (e.g., widget reordering in Settings UI) even when tiles are locked.
+    if (targetEl.closest(".modal")) return;
+
+    if (document.body?.classList.contains("tiles-locked")) {
+      if (targetEl.closest(".bookmark-tile, .group-tab, [data-widget-key]")) {
+        e.preventDefault();
+      }
+      return;
+    }
 
     // Group tab reordering has its own listener in groups.js
     if (targetEl.closest(".group-tab")) return;

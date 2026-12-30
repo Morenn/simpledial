@@ -861,10 +861,10 @@
     "message": "Korkeat kirjanmerkkiruudut (tunnisteet nimen alla)"
   },
   "lockTiles": {
-    "message": "Lukitse ruutujen siirto"
+    "message": "Lukitse ruutujen/widgetien siirto"
   },
   "unlockTiles": {
-    "message": "Avaa ruutujen siirron lukitus"
+    "message": "Avaa ruutujen/widgetien siirron lukitus"
   },
   "highlightSideSpaces": {
     "message": "Korosta sivupienoisohjelma-alueet"

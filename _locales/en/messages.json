@@ -861,10 +861,10 @@
     "message": "Tall bookmark tiles (tags under name)"
   },
   "lockTiles": {
-    "message": "Lock tile movement"
+    "message": "Lock tile/widget movement"
   },
   "unlockTiles": {
-    "message": "Unlock tile movement"
+    "message": "Unlock tile/widget movement"
   },
   "highlightSideSpaces": {
     "message": "Highlight side widget spaces"

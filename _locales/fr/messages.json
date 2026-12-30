@@ -861,10 +861,10 @@
     "message": "Tuiles de favoris hautes (étiquettes sous le nom)"
   },
   "lockTiles": {
-    "message": "Verrouiller le déplacement des tuiles"
+    "message": "Verrouiller le déplacement des tuiles/widgets"
   },
   "unlockTiles": {
-    "message": "Déverrouiller le déplacement des tuiles"
+    "message": "Déverrouiller le déplacement des tuiles/widgets"
   },
   "highlightSideSpaces": {
     "message": "Mettre en évidence les espaces latéraux"

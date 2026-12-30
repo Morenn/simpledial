@@ -3991,3 +3991,107 @@ body.clickable-bookmark-tags .bookmark-tag-badge:not(.bookmark-tag-more):hover {
   font-size: 0.72rem;
   font-weight: 700;
 }
+
+/* Widget drag-and-drop across spaces (respects tiles-locked) */
+body:not(.tiles-locked) [data-widget-key] {
+  cursor: grab;
+}
+
+body:not(.tiles-locked) [data-widget-key] input,
+body:not(.tiles-locked) [data-widget-key] textarea {
+  cursor: text;
+}
+
+body:not(.tiles-locked) [data-widget-key] button,
+body:not(.tiles-locked) [data-widget-key] a,
+body:not(.tiles-locked) [data-widget-key] select {
+  cursor: pointer;
+}
+
+body.tiles-locked [data-widget-key] {
+  cursor: default;
+}
+
+.widget-is-dragging {
+  opacity: 0.45;
+}
+
+body.widget-dragging #top-bar,
+body.widget-dragging #left-space,
+body.widget-dragging #right-space,
+body.widget-dragging #center-space-widgets,
+body.widget-dragging #center-space-bottom-widgets,
+body.widget-dragging #page-footer,
+body.widget-dragging #footer-widgets {
+  outline: 1.5px dashed rgba(255, 255, 255, 0.28);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+body.widget-dragging #left-space,
+body.widget-dragging #right-space {
+  display: flex !important;
+  min-width: 120px;
+  min-height: 80px;
+}
+
+body.compact-side-spaces.widget-dragging #left-space,
+body.compact-side-spaces.widget-dragging #right-space {
+  position: fixed;
+  top: 4.5rem;
+  bottom: 4rem;
+  z-index: 60;
+  transform: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  background: var(--bg2);
+}
+
+body.compact-side-spaces.widget-dragging #left-space {
+  left: 0.5rem;
+}
+
+body.compact-side-spaces.widget-dragging #right-space {
+  right: 0.5rem;
+}
+
+body.widget-dragging #center-space-widgets,
+body.widget-dragging #center-space-bottom-widgets {
+  display: flex !important;
+  min-height: 36px;
+}
+
+body.widget-dragging #page-footer {
+  display: flex !important;
+  min-height: 40px;
+}
+
+body.widget-dragging #footer-widgets {
+  display: flex !important;
+  min-width: 160px;
+  min-height: 28px;
+}
+
+.widget-drop-target-active {
+  outline: 2px solid var(--accent) !important;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.widget-drop-before {
+  box-shadow: -3px 0 0 0 var(--accent);
+}
+
+.widget-drop-after {
+  box-shadow: 3px 0 0 0 var(--accent);
+}
+
+#left-space .widget-drop-before,
+#right-space .widget-drop-before {
+  box-shadow: 0 -3px 0 0 var(--accent);
+}
+
+#left-space .widget-drop-after,
+#right-space .widget-drop-after {
+  box-shadow: 0 3px 0 0 var(--accent);
+}

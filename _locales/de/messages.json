@@ -861,10 +861,10 @@
     "message": "Höhere Lesezeichen-Kacheln (Tags unter Namen)"
   },
   "lockTiles": {
-    "message": "Kachel-Verschiebung sperren"
+    "message": "Kachel-/Widget-Verschiebung sperren"
   },
   "unlockTiles": {
-    "message": "Kachel-Verschiebung entsperren"
+    "message": "Kachel-/Widget-Verschiebung entsperren"
   },
   "highlightSideSpaces": {
     "message": "Seitliche Widget-Bereiche hervorheben"

@@ -861,10 +861,10 @@
     "message": "Vyšší dlaždice záložek (štítky pod názvem)"
   },
   "lockTiles": {
-    "message": "Uzamknout přesouvání dlaždic"
+    "message": "Uzamknout přesouvání dlaždic/widgetů"
   },
   "unlockTiles": {
-    "message": "Odemknout přesouvání dlaždic"
+    "message": "Odemknout přesouvání dlaždic/widgetů"
   },
   "highlightSideSpaces": {
     "message": "Zvýraznit boční prostory pro widgety"

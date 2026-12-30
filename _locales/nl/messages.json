@@ -861,10 +861,10 @@
     "message": "Hogere bladwijzertegels (tags onder naam)"
   },
   "lockTiles": {
-    "message": "Tegelverplaatsing vergrendelen"
+    "message": "Tegel-/widgetverplaatsing vergrendelen"
   },
   "unlockTiles": {
-    "message": "Tegelverplaatsing ontgrendelen"
+    "message": "Tegel-/widgetverplaatsing ontgrendelen"
   },
   "highlightSideSpaces": {
     "message": "Zijruimten voor widgets markeren"
