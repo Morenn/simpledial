@@ -742,7 +742,10 @@ export function applyCachedIconImageSrc(imgEl, iconUrl) {
       if (!imgEl.isConnected || imgEl.dataset.pendingRemoteIcon !== iconUrl) return;
       delete imgEl.dataset.pendingRemoteIcon;
       imgEl.addEventListener("error", () => {
-        writeIconUrlCacheEntry(iconUrl.trim(), { failedAt: Date.now() });
+        const key = iconUrl.trim();
+        if (!getCachedIconUrlDataUrl(key)) {
+          writeIconUrlCacheEntry(key, { failedAt: Date.now() });
+        }
       }, { once: true });
       imgEl.src = iconUrl;
       void cacheIconUrlIfNeeded(iconUrl);

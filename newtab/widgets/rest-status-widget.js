@@ -338,11 +338,21 @@ export async function fetchAndEvaluateRestWidget(widget) {
       const MAX_REST_RESPONSE_BYTES = 512 * 1024;
       const contentLength = Number(res.headers?.get?.("content-length") || 0);
       if (contentLength > MAX_REST_RESPONSE_BYTES) {
+        void res.body?.cancel?.().catch(() => {});
         return evaluateRestResponse({ ok: false, status: res.status, error: "Response too large (max 512KB)" }, widget);
       }
-      const text = await res.text();
-      if (text.length > MAX_REST_RESPONSE_BYTES) {
-        return evaluateRestResponse({ ok: false, status: res.status, error: "Response too large (max 512KB)" }, widget);
+      let text;
+      if (typeof res.arrayBuffer === "function") {
+        const buf = await res.arrayBuffer();
+        if (buf.byteLength > MAX_REST_RESPONSE_BYTES) {
+          return evaluateRestResponse({ ok: false, status: res.status, error: "Response too large (max 512KB)" }, widget);
+        }
+        text = new TextDecoder("utf-8").decode(buf);
+      } else {
+        text = await res.text();
+        if (new TextEncoder().encode(text).byteLength > MAX_REST_RESPONSE_BYTES) {
+          return evaluateRestResponse({ ok: false, status: res.status, error: "Response too large (max 512KB)" }, widget);
+        }
       }
       if (text) {
         try {

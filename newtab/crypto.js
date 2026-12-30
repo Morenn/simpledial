@@ -401,7 +401,7 @@ export async function tryAutoUnlockVault(header, { autoLockMinutes = 0 } = {}) {
   if (vaultDek) {
     if (!sessionPersisted) return true;
     const rec = await readSessionRecord();
-    if (rec && rec.exp > 0 && Date.now() >= rec.exp) {
+    if (!rec || (rec.exp > 0 && Date.now() >= rec.exp)) {
       await lockVault();
       return false;
     }
@@ -466,8 +466,10 @@ export async function changeVaultPassword(oldPassword, newPassword, header, { kd
     err.policyErrors = check.errors;
     throw err;
   }
+  if (!header?.salt || !header?.wrappedKey || !header?.check) {
+    throw new Error("WRONG_PASSWORD");
+  }
   const existingRec = autoLockMinutes === undefined ? await readSessionRecord() : null;
-  await unlockVault(oldPassword, header, { storeSession: false });
   const resolved = resolveVaultKdf(header.kdf || "PBKDF2-SHA256", header.iterations, { enforceMinIterations: false });
   const { key: kek } = await deriveKeyFromPassword(oldPassword, header.salt, {
     iterations: resolved.iterations,
@@ -475,19 +477,35 @@ export async function changeVaultPassword(oldPassword, newPassword, header, { kd
     extractable: false,
     base64UrlSalt: true
   });
-  const rawDek = await decryptVaultBlock(kek, header.wrappedKey, buildVaultHeaderAad(header));
-  if (autoLockMinutes === undefined && existingRec?.exp > Date.now() && ext?.storage?.session?.set) {
+  const aad = buildVaultHeaderAad(header);
+  let rawDek;
+  try {
+    rawDek = await decryptVaultBlock(kek, header.wrappedKey, aad);
+  } catch {
+    throw new Error("WRONG_PASSWORD");
+  }
+  const key = await importRawKey(rawDek, false);
+  if (!(await verifyVaultCheck(key, header.check, aad))) {
+    throw new Error("WRONG_PASSWORD");
+  }
+  const targetKdf = kdf || header.kdf || DEFAULT_VAULT_KDF;
+  const newHeader = await wrapDek(newPassword, rawDek, key, targetKdf);
+  vaultDek = key;
+  if (autoLockMinutes !== undefined) {
+    await storeSessionKey(rawDek, autoLockMinutes);
+  } else if (existingRec?.exp > Date.now() && ext?.storage?.session?.set) {
     try {
       await ext.storage.session.set({ [SESSION_KEY]: { k: toBase64Url(rawDek), exp: existingRec.exp } });
       sessionPersisted = true;
     } catch {
       // ignore
     }
+  } else if (existingRec && existingRec.exp === 0) {
+    await storeSessionKey(rawDek, 0);
   } else {
-    await storeSessionKey(rawDek, autoLockMinutes ?? 0);
+    sessionPersisted = false;
   }
-  const targetKdf = kdf || header.kdf || DEFAULT_VAULT_KDF;
-  return wrapDek(newPassword, rawDek, vaultDek, targetKdf);
+  return newHeader;
 }
 
 export async function encryptField(plaintext, context = "") {

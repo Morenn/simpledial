@@ -1,4 +1,5 @@
-﻿import { requestNamedPermission } from "./permissions.js";
+﻿import { requestNamedPermission, requestHostPermissions } from "./permissions.js";
+import { isAllowedThemeUrl } from "./theme.js";
 import { loadConfig, saveConfig, updateDebugLoggingFlags } from "./config.js";
 import { t, getCurrentLanguage, setLanguage, resetLanguageToBrowser, getSavedLanguageOverride } from "./i18n.js";
 import { measureAddonStorageUsage, formatStorageBytes } from "./storage-stats.js";
@@ -34,7 +35,8 @@ import {
   applyAppearanceToConfig,
   ensureAppearanceDraft,
   revertAppearancePreviewToSaved,
-  updateDateTimeVisibility
+  updateDateTimeVisibility,
+  getCachedThemeUrlSync
 } from "./settings/appearance-ui.js";
 import {
   initHousekeeperSettings,
@@ -200,6 +202,18 @@ function initializeSettingsDirtyTracking() {
 }
 
 async function persistSettings(closeAfterSave = false) {
+  // Initiate theme URL permission request before the first await so Firefox keeps the user gesture.
+  let themePermPromise = null;
+  const selectedThemeNow = document.getElementById("theme-select")?.value || "";
+  const rawThemeUrlNow = document.getElementById("theme-css-url-input")?.value?.trim() || "";
+  const cachedThemeNow = getCachedThemeUrlSync();
+  const isPreviewedNow = Boolean(
+    settingsState.appearancePreviewUrlCss && settingsState.appearancePreviewUrlTarget === rawThemeUrlNow
+  );
+  const isCachedNow = Boolean(cachedThemeNow && cachedThemeNow.url === rawThemeUrlNow && cachedThemeNow.css);
+  if (selectedThemeNow === "custom-url" && isAllowedThemeUrl(rawThemeUrlNow) && !isPreviewedNow && !isCachedNow) {
+    themePermPromise = requestHostPermissions(rawThemeUrlNow);
+  }
   const config = await loadConfig();
 
   if (!applySyncToConfig(config)) {
@@ -216,7 +230,7 @@ async function persistSettings(closeAfterSave = false) {
     .sort()
     .join(",");
 
-  const appearanceOk = await applyAppearanceToConfig(config, { setSyncStatusMessage });
+  const appearanceOk = await applyAppearanceToConfig(config, { setSyncStatusMessage, permPromise: themePermPromise });
   if (!appearanceOk) {
     return false;
   }

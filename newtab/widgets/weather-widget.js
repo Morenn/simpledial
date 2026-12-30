@@ -90,6 +90,31 @@ export async function requestWeatherPermission(provider) {
   return requestHostPermissions(getWeatherProviderEndpointUrl(provider));
 }
 
+const MAX_WEATHER_RESPONSE_BYTES = 512 * 1024;
+
+async function readWeatherJsonWithLimit(res) {
+  const contentLength = Number(res.headers?.get?.("content-length") || 0);
+  if (contentLength > MAX_WEATHER_RESPONSE_BYTES) {
+    void res.body?.cancel?.().catch(() => {});
+    throw new Error("Response too large");
+  }
+  if (typeof res.arrayBuffer === "function") {
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength > MAX_WEATHER_RESPONSE_BYTES) {
+      throw new Error("Response too large");
+    }
+    return JSON.parse(new TextDecoder("utf-8").decode(buf));
+  }
+  if (typeof res.text === "function") {
+    const text = await res.text();
+    if (new TextEncoder().encode(text).byteLength > MAX_WEATHER_RESPONSE_BYTES) {
+      throw new Error("Response too large");
+    }
+    return JSON.parse(text);
+  }
+  return await res.json();
+}
+
 export async function searchWeatherLocations(query) {
   const q = typeof query === "string" ? query.trim() : "";
   if (!q) return [];
@@ -101,21 +126,17 @@ export async function searchWeatherLocations(query) {
   }
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timerId = controller ? setTimeout(() => controller.abort(), 10000) : null;
-  let res;
+  let data;
   try {
-    res = await fetch(url, {
+    const res = await fetch(url, {
       credentials: "omit",
       ...(controller ? { signal: controller.signal } : {})
     });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    data = await readWeatherJsonWithLimit(res);
   } finally {
     if (timerId !== null) clearTimeout(timerId);
   }
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const contentLength = Number(res.headers?.get?.("content-length") || 0);
-  if (contentLength > 512 * 1024) throw new Error("Response too large");
-  const text = await res.text();
-  if (text.length > 512 * 1024) throw new Error("Response too large");
-  const data = JSON.parse(text);
   const list = Array.isArray(data?.results) ? data.results : [];
   return list.map(r => {
     const parts = [r.name, r.admin1, r.country_code].filter(Boolean);
@@ -193,7 +214,7 @@ async function fetchOpenMeteo(widget) {
   try {
     const res = await fetch(url, { signal: controller.signal });
     if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
-    const data = await res.json();
+    const data = await readWeatherJsonWithLimit(res);
     const cur = data?.current || {};
     const curIsDay = cur.is_day === undefined ? true : Number(cur.is_day) !== 0;
     const mapped = mapWmoWeatherCode(cur.weather_code, curIsDay);
@@ -301,7 +322,7 @@ async function fetchOpenWeatherMap(widget) {
       fetch(forecastUrl, { signal: controller.signal })
     ]);
     if (!curRes.ok) return { ok: false, error: `HTTP ${curRes.status}` };
-    const curData = await curRes.json();
+    const curData = await readWeatherJsonWithLimit(curRes);
     const w0 = curData?.weather?.[0] || {};
     const mapped = mapOpenWeatherCondition(w0.id, w0.main, isOwmDaytime(curData, curData?.sys));
     const current = {
@@ -314,7 +335,7 @@ async function fetchOpenWeatherMap(widget) {
       condition: mapped.label
     };
 
-    const fcData = fcRes.ok ? await fcRes.json() : null;
+    const fcData = fcRes.ok ? await readWeatherJsonWithLimit(fcRes) : null;
     const fcList = Array.isArray(fcData?.list) ? fcData.list : [];
     const hourly = fcList.slice(0, 8).map(entry => {
       const m = mapOpenWeatherCondition(entry?.weather?.[0]?.id, entry?.weather?.[0]?.main, isOwmDaytime(entry));

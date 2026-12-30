@@ -231,7 +231,9 @@ const WEBDAV_EXTRA_SECTION_SPECS = {
         const getWidgetOrigin = (rawUrl) => {
           if (typeof rawUrl !== "string" || !rawUrl.trim()) return "";
           try {
-            return new URL(rawUrl.trim()).origin;
+            const parsed = new URL(rawUrl.trim());
+            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+            return parsed.origin && parsed.origin !== "null" ? parsed.origin : "";
           } catch {
             return "";
           }
@@ -256,10 +258,13 @@ const WEBDAV_EXTRA_SECTION_SPECS = {
             const hasLocalAuth = Boolean(localMatch?.authHeaderValue);
             const hasLocalApiKey = Boolean(localMatch?.apiKey);
             // Only reattach local secrets when the remote widget still targets the same origin/provider.
+            const sameType = localMatch ? (localMatch.type || "") === (w.type || "") : false;
             const sameEndpointOrigin = hasLocalAuth
+              && sameType
               && getWidgetOrigin(localMatch.endpointUrl) !== ""
               && getWidgetOrigin(localMatch.endpointUrl) === getWidgetOrigin(w.endpointUrl);
             const sameWeatherProvider = hasLocalApiKey
+              && sameType
               && (localMatch.provider || "open-meteo") === (w.provider || "open-meteo");
             if ("authHeaderValue" in w || hasLocalAuth) {
               nextWidget.authHeaderValue = sameEndpointOrigin ? localMatch.authHeaderValue : "";
@@ -273,7 +278,8 @@ const WEBDAV_EXTRA_SECTION_SPECS = {
             return nextWidget;
           });
         }
-        cfg.appearance = { ...cfg.appearance, ...nextRemote };
+        const { showDeleted: _sdW, lockTiles: _ltW, calendarSources: _csW, ...safeRemoteWidgets } = nextRemote;
+        cfg.appearance = { ...cfg.appearance, ...safeRemoteWidgets };
       }
     }
   },
@@ -284,7 +290,8 @@ const WEBDAV_EXTRA_SECTION_SPECS = {
     buildPayload: (cfg) => buildBackgroundExtraPayload(cfg),
     applyRemote: (cfg, remoteData) => {
       if (remoteData && typeof remoteData === "object") {
-        cfg.appearance = { ...cfg.appearance, ...remoteData };
+        const { showDeleted: _sdB, lockTiles: _ltB, calendarSources: _csB, ...safeRemoteBg } = remoteData;
+        cfg.appearance = { ...cfg.appearance, ...safeRemoteBg };
       }
     }
   }

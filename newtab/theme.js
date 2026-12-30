@@ -129,21 +129,131 @@ function isAllowedBackgroundImage(bgImage) {
   return allowed;
 }
 
-function normalizeCssEscapesAndComments(cssText) {
-  // Strip CSS comments first so split tokens like @import/*x*/ or u/*x*/rl(...) cannot bypass checks
-  const withoutComments = cssText.replace(/\/\*[\s\S]*?\*\//g, "");
-  // Decode CSS hex escapes (\69 -> i) and simple backslash escapes (\u -> u)
-  return withoutComments
-    .replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_, hex) => {
+function decodeCssEscapesSegment(segment) {
+  return segment.replace(/\\(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\r\n\f])?|([^\r\n\f0-9a-fA-F]))/g, (m, hex, ch) => {
+    if (hex !== undefined) {
       const code = Number.parseInt(hex, 16);
       if (!Number.isFinite(code) || code <= 0 || code > 0x10ffff) return "";
+      if (code === 0x22 || code === 0x27) return `\\${hex} `;
       try {
         return String.fromCodePoint(code);
       } catch {
         return "";
       }
-    })
-    .replace(/\\([^\r\n\f0-9a-fA-F])/g, "$1");
+    }
+    return (ch === '"' || ch === "'" || ch === "\\") ? m : ch;
+  });
+}
+
+function normalizeCssEscapesAndComments(cssText) {
+  // Preserve quoted string literals so content: "\22" or "a /* b */ c" is not corrupted,
+  // while still stripping comments and decoding escapes outside strings.
+  let out = "";
+  let i = 0;
+  let plainStart = 0;
+  const len = cssText.length;
+  while (i < len) {
+    const ch = cssText[i];
+    if (ch === "\\" && i + 1 < len) {
+      // Advance past escaped character so \" or \' outside strings is never treated as a string opener
+      i += (cssText[i + 1] === "\r" && cssText[i + 2] === "\n") ? 3 : 2;
+      continue;
+    }
+    if (ch === "\"" || ch === "'") {
+      if (i > plainStart) {
+        out += decodeCssEscapesSegment(cssText.slice(plainStart, i));
+      }
+      const end = scanCssStringEnd(cssText, i);
+      out += cssText.slice(i, end);
+      i = end;
+      plainStart = end;
+      continue;
+    }
+    if (ch === "/" && cssText[i + 1] === "*") {
+      if (i > plainStart) {
+        out += decodeCssEscapesSegment(cssText.slice(plainStart, i));
+      }
+      const end = cssText.indexOf("*/", i + 2);
+      i = end === -1 ? len : end + 2;
+      plainStart = i;
+      continue;
+    }
+    i += 1;
+  }
+  if (len > plainStart) {
+    out += decodeCssEscapesSegment(cssText.slice(plainStart));
+  }
+  return out;
+}
+
+function scanCssStringEnd(cssText, startIdx) {
+  const quote = cssText[startIdx];
+  let i = startIdx + 1;
+  while (i < cssText.length) {
+    const ch = cssText[i];
+    if (ch === "\\" && i + 1 < cssText.length) {
+      i += (cssText[i + 1] === "\r" && cssText[i + 2] === "\n") ? 3 : 2;
+      continue;
+    }
+    if (ch === "\n" || ch === "\r" || ch === "\f") {
+      break;
+    }
+    if (ch === quote) {
+      return i + 1;
+    }
+    i += 1;
+  }
+  return i;
+}
+
+function stripCssImageSet(cssText) {
+  const fnRe = /(?:-webkit-)?image-set\s*\(/iy;
+  let out = "";
+  let i = 0;
+  const len = cssText.length;
+  while (i < len) {
+    const ch = cssText[i];
+    if (ch === "\\" && i + 1 < len) {
+      const step = (cssText[i + 1] === "\r" && cssText[i + 2] === "\n") ? 3 : 2;
+      out += cssText.slice(i, i + step);
+      i += step;
+      continue;
+    }
+    if (ch === "\"" || ch === "'") {
+      const end = scanCssStringEnd(cssText, i);
+      out += cssText.slice(i, end);
+      i = end;
+      continue;
+    }
+    if (ch === "i" || ch === "I" || ch === "-") {
+      fnRe.lastIndex = i;
+      const m = fnRe.exec(cssText);
+      if (m && (i === 0 || !/[a-z0-9_-]/i.test(cssText[i - 1]))) {
+        let depth = 1;
+        let j = i + m[0].length;
+        while (j < len && depth > 0) {
+          const inner = cssText[j];
+          if (inner === "\\" && j + 1 < len) {
+            j += (cssText[j + 1] === "\r" && cssText[j + 2] === "\n") ? 3 : 2;
+            continue;
+          }
+          if (inner === "\"" || inner === "'") {
+            j = scanCssStringEnd(cssText, j);
+            continue;
+          }
+          if (inner === "(") depth += 1;
+          else if (inner === ")") depth -= 1;
+          j += 1;
+        }
+        out += "none";
+        i = j;
+        continue;
+      }
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
 }
 
 function sanitizeCssUrlFunctionTarget(target) {
@@ -173,14 +283,14 @@ export function sanitizeCustomCss(cssText) {
       .replace(/(?:url|src)\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s"']*))\s*\)/gi, (_, dq, sq, uq) => {
         return sanitizeCssUrlFunctionTarget(dq ?? sq ?? uq ?? "");
       })
-      // Strip image-set(...) / -webkit-image-set(...) bare string URLs
-      .replace(/(?:-webkit-)?image-set\(([^)]*)\)/gi, "none")
+      // Strip image-set(...) / -webkit-image-set(...) bare string URLs (balanced parens)
       // Strip legacy script-execution CSS constructs
       .replace(/expression\s*\(/gi, "/* blocked */(")
       .replace(/-moz-binding\s*:/gi, "/* blocked */:")
       .replace(/<\/style/gi, "<\\/style");
-    if (next === out) break;
-    out = next;
+    const stripped = stripCssImageSet(next);
+    if (stripped === out) break;
+    out = stripped;
   }
   return out;
 }

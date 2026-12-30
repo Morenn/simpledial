@@ -406,11 +406,26 @@ export function populateAppearanceSettings(config) {
   settingsState.appearanceDraft = createAppearanceDraftFromConfig(config);
   settingsState.appearancePreviewUrlCss = "";
   settingsState.appearancePreviewUrlTarget = "";
+  resetThemeUrlConfirmState();
   applyThemeDraftToControls(settingsState.appearanceDraft);
   if (massColorFromIconStatus) massColorFromIconStatus.textContent = "";
+  const cacheSeedSeq = ++themeUrlCacheSeedSeq;
+  void getCustomThemeUrlCache().then((cachedEntry) => {
+    if (cacheSeedSeq !== themeUrlCacheSeedSeq) return;
+    lastKnownThemeUrlCache = (cachedEntry?.url && cachedEntry?.css)
+      ? { url: cachedEntry.url, css: cachedEntry.css }
+      : null;
+  }).catch(() => {});
 }
 
-export async function applyAppearanceToConfig(config, { setSyncStatusMessage }) {
+let lastKnownThemeUrlCache = null;
+let themeUrlCacheSeedSeq = 0;
+
+export function getCachedThemeUrlSync() {
+  return lastKnownThemeUrlCache;
+}
+
+export async function applyAppearanceToConfig(config, { setSyncStatusMessage, permPromise: permPromiseOverride = null }) {
   const draft = settingsState.appearanceDraft;
   const selectedTheme = themeSelect
     ? (themeSelect.value || "default")
@@ -437,18 +452,31 @@ export async function applyAppearanceToConfig(config, { setSyncStatusMessage }) 
 
     if (settingsState.appearancePreviewUrlCss && settingsState.appearancePreviewUrlTarget === targetUrl) {
       themePreviewCssForSave = settingsState.appearancePreviewUrlCss;
+      themeUrlCacheSeedSeq += 1;
+      lastKnownThemeUrlCache = { url: targetUrl, css: themePreviewCssForSave };
     } else {
-      // Trigger host permission request before awaiting cache so Firefox preserves the user gesture.
-      const permPromise = requestHostPermissions(targetUrl);
+      const cacheReadSeq = ++themeUrlCacheSeedSeq;
       const cachedEntry = await getCustomThemeUrlCache();
+      if (cacheReadSeq === themeUrlCacheSeedSeq) {
+        lastKnownThemeUrlCache = (cachedEntry?.url && cachedEntry?.css)
+          ? { url: cachedEntry.url, css: cachedEntry.css }
+          : null;
+      }
       if (!cachedEntry || cachedEntry.url !== targetUrl || !cachedEntry.css) {
         try {
-          await permPromise;
+          const granted = permPromiseOverride
+            ? await permPromiseOverride
+            : await requestHostPermissions(targetUrl);
+          if (!granted) {
+            throw new Error(t("widgetExamplesPermissionDenied") || "Host permission denied.");
+          }
           const fetched = await fetchAndCacheThemeUrl(targetUrl, { saveCache: true, allowRequest: false });
           config.appearance.customThemeUrl = fetched.url;
           if (draft) draft.customThemeUrl = fetched.url;
           if (themeCssUrlInput) themeCssUrlInput.value = fetched.url;
           themePreviewCssForSave = fetched.css;
+          themeUrlCacheSeedSeq += 1;
+          lastKnownThemeUrlCache = { url: fetched.url, css: fetched.css };
         } catch (error) {
           const detail = error?.message === "INVALID_THEME_URL" || !error?.message
             ? t("invalidThemeUrl")
@@ -602,30 +630,55 @@ async function applyBackgroundFromUrlInput() {
   }
 }
 
+let pendingThemeUrlConfirm = "";
+let themeCssUrlApplyDefaultLabel = "";
+
+export function resetThemeUrlConfirmState() {
+  pendingThemeUrlConfirm = "";
+  if (themeCssUrlApply && themeCssUrlApplyDefaultLabel) {
+    themeCssUrlApply.textContent = themeCssUrlApplyDefaultLabel;
+    themeCssUrlApplyDefaultLabel = "";
+  }
+}
+
 async function handleApplyThemeUrlPreview() {
   const rawUrl = themeCssUrlInput ? themeCssUrlInput.value.trim() : "";
   if (!isAllowedThemeUrl(rawUrl)) {
+    resetThemeUrlConfirmState();
     setThemeStatusMessage("❌ " + t("invalidThemeUrl"), true);
     return false;
   }
 
+  if (pendingThemeUrlConfirm !== rawUrl) {
+    pendingThemeUrlConfirm = rawUrl;
+    if (themeCssUrlApply) {
+      if (!themeCssUrlApplyDefaultLabel) {
+        themeCssUrlApplyDefaultLabel = themeCssUrlApply.textContent || "Apply";
+      }
+      const confirmLabel = t("confirm");
+      themeCssUrlApply.textContent = confirmLabel && confirmLabel !== "confirm" ? confirmLabel : "Confirm";
+    }
+    setThemeStatusMessage(
+      "⚠️ " + (t("appearanceCustomCssTrustConfirm")
+        || "Only load custom CSS from URLs you trust. Untrusted CSS can alter or spoof interface elements. Click Confirm to continue."),
+      true
+    );
+    return false;
+  }
+
+  // Confirmed click directly triggers permission request with intact Firefox user gesture.
+  resetThemeUrlConfirmState();
   if (themeCssUrlApply) {
     themeCssUrlApply.disabled = true;
   }
-  // Request host permission before blocking on confirm() so Firefox preserves the user gesture.
   const permPromise = requestHostPermissions(rawUrl);
-  const confirmed = window.confirm(
-    t("appearanceCustomCssTrustConfirm")
-      || "Only load custom CSS from URLs you trust. Untrusted CSS can alter or spoof interface elements. Continue?"
-  );
-  if (!confirmed) {
-    if (themeCssUrlApply) themeCssUrlApply.disabled = false;
-    return false;
-  }
   setThemeStatusMessage("⏳ ...");
 
   try {
-    await permPromise;
+    const granted = await permPromise;
+    if (!granted) {
+      throw new Error(t("widgetExamplesPermissionDenied") || "Host permission denied.");
+    }
     const fetched = await fetchAndCacheThemeUrl(rawUrl, { saveCache: false, allowRequest: false });
     const draft = await ensureAppearanceDraft();
     draft.theme = "custom-url";
@@ -896,6 +949,10 @@ export function initAppearanceSettings() {
       const enteredUrl = themeCssUrlInput.value.trim();
       if (settingsState.appearanceDraft) {
         settingsState.appearanceDraft.customThemeUrl = enteredUrl;
+      }
+      if (pendingThemeUrlConfirm && pendingThemeUrlConfirm !== enteredUrl) {
+        resetThemeUrlConfirmState();
+        setThemeStatusMessage("");
       }
       if (settingsState.appearancePreviewUrlTarget !== enteredUrl) {
         settingsState.appearancePreviewUrlCss = "";

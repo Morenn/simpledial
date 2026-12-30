@@ -24,12 +24,18 @@ export function computeActionBadge({ dueRemindersCount = 0, unreadRssCount = 0 }
   return { text: "", color: null };
 }
 
-export async function setActionBadge({ dueRemindersCount = 0, unreadRssCount = 0 } = {}) {
-  const actionApi = typeof browser !== "undefined" ? browser?.action : chrome?.action;
+let badgeWriteSeq = 0;
+
+export async function setActionBadge({ dueRemindersCount = 0, unreadRssCount = 0, seq = null } = {}) {
+  const actionApi = globalThis.browser?.action || globalThis.chrome?.action;
   if (!actionApi?.setBadgeText) return;
+  const writeToken = ++badgeWriteSeq;
+  const isStale = () => writeToken !== badgeWriteSeq || (seq !== null && seq !== badgeRefreshSeq);
   const { text, color } = computeActionBadge({ dueRemindersCount, unreadRssCount });
   try {
+    if (isStale()) return;
     await actionApi.setBadgeText({ text });
+    if (isStale()) return;
     if (color && actionApi.setBadgeBackgroundColor) {
       await actionApi.setBadgeBackgroundColor({ color });
     }
@@ -109,7 +115,8 @@ export async function refreshActionBadgeFromStorage() {
 
     await setActionBadge({
       dueRemindersCount: dueNotesCount + dueCalendarCount,
-      unreadRssCount
+      unreadRssCount,
+      seq
     });
   } catch {
     // Ignore storage read errors
