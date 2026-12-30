@@ -1,6 +1,6 @@
 import { t } from "./i18n.js";
 
-const PRIVACY_VEIL_ACTIVE_KEY = "myspeeddial-privacy-veil-active";
+export const PRIVACY_VEIL_ACTIVE_KEY = "myspeeddial-privacy-veil-active";
 
 export const BLANK_CONTEXT_IGNORED_SELECTOR = ".modal, #context-menu, #context-move-to-submenu, #stack-popover, input, textarea, select, button, a, label, [role='button'], [contenteditable='true']";
 
@@ -138,16 +138,22 @@ export function syncPrivacyVeilConfig(config) {
   applyVeilClasses();
 }
 
-export function initPrivacyVeil(config = null) {
+export function initPrivacyVeil(config = null, { initialActive = undefined } = {}) {
   if (config) syncPrivacyVeilConfig(config);
   if (veilInitialized || typeof document === "undefined") return;
   veilInitialized = true;
 
-  void loadPersistedVeilActive().then((savedActive) => {
-    if (savedActive && currentVeilConfig.enabled && !veilActive) {
+  if (typeof initialActive === "boolean") {
+    if (initialActive && currentVeilConfig.enabled && !veilActive) {
       setPrivacyVeilActive(true, { persist: false });
     }
-  });
+  } else {
+    void loadPersistedVeilActive().then((savedActive) => {
+      if (savedActive && currentVeilConfig.enabled && !veilActive) {
+        setPrivacyVeilActive(true, { persist: false });
+      }
+    });
+  }
 
   const storageApi = getStorageApi();
   if (storageApi?.onChanged?.addListener) {

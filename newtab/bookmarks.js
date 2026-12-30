@@ -30,7 +30,7 @@ import {
   hasHostPermission as checkHostPermission,
   requestHostPermissions,
 } from "./permissions.js";
-import { syncRovingTabIndex } from "./keyboard-nav.js";
+import { syncRovingTabIndex } from "./roving-tabindex.js";
 
 const faviconDebugLog = (...args) => logDebug("favicon", ...args);
 import {

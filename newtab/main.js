@@ -14,8 +14,7 @@ import {
   hasAnyPrivateItems,
   applyPrivateBookmarksFromStorageChange
 } from "./private-bookmarks.js";
-import { initPrivacyVeil, syncPrivacyVeilConfig, BLANK_CONTEXT_IGNORED_SELECTOR } from "./privacy-veil.js";
-import { openSectionModal } from "./section-modal.js";
+import { initPrivacyVeil, syncPrivacyVeilConfig, BLANK_CONTEXT_IGNORED_SELECTOR, PRIVACY_VEIL_ACTIVE_KEY } from "./privacy-veil.js";
 
 let tzWidgetMod = null;
 let restWidgetMod = null;
@@ -506,16 +505,18 @@ export function updateShowDeletedButtonAppearance() {
     return { res, ms: Math.round(perfNow() - start) };
   };
 
-  // 1-3) Prefetch startup storage keys in one batch, then load language, bookmark state, and config in parallel
+  // 1-3) Prefetch startup storage keys in one batch, then load language, theme, bookmark state, and config in parallel
   const tPrefetchStart = perfNow();
-  await prefetchStartupStorage([
+  const prefetched = await prefetchStartupStorage([
     CONFIG_STORAGE_KEY,
     STORAGE_KEY,
     SYSTEM_TAGS_KEY,
     ACTIVE_GROUP_KEY,
     THEME_KEY,
     CUSTOM_THEME_CSS_CACHE_KEY,
-    CUSTOM_THEME_URL_CACHE_KEY
+    CUSTOM_THEME_URL_CACHE_KEY,
+    PRIVATE_BOOKMARKS_KEY,
+    PRIVACY_VEIL_ACTIVE_KEY
   ]);
   const tPrefetchEnd = perfNow();
   const [stateRes, configRes] = await Promise.all([
@@ -524,13 +525,17 @@ export function updateShowDeletedButtonAppearance() {
     loadPrivateBookmarks()
   ]);
   let config = configRes.res;
-  initPrivacyVeil(config);
-  const langRes = await timeStep(() => initLanguage(config));
+  const initialVeilActive = Object.prototype.hasOwnProperty.call(prefetched || {}, PRIVACY_VEIL_ACTIVE_KEY)
+    ? Boolean(prefetched[PRIVACY_VEIL_ACTIVE_KEY])
+    : undefined;
   const tAfterData = perfNow();
 
-  // 4) Load and apply theme using already-loaded config
-  updateDebugLoggingFlags(config.advanced);
-  await loadTheme(config);
+  // 4) Load language and apply theme concurrently using already-loaded config
+  const [langRes] = await Promise.all([
+    timeStep(() => initLanguage(config)),
+    loadTheme(config)
+  ]);
+  initPrivacyVeil(config, { initialActive: initialVeilActive });
   clearStartupStorageCache();
   const tAfterTheme = perfNow();
   updateDateTimeEnabledFromConfig(config);
@@ -615,15 +620,15 @@ export function updateShowDeletedButtonAppearance() {
   syncTogglePrivateButton();
 
 
-  // 7) Setup language selector
-  setupLanguageSelector();
-
   // 8) Update initial visible UI text before first render; defer hidden modals until after paint
   updateUIText({ includeModals: false });
 
   // 9) Render UI immediately with local data — does not wait for network
-  await render(config);
+  await render(config, { skipFooter: true });
   const tAfterRender = perfNow();
+  updateClock();
+  document.body.classList.remove("is-initializing");
+
   logDebug("startupTiming", {
     moduleLoadMs: Math.round(tInitStart),
     prefetchMs: Math.round(tPrefetchEnd - tPrefetchStart),
@@ -645,8 +650,6 @@ export function updateShowDeletedButtonAppearance() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") updateClock();
   });
-  updateClock();
-  document.body.classList.remove("is-initializing");
   setInterval(() => { void updateFooter(); }, 60000);
   const initialWidgetsSnapshot = {
     appearance: {
@@ -660,6 +663,7 @@ export function updateShowDeletedButtonAppearance() {
   const startupHousekeeperCleanup = config.housekeeper?.autoCleanupEnabled
     ? (config.housekeeper?.retentionDays || 30)
     : 0;
+  let startupFooterConfig = config;
   config = null; // Release startup config reference from long-lived interval closures
 
   const scheduleAfterFirstPaint = callback => {
@@ -781,7 +785,9 @@ export function updateShowDeletedButtonAppearance() {
       }
     }
     updateSettingsModalText("#stack-popover, #context-menu, .modal");
-    void updateFooter(null, { allowLazyLoad: true });
+    const footerCfg = startupFooterConfig;
+    startupFooterConfig = null;
+    void updateFooter(footerCfg, { allowLazyLoad: true });
     setTimeout(() => {
       const hasBookmarks = Array.isArray(state.groups) && state.groups.some(
         g => !g?.deleted && Array.isArray(g.items) && g.items.some(i => !i?.deleted)
@@ -921,7 +927,7 @@ if (addSectionBtn) {
   addSectionBtn.addEventListener("click", () => {
     const group = state.groups.find(g => g.id === window.activeGroupId && !g.deleted);
     if (!group) return;
-    openSectionModal({ group });
+    void import("./section-modal.js").then(m => m.openSectionModal({ group }));
   });
 }
 

@@ -1,3 +1,5 @@
+import { getStorageValue } from "./storage-cache.js";
+
 export const PRIVATE_BOOKMARKS_KEY = "myspeeddial-private-bookmarks";
 
 let privateIdsSet = new Set();
@@ -45,10 +47,16 @@ export async function loadPrivateBookmarks({ force = false } = {}) {
   const startVersion = privateVersion;
   privateLoadPromise = (async () => {
     try {
-      const storage = getStorageArea();
-      const stored = storage ? await storage.get(PRIVATE_BOOKMARKS_KEY) : {};
+      let rawPrivate;
+      if (typeof chrome !== "undefined" && chrome?.storage?.local?.get) {
+        rawPrivate = await getStorageValue(PRIVATE_BOOKMARKS_KEY);
+      } else {
+        const storage = getStorageArea();
+        const stored = storage ? await storage.get(PRIVATE_BOOKMARKS_KEY) : {};
+        rawPrivate = stored?.[PRIVATE_BOOKMARKS_KEY];
+      }
       if (privateVersion === startVersion) {
-        applyInMemory(normalizePrivateMap(stored?.[PRIVATE_BOOKMARKS_KEY]));
+        applyInMemory(normalizePrivateMap(rawPrivate));
       }
     } catch {
       if (privateVersion === startVersion) {

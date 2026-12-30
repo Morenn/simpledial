@@ -1303,7 +1303,9 @@ export async function applySideSpaces(config = null) {
     pageFooter.style.display = hasFooterWidget ? "" : "none";
   }
 
-  void import("./widget-drag.js").then(m => m.initWidgetDrag(applySideSpaces)).catch(() => {});
+  if (!config.appearance?.lockTiles) {
+    void import("./widget-drag.js").then(m => m.initWidgetDrag(applySideSpaces)).catch(() => {});
+  }
 }
 
 // ---------- Toggle theme & tile lock ----------
@@ -1330,6 +1332,7 @@ if (lockTilesBtn) {
     await applyTilesLock(config);
     if (!config.appearance.lockTiles) {
       void import("./dragdrop.js").then(m => m.setupBookmarkDrag()).catch(() => {});
+      void import("./widget-drag.js").then(m => m.initWidgetDrag(applySideSpaces)).catch(() => {});
     }
   });
 }

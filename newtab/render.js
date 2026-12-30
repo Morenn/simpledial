@@ -24,9 +24,8 @@ import {
   applySectionPresentation,
   isSectionEffectivelyCollapsed,
   normalizeSectionWidth,
-  openSectionModal,
   setSectionSessionCollapsed
-} from "./section-modal.js";
+} from "./section-presentation.js";
 
 // ======================================================
 // GRID LAYOUT CONSTANTS
@@ -46,9 +45,20 @@ function getEffectiveCssScale(varName) {
   return 1;
 }
 
+let lastLayoutSig = "";
+
+function computeLayoutSig() {
+  const main = document.querySelector("main");
+  const centerSpace = document.getElementById("center-space");
+  const sectionsContainer = document.getElementById("sections-container");
+  const centerBottomWidgets = document.getElementById("center-space-bottom-widgets");
+  return `${main?.clientHeight || 0}:${centerSpace?.clientWidth || 0}:${sectionsContainer?.offsetHeight || 0}:${centerBottomWidgets?.offsetHeight || 0}`;
+}
+
 export function calculateGridLayout() {
   const main = document.querySelector("main");
   if (!main) return;
+  lastLayoutSig = computeLayoutSig();
 
   const grid = document.getElementById("bookmarks-grid");
   const sectionsContainer = document.getElementById("sections-container");
@@ -317,7 +327,7 @@ export async function render(providedConfig = null, options = {}) {
   if (!options?.skipGroups) {
     renderGroups(true, config);
   }
-  await renderBookmarks(config);
+  await renderBookmarks(config, options);
   if (seq !== activeRenderSeq) return;
 
   // Apply grid layout after rendering
@@ -359,7 +369,7 @@ function buildSectionCard(group, section, sectionItems, config, renderContext = 
   countBadge.textContent = (t("itemsCount") || "{0} items").replace("{0}", String(sectionItems.length));
 
   const editSectionHandler = () => {
-    openSectionModal({ group, section });
+    void import("./section-modal.js").then(m => m.openSectionModal({ group, section }));
   };
 
   const isCollapsible = Boolean(section.collapsible);
@@ -479,9 +489,11 @@ function buildSectionCard(group, section, sectionItems, config, renderContext = 
 // ======================================================
 // RENDER BOOKMARKS
 // ======================================================
-async function renderBookmarks(providedConfig = null) {
+async function renderBookmarks(providedConfig = null, options = {}) {
   const config = providedConfig || await loadConfig();
-  void updateFooter(config);
+  if (!options?.skipFooter) {
+    void updateFooter(config);
+  }
   const grid = document.getElementById("bookmarks-grid");
   const sectionsContainer = document.getElementById("sections-container");
   const workspaceToolbar = document.getElementById("workspace-toolbar");
@@ -907,16 +919,11 @@ window.addEventListener("resize", () => {
 
 if (typeof ResizeObserver !== "undefined") {
   let layoutRafId = 0;
-  let lastLayoutSig = "";
   const scheduleLayoutRecalc = () => {
     if (layoutRafId) return;
     layoutRafId = requestAnimationFrame(() => {
       layoutRafId = 0;
-      const main = document.querySelector("main");
-      const centerSpace = document.getElementById("center-space");
-      const sectionsContainer = document.getElementById("sections-container");
-      const centerBottomWidgets = document.getElementById("center-space-bottom-widgets");
-      const sig = `${main?.clientHeight || 0}:${centerSpace?.clientWidth || 0}:${sectionsContainer?.offsetHeight || 0}:${centerBottomWidgets?.offsetHeight || 0}`;
+      const sig = computeLayoutSig();
       if (sig === lastLayoutSig) return;
       lastLayoutSig = sig;
       calculateGridLayout();
