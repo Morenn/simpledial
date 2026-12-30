@@ -3262,19 +3262,6 @@ body.is-dragging-bookmark .stack-popover-grid {
   scrollbar-color: var(--accent) transparent;
 }
 
-.perm-check-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.perm-check-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.perm-check-list::-webkit-scrollbar-thumb {
-  background: var(--accent);
-  border-radius: 999px;
-}
-
 .perm-check-row {
   display: flex;
   align-items: center;
