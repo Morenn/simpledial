@@ -1,4 +1,5 @@
 import { t } from "./i18n.js";
+import { parseJsonSafely } from "./config.js";
 import { isAllowedThemeUrl, normalizeCustomIconValue } from "./color-utils.js";
 import {
   VALID_WIDGET_SPACES,
@@ -749,17 +750,57 @@ export async function fetchCustomWidgetsFromUrl(rawUrl) {
   if (!/^https?:\/\//i.test(trimmed) || !isAllowedThemeUrl(trimmed)) {
     throw new Error("INVALID_WIDGET_URL");
   }
-  const res = await fetch(trimmed, { cache: "no-store" });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
-  }
-  const buf = await res.arrayBuffer();
-  if (buf.byteLength > 512 * 1024) {
-    throw new Error("Widget JSON too large (max 512 KB)");
+  const MAX_WIDGET_JSON_BYTES = 512 * 1024;
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 10000) : null;
+  let buf;
+  try {
+    const res = await fetch(trimmed, {
+      cache: "no-store",
+      credentials: "omit",
+      ...(controller ? { signal: controller.signal } : {})
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const contentLength = Number(res.headers?.get?.("content-length") || 0);
+    if (contentLength > MAX_WIDGET_JSON_BYTES) {
+      void res.body?.cancel?.().catch(() => {});
+      throw new Error("Widget JSON too large (max 512 KB)");
+    }
+    if (res.body && typeof res.body.getReader === "function") {
+      const reader = res.body.getReader();
+      const chunks = [];
+      let totalBytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > MAX_WIDGET_JSON_BYTES) {
+          void reader.cancel().catch(() => {});
+          throw new Error("Widget JSON too large (max 512 KB)");
+        }
+        chunks.push(value);
+      }
+      const combined = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        combined.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      buf = combined.buffer;
+    } else {
+      buf = await res.arrayBuffer();
+      if (buf.byteLength > MAX_WIDGET_JSON_BYTES) {
+        throw new Error("Widget JSON too large (max 512 KB)");
+      }
+    }
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId);
   }
   const rawText = new TextDecoder("utf-8").decode(buf).replace(/^\uFEFF/, "");
   const text = repairUtf8Mojibake(rawText);
-  const parsed = JSON.parse(text);
+  const parsed = parseJsonSafely(text);
   const { widgets, validFormat, autoRouteIcons, autoRouteDefaults } = parseImportedCustomWidgets(parsed);
   if (!validFormat || widgets.length === 0) {
     throw new Error("INVALID_WIDGET_PAYLOAD");

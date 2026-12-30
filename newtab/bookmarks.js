@@ -24,7 +24,7 @@ const syncWrite = (...args) => loadSyncModule().then(m => m.queueSyncWrite(...ar
 const validateSingleLink = (...args) => import("./housekeeper-links.js").then(m => m.validateSingleLink(...args));
 import { t } from "./i18n.js";
 import { isItemPrivate, toggleItemPrivate } from "./private-bookmarks.js";
-import { loadConfig, logDebug } from "./config.js";
+import { loadConfig, logDebug, parseJsonSafely } from "./config.js";
 import { normalizeBookmarkUrl } from "./bookmarks-api.js";
 import {
   hasHostPermission as checkHostPermission,
@@ -1138,6 +1138,52 @@ function resolveHttpIconUrl(rawUrl, baseUrl) {
   }
 }
 
+const MAX_FAVICON_PAGE_HTML_BYTES = 512 * 1024;
+const MAX_FAVICON_MANIFEST_BYTES = 128 * 1024;
+const FAVICON_DISCOVERY_TIMEOUT_MS = 8000;
+
+async function readBoundedResponseText(response, maxBytes, label) {
+  const contentLength = Number(response.headers?.get?.("content-length") || 0);
+  if (contentLength > maxBytes) {
+    void response.body?.cancel?.().catch(() => {});
+    throw new Error(`${label} too large`);
+  }
+  if (response.body && typeof response.body.getReader === "function") {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        void reader.cancel().catch(() => {});
+        throw new Error(`${label} too large`);
+      }
+      chunks.push(value);
+    }
+    const combined = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      combined.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return new TextDecoder("utf-8").decode(combined);
+  }
+  if (typeof response.arrayBuffer === "function") {
+    const buf = await response.arrayBuffer();
+    if (buf.byteLength > maxBytes) {
+      throw new Error(`${label} too large`);
+    }
+    return new TextDecoder("utf-8").decode(buf);
+  }
+  const text = await response.text();
+  if (text.length > maxBytes) {
+    throw new Error(`${label} too large`);
+  }
+  return text;
+}
+
 // Fetches a page's HTML once and parses it, shared by the link-icon and
 // manifest lookups below.
 async function fetchPageDocument(pageUrl) {
@@ -1146,10 +1192,22 @@ async function fetchPageDocument(pageUrl) {
   const origin = new URL(safePageUrl).origin;
   faviconDebugLog("fetching page HTML", safePageUrl);
 
-  const pageResponse = await fetch(safePageUrl);
-  const html = await pageResponse.text();
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  return { doc, origin };
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), FAVICON_DISCOVERY_TIMEOUT_MS) : null;
+  try {
+    const pageResponse = await fetch(safePageUrl, {
+      credentials: "omit",
+      ...(controller ? { signal: controller.signal } : {})
+    });
+    if (!pageResponse.ok) {
+      throw new Error(`HTTP ${pageResponse.status}`);
+    }
+    const html = await readBoundedResponseText(pageResponse, MAX_FAVICON_PAGE_HTML_BYTES, "Page HTML");
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    return { doc, origin };
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId);
+  }
 }
 
 function pickBestSizedIcon(candidates, srcKey, baseUrl, defaultSize = 0) {
@@ -1198,13 +1256,23 @@ async function getFaviconFromManifest(doc, origin) {
 
   const manifestUrl = resolveHttpIconUrl(href, origin);
   if (!manifestUrl) return null;
-  const manifestResponse = await fetch(manifestUrl);
-  if (!manifestResponse.ok) return null;
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), FAVICON_DISCOVERY_TIMEOUT_MS) : null;
+  try {
+    const manifestResponse = await fetch(manifestUrl, {
+      credentials: "omit",
+      ...(controller ? { signal: controller.signal } : {})
+    });
+    if (!manifestResponse.ok) return null;
 
-  const manifest = await manifestResponse.json();
-  const resolved = pickBestSizedIcon(manifest.icons, "src", manifestUrl, 9999);
-  faviconDebugLog("manifest icons", manifest.icons, "resolved", resolved);
-  return resolved;
+    const manifestText = await readBoundedResponseText(manifestResponse, MAX_FAVICON_MANIFEST_BYTES, "Manifest JSON");
+    const manifest = parseJsonSafely(manifestText);
+    const resolved = pickBestSizedIcon(manifest?.icons, "src", manifestUrl, 9999);
+    faviconDebugLog("manifest icons", manifest?.icons, "resolved", resolved);
+    return resolved;
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId);
+  }
 }
 
 async function getExperimentalFaviconFlags() {

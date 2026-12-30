@@ -490,17 +490,53 @@ export async function fetchBackgroundImageFromUrl(rawUrl) {
     await requestHostPermissions(originPattern);
   }
 
-  const response = await fetch(parsed.href, { cache: "no-store" });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
+  let blob = null;
+  try {
+    const response = await fetch(parsed.href, {
+      cache: "no-store",
+      credentials: "omit",
+      ...(controller ? { signal: controller.signal } : {})
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
+    }
+
+    const contentType = response.headers?.get?.("content-type")?.toLowerCase() || "";
+    if (contentType && !contentType.startsWith("image/")) {
+      void response.body?.cancel?.().catch(() => {});
+      throw new Error("URL did not return an image");
+    }
+
+    const contentLength = Number(response.headers?.get?.("content-length") || 0);
+    if (contentLength > MAX_BACKGROUND_IMAGE_FETCH_BYTES) {
+      void response.body?.cancel?.().catch(() => {});
+      throw new Error("Image file is too large to process");
+    }
+
+    if (response.body && typeof response.body.getReader === "function") {
+      const reader = response.body.getReader();
+      const chunks = [];
+      let totalBytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > MAX_BACKGROUND_IMAGE_FETCH_BYTES) {
+          void reader.cancel().catch(() => {});
+          throw new Error("Image file is too large to process");
+        }
+        chunks.push(value);
+      }
+      blob = new Blob(chunks, { type: contentType || "application/octet-stream" });
+    } else {
+      blob = await response.blob();
+    }
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId);
   }
 
-  const contentType = response.headers?.get?.("content-type")?.toLowerCase() || "";
-  if (contentType && !contentType.startsWith("image/")) {
-    throw new Error("URL did not return an image");
-  }
-
-  const blob = await response.blob();
   if (!blob || blob.size === 0) {
     throw new Error("Image file is empty");
   }
