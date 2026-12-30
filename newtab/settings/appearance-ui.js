@@ -27,6 +27,7 @@ import {
 } from "../bookmarks.js";
 import { renderGroups } from "../groups.js";
 import { settingsState, markSettingsDirty } from "./context.js";
+import { requestHostPermissions } from "../permissions.js";
 
 const showDeletedBtn = document.getElementById("show-deleted-btn");
 const showDeletedToggle = document.getElementById("show-deleted-toggle");
@@ -437,10 +438,13 @@ export async function applyAppearanceToConfig(config, { setSyncStatusMessage }) 
     if (settingsState.appearancePreviewUrlCss && settingsState.appearancePreviewUrlTarget === targetUrl) {
       themePreviewCssForSave = settingsState.appearancePreviewUrlCss;
     } else {
+      // Trigger host permission request before awaiting cache so Firefox preserves the user gesture.
+      const permPromise = requestHostPermissions(targetUrl);
       const cachedEntry = await getCustomThemeUrlCache();
       if (!cachedEntry || cachedEntry.url !== targetUrl || !cachedEntry.css) {
         try {
-          const fetched = await fetchAndCacheThemeUrl(targetUrl, { saveCache: true });
+          await permPromise;
+          const fetched = await fetchAndCacheThemeUrl(targetUrl, { saveCache: true, allowRequest: false });
           config.appearance.customThemeUrl = fetched.url;
           if (draft) draft.customThemeUrl = fetched.url;
           if (themeCssUrlInput) themeCssUrlInput.value = fetched.url;
