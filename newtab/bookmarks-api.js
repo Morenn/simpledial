@@ -13,8 +13,8 @@ function ensureBookmarksApi() {
     console.error('Bookmarks API unavailable', {
       chromeAvailable,
       browserAvailable,
-      chromeBookmarks: chrome?.bookmarks,
-      browserBookmarks: browser?.bookmarks
+      chromeBookmarks: globalThis.chrome?.bookmarks,
+      browserBookmarks: globalThis.browser?.bookmarks
     });
     throw new Error('Bookmarks API unavailable');
   }
