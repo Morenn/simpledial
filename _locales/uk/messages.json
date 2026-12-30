@@ -2831,5 +2831,20 @@
   },
   "privateRevealGroupsOnHover": {
     "message": "Показувати приватні групи при наведенні або фокусі"
+  },
+  "contextActivatePrivacyMode": {
+    "message": "Активувати режим приватності"
+  },
+  "contextDeactivatePrivacyMode": {
+    "message": "Вимкнути режим приватності"
+  },
+  "contextCreateBookmark": {
+    "message": "Створити закладку"
+  },
+  "contextCreateSection": {
+    "message": "Створити розділ"
+  },
+  "contextAddWidget": {
+    "message": "Додати новий віджет"
   }
 }

@@ -2831,5 +2831,20 @@
   },
   "privateRevealGroupsOnHover": {
     "message": "Näytä yksityiset ryhmät osoittaessa/kohdistaessa"
+  },
+  "contextActivatePrivacyMode": {
+    "message": "Aktivoi yksityisyystila"
+  },
+  "contextDeactivatePrivacyMode": {
+    "message": "Poista yksityisyystila käytöstä"
+  },
+  "contextCreateBookmark": {
+    "message": "Luo kirjanmerkki"
+  },
+  "contextCreateSection": {
+    "message": "Luo osio"
+  },
+  "contextAddWidget": {
+    "message": "Lisää uusi widget"
   }
 }

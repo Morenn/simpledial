@@ -2831,5 +2831,20 @@
   },
   "privateRevealGroupsOnHover": {
     "message": "Reveal private groups on hover/focus"
+  },
+  "contextActivatePrivacyMode": {
+    "message": "Activate privacy mode"
+  },
+  "contextDeactivatePrivacyMode": {
+    "message": "Deactivate privacy mode"
+  },
+  "contextCreateBookmark": {
+    "message": "Create bookmark"
+  },
+  "contextCreateSection": {
+    "message": "Create section"
+  },
+  "contextAddWidget": {
+    "message": "Add new widget"
   }
 }

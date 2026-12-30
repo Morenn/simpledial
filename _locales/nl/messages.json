@@ -2831,5 +2831,20 @@
   },
   "privateRevealGroupsOnHover": {
     "message": "Privégroepen tonen bij hover/focus"
+  },
+  "contextActivatePrivacyMode": {
+    "message": "Privacymodus activeren"
+  },
+  "contextDeactivatePrivacyMode": {
+    "message": "Privacymodus deactiveren"
+  },
+  "contextCreateBookmark": {
+    "message": "Bladwijzer maken"
+  },
+  "contextCreateSection": {
+    "message": "Sectie maken"
+  },
+  "contextAddWidget": {
+    "message": "Nieuwe widget toevoegen"
   }
 }

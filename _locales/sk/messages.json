@@ -2831,5 +2831,20 @@
   },
   "privateRevealGroupsOnHover": {
     "message": "Zobraziť súkromné skupiny pri nabehnutí alebo fokuse"
+  },
+  "contextActivatePrivacyMode": {
+    "message": "Aktivovať režim súkromia"
+  },
+  "contextDeactivatePrivacyMode": {
+    "message": "Deaktivovať režim súkromia"
+  },
+  "contextCreateBookmark": {
+    "message": "Vytvoriť záložku"
+  },
+  "contextCreateSection": {
+    "message": "Vytvoriť sekciu"
+  },
+  "contextAddWidget": {
+    "message": "Pridať nový widget"
   }
 }

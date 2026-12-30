@@ -1,13 +1,113 @@
 import { handleGroupContext } from "./groups.js";
-import { handleBookmarkContext, moveBookmarkToGroup, isBookmarkIconExcludedById } from "./bookmarks.js";
+import { handleBookmarkContext, moveBookmarkToGroup, isBookmarkIconExcludedById, openBookmarkModal } from "./bookmarks.js";
 import { state, isStackItem, findBookmarkLocation } from "./state.js";
 import { isItemPrivate } from "./private-bookmarks.js";
+import { isPrivacyVeilActive, isPrivacyVeilEnabled, setPrivacyVeilActive } from "./privacy-veil.js";
 
 // ---------- Context menu ----------
 const contextMenu = document.getElementById("context-menu");
 const moveToItem = document.getElementById("context-move-to");
 const moveToSubmenu = document.getElementById("context-move-to-submenu");
 let contextTarget = null;
+let manageItemsContainer = null;
+
+const BLANK_CONTEXT_IGNORED_SELECTOR = ".modal, #context-menu, #context-move-to-submenu, #stack-popover, input, textarea, select, button, a, label, [role='button'], [contenteditable='true']";
+
+const MANAGE_MENU_BUTTON_SPECS = [
+  { id: "theme-toggle", fallbackIcon: "🌓", fallbackLabel: "Switch theme" },
+  { id: "lock-tiles-btn", fallbackIcon: "🔓", fallbackLabel: "Lock tile/widget movement" },
+  { id: "toggle-private-btn", fallbackIcon: "🕶️", fallbackLabel: "Unhide private bookmarks" },
+  { id: "show-deleted-btn", fallbackIcon: "👁️", fallbackLabel: "Show deleted" },
+  { id: "manual-sync-btn", fallbackIcon: "⬆️", fallbackLabel: "Sync now" },
+  { id: "settings-btn", fallbackIcon: "⚙️", fallbackLabel: "Settings" }
+];
+
+function ensureManageItemsContainer() {
+  if (manageItemsContainer || !contextMenu) return manageItemsContainer;
+  const el = document.createElement("div");
+  el.id = "context-manage-items";
+  el.className = "hidden";
+  contextMenu.appendChild(el);
+  manageItemsContainer = el;
+  return el;
+}
+
+function setManageModeVisible(isManageMode) {
+  if (!contextMenu) return;
+  const container = ensureManageItemsContainer();
+  for (const child of Array.from(contextMenu.children)) {
+    if (child === container) {
+      child.classList.toggle("hidden", !isManageMode);
+    } else if (isManageMode) {
+      child.classList.add("hidden");
+    }
+  }
+}
+
+function populateManageContextMenu() {
+  const container = ensureManageItemsContainer();
+  if (!container) return 0;
+  container.innerHTML = "";
+  let count = 0;
+  for (const spec of MANAGE_MENU_BUTTON_SPECS) {
+    const btn = document.getElementById(spec.id);
+    if (!btn || btn.classList.contains("hidden")) continue;
+    const icon = (btn.textContent || "").trim() || spec.fallbackIcon;
+    const label = (btn.getAttribute("aria-label") || btn.title || "").trim() || spec.fallbackLabel;
+    const item = document.createElement("div");
+    item.dataset.action = `manage:${spec.id}`;
+    item.textContent = `${icon} ${label}`;
+    container.appendChild(item);
+    count += 1;
+  }
+
+  const tFn = window.t || (k => k);
+  const tr = (key, fallback) => {
+    const val = tFn(key);
+    return val && val !== key ? val : fallback;
+  };
+  const extraItems = [];
+  if (isPrivacyVeilEnabled()) {
+    const active = isPrivacyVeilActive();
+    extraItems.push({
+      action: "extra:toggle-privacy-mode",
+      text: active
+        ? `👁 ${tr("contextDeactivatePrivacyMode", "Deactivate privacy mode")}`
+        : `🕶️ ${tr("contextActivatePrivacyMode", "Activate privacy mode")}`
+    });
+  }
+  const hasActiveGroup = Boolean(window.activeGroupId && state.groups.some(g => g.id === window.activeGroupId && !g.deleted));
+  if (hasActiveGroup) {
+    extraItems.push({
+      action: "extra:add-bookmark",
+      text: `➕ ${tr("contextCreateBookmark", "Create bookmark")}`
+    });
+    if (document.getElementById("add-section-btn")) {
+      extraItems.push({
+        action: "extra:add-section",
+        text: `📁 ${tr("contextCreateSection", "Create section")}`
+      });
+    }
+  }
+  extraItems.push({
+    action: "extra:add-widget",
+    text: `🧩 ${tr("contextAddWidget", "Add new widget")}`
+  });
+
+  if (extraItems.length > 0 && count > 0) {
+    const sep = document.createElement("hr");
+    sep.style.cssText = "border: none; border-top: 1px solid var(--border); margin: 0.25rem 0;";
+    container.appendChild(sep);
+  }
+  for (const entry of extraItems) {
+    const item = document.createElement("div");
+    item.dataset.action = entry.action;
+    item.textContent = entry.text;
+    container.appendChild(item);
+    count += 1;
+  }
+  return count;
+}
 
 // Move submenu to <body> so it isn't clipped by #context-menu's overflow:auto
 if (moveToSubmenu) {
@@ -59,24 +159,37 @@ if (moveToItem && moveToSubmenu) {
 
 // Open context menu on right-click
 export function handleContextMenu(e) {
-  const groupTab = e.target.closest(".group-tab");
-  const bookmarkTile = e.target.closest(".bookmark-tile");
+  const rawTarget = e.target;
+  const targetEl = rawTarget instanceof Element ? rawTarget : rawTarget?.parentElement;
+  if (!targetEl) return;
 
-  if (!groupTab && !bookmarkTile) return;
-  if (groupTab && groupTab.classList.contains("add-group")) return;
-  if (bookmarkTile && bookmarkTile.classList.contains("add-bookmark")) return;
+  const groupTab = targetEl.closest(".group-tab");
+  const bookmarkTile = targetEl.closest(".bookmark-tile");
 
-  e.preventDefault();
-  contextTarget = groupTab || bookmarkTile;
+  if (!groupTab && !bookmarkTile) {
+    // Allow right-click on non-interactive blank space to show Manage actions menu
+    if (targetEl.closest(BLANK_CONTEXT_IGNORED_SELECTOR)) return;
+    if (populateManageContextMenu() === 0) return;
+    e.preventDefault();
+    contextTarget = document.body;
+    setManageModeVisible(true);
+  } else {
+    if (groupTab && groupTab.classList.contains("add-group")) return;
+    if (bookmarkTile && bookmarkTile.classList.contains("add-bookmark")) return;
 
-  // Update menu visibility for bookmarks
-  if (bookmarkTile) {
-    updateContextMenuForBookmark(bookmarkTile);
-  }
+    e.preventDefault();
+    contextTarget = groupTab || bookmarkTile;
+    setManageModeVisible(false);
 
-  // Update menu visibility for groups
-  if (groupTab) {
-    updateContextMenuForGroup(groupTab);
+    // Update menu visibility for bookmarks
+    if (bookmarkTile) {
+      updateContextMenuForBookmark(bookmarkTile);
+    }
+
+    // Update menu visibility for groups
+    if (groupTab) {
+      updateContextMenuForGroup(groupTab);
+    }
   }
 
   const margin = 8;
@@ -84,13 +197,23 @@ export function handleContextMenu(e) {
   contextMenu.style.top = "0px";
   contextMenu.classList.remove("hidden");
 
-  const rect = contextMenu.getBoundingClientRect();
-  const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
-  const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+  const docWidth = document.documentElement.clientWidth || window.innerWidth;
+  const docHeight = document.documentElement.clientHeight || window.innerHeight;
+  const vvWidth = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+  const vvHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const viewportWidth = Math.min(window.innerWidth, docWidth, vvWidth);
+  const viewportHeight = Math.min(window.innerHeight, docHeight, vvHeight);
+
+  let rect = contextMenu.getBoundingClientRect();
+  const maxLeft = Math.max(margin, viewportWidth - rect.width - margin);
   const nextLeft = Math.max(margin, Math.min(e.clientX, maxLeft));
+  contextMenu.style.left = `${Math.floor(nextLeft)}px`;
+
+  // Re-measure after applying left in case horizontal clamping caused text wrapping
+  rect = contextMenu.getBoundingClientRect();
+  const maxTop = Math.max(margin, viewportHeight - rect.height - margin);
   const nextTop = Math.max(margin, Math.min(e.clientY, maxTop));
-  contextMenu.style.left = `${Math.round(nextLeft)}px`;
-  contextMenu.style.top = `${Math.round(nextTop)}px`;
+  contextMenu.style.top = `${Math.floor(nextTop)}px`;
 }
 
 document.addEventListener("contextmenu", handleContextMenu);
@@ -275,6 +398,45 @@ contextMenu.addEventListener("click", async e => {
   contextMenu.classList.add("hidden");
   if (moveToSubmenu) moveToSubmenu.classList.remove("show");
   contextTarget = null;
+
+  if (action.startsWith("manage:")) {
+    const btnId = action.slice("manage:".length);
+    document.getElementById(btnId)?.click();
+    return;
+  }
+
+  if (action === "extra:toggle-privacy-mode") {
+    setPrivacyVeilActive(!isPrivacyVeilActive());
+    return;
+  }
+
+  if (action === "extra:add-bookmark") {
+    openBookmarkModal(null);
+    return;
+  }
+
+  if (action === "extra:add-section") {
+    document.getElementById("add-section-btn")?.click();
+    return;
+  }
+
+  if (action === "extra:add-widget") {
+    document.getElementById("settings-btn")?.click();
+    let attempts = 0;
+    const switchToWidgetsTab = () => {
+      const tabBtn = document.querySelector('.settings-tab-btn[data-tab="widgets"]');
+      const modal = document.getElementById("settings-modal");
+      if (tabBtn && modal && !modal.classList.contains("hidden")) {
+        tabBtn.click();
+        return;
+      }
+      if (attempts++ < 40) {
+        setTimeout(switchToWidgetsTab, 25);
+      }
+    };
+    setTimeout(switchToWidgetsTab, 0);
+    return;
+  }
 
   if (target.classList.contains("group-tab")) {
     await handleGroupContext(action, target);

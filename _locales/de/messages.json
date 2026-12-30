@@ -2831,5 +2831,20 @@
   },
   "privateRevealGroupsOnHover": {
     "message": "Private Gruppen bei Hover/Fokus anzeigen"
+  },
+  "contextActivatePrivacyMode": {
+    "message": "Datenschutzmodus aktivieren"
+  },
+  "contextDeactivatePrivacyMode": {
+    "message": "Datenschutzmodus deaktivieren"
+  },
+  "contextCreateBookmark": {
+    "message": "Lesezeichen erstellen"
+  },
+  "contextCreateSection": {
+    "message": "Abschnitt erstellen"
+  },
+  "contextAddWidget": {
+    "message": "Neues Widget hinzufügen"
   }
 }

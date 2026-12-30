@@ -1318,14 +1318,22 @@ body.theme-dark .bookmark-title:hover {
   display: none !important;
 }
 
-#context-menu div {
+#context-menu div:not(#context-manage-items) {
   padding: 0.4rem 0.7rem;
   cursor: pointer;
   font-size: 0.85rem;
 }
 
-#context-menu div:hover {
+#context-menu div:not(#context-manage-items):hover {
   background: var(--bg-hover);
+}
+
+#context-manage-items {
+  padding: 0;
+}
+
+#context-manage-items.hidden {
+  display: none;
 }
 
 /* ─────────────────────────────────────────────

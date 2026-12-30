@@ -111,6 +111,10 @@ export function isPrivacyVeilActive() {
   return veilActive && currentVeilConfig.enabled;
 }
 
+export function isPrivacyVeilEnabled() {
+  return Boolean(currentVeilConfig.enabled);
+}
+
 export function syncPrivacyVeilConfig(config) {
   const a = config?.appearance || {};
   currentVeilConfig = {

@@ -2831,5 +2831,20 @@
   },
   "privateRevealGroupsOnHover": {
     "message": "Afficher les groupes privés au survol/focus"
+  },
+  "contextActivatePrivacyMode": {
+    "message": "Activer le mode confidentialité"
+  },
+  "contextDeactivatePrivacyMode": {
+    "message": "Désactiver le mode confidentialité"
+  },
+  "contextCreateBookmark": {
+    "message": "Créer un favori"
+  },
+  "contextCreateSection": {
+    "message": "Créer une section"
+  },
+  "contextAddWidget": {
+    "message": "Ajouter un nouveau widget"
   }
 }

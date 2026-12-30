@@ -444,13 +444,20 @@ document.getElementById("footer-shortcut-palette")?.addEventListener("click", as
 // contextmenu loads lazily on first right-click; dragdrop loads lazily only when tiles are unlocked
 
 let contextMenuLoaded = false;
+const BLANK_CONTEXT_IGNORED_SELECTOR = ".modal, #context-menu, #context-move-to-submenu, #stack-popover, input, textarea, select, button, a, label, [role='button'], [contenteditable='true']";
 document.addEventListener("contextmenu", async e => {
   if (contextMenuLoaded) return;
-  const groupTab = e.target?.closest?.(".group-tab");
-  const bookmarkTile = e.target?.closest?.(".bookmark-tile");
-  if (!groupTab && !bookmarkTile) return;
-  if (groupTab?.classList?.contains("add-group")) return;
-  if (bookmarkTile?.classList?.contains("add-bookmark")) return;
+  const rawTarget = e.target;
+  const targetEl = rawTarget instanceof Element ? rawTarget : rawTarget?.parentElement;
+  if (!targetEl) return;
+  const groupTab = targetEl.closest(".group-tab");
+  const bookmarkTile = targetEl.closest(".bookmark-tile");
+  if (!groupTab && !bookmarkTile) {
+    if (targetEl.closest(BLANK_CONTEXT_IGNORED_SELECTOR)) return;
+  } else {
+    if (groupTab?.classList?.contains("add-group")) return;
+    if (bookmarkTile?.classList?.contains("add-bookmark")) return;
+  }
   e.preventDefault();
   contextMenuLoaded = true;
   const mod = await import("./contextmenu.js");
