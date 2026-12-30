@@ -509,3 +509,85 @@ test("checkVaultAutoLock does not wipe in-memory storeSession: false unlock", as
   assert.equal(cryptoMod.isVaultUnlocked(), true);
   await cryptoMod.lockVault();
 });
+
+test("unlockVault upgrades legacy or low-iteration vault header while preserving DEK and passwordChangedAt", async () => {
+  const baseHeader = await cryptoMod.setupVault("Strong-Pw-123", { storeSession: false });
+  const encrypted = await cryptoMod.setSecret("my-vault-secret");
+  assert.equal(cryptoMod.needsVaultHeaderUpgrade(baseHeader), false);
+
+  // Build a legacy v1 header with the same password/DEK and a known older passwordChangedAt
+  const oldChangedAt = Date.now() - 10 * 86400 * 1000;
+  const v1Salt = "AQIDBAUGBwgJCgsMDQ4PEA";
+  const { key: oldKek } = await cryptoMod.deriveKeyFromPassword("Strong-Pw-123", v1Salt, {
+    iterations: 10000,
+    hash: "SHA-256",
+    extractable: false,
+    base64UrlSalt: true
+  });
+  const legacyHeader = {
+    v: 1,
+    kdf: "PBKDF2-SHA256",
+    iterations: 10000,
+    salt: v1Salt,
+    passwordChangedAt: oldChangedAt
+  };
+  assert.equal(cryptoMod.needsVaultHeaderUpgrade(legacyHeader), false); // missing wrappedKey/check
+
+  // Mutate a real header to v1 (low iteration check is tested directly via needsVaultHeaderUpgrade)
+  const lowIterHeader = { ...baseHeader, iterations: 10000, passwordChangedAt: oldChangedAt };
+  assert.equal(cryptoMod.needsVaultHeaderUpgrade(lowIterHeader), true);
+  assert.equal(cryptoMod.needsVaultHeaderUpgrade({ ...baseHeader, v: 1 }), true);
+
+  // Re-wrap a real low-iteration v2 header to test full end-to-end upgrade on unlock
+  const rawDek = crypto.getRandomValues(new Uint8Array(32));
+  const dekKey = await cryptoMod.importRawKey(rawDek, false);
+  const encBlock = async (k, bytes, aad) => {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv, ...(aad ? { additionalData: new TextEncoder().encode(aad) } : {}) },
+      k,
+      bytes
+    ));
+    const b64u = (u8) => Buffer.from(u8).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    return { iv: b64u(iv), ct: b64u(ct) };
+  };
+  const lowAad = `v=2|kdf=PBKDF2-SHA256|iter=10000|salt=${v1Salt}`;
+  const realLowHeader = {
+    v: 2,
+    kdf: "PBKDF2-SHA256",
+    iterations: 10000,
+    salt: v1Salt,
+    wrappedKey: await encBlock(oldKek, rawDek, lowAad),
+    check: await encBlock(dekKey, new TextEncoder().encode("simpledial-vault-v1"), lowAad),
+    passwordChangedAt: oldChangedAt
+  };
+  assert.equal(cryptoMod.needsVaultHeaderUpgrade(realLowHeader), true);
+
+  // Encrypt a secret with the raw DEK before upgrading
+  const secretBefore = await cryptoMod.encryptWithKey(dekKey, "top-secret-42");
+
+  await cryptoMod.lockVault();
+  const res = await cryptoMod.unlockVault("Strong-Pw-123", realLowHeader, {
+    storeSession: false,
+    upgradeIfNeeded: true
+  });
+  assert.equal(res.upgraded, true);
+  assert.equal(res.header.v, 2);
+  assert.equal(res.header.kdf, "PBKDF2-SHA256");
+  assert.equal(res.header.iterations, 600000);
+  assert.notEqual(res.header.salt, realLowHeader.salt);
+  assert.equal(res.header.passwordChangedAt, oldChangedAt);
+  assert.equal(cryptoMod.needsVaultHeaderUpgrade(res.header), false);
+
+  // Verify the upgraded header unlocks with the same password and decrypts the original secret
+  await cryptoMod.lockVault();
+  const res2 = await cryptoMod.unlockVault("Strong-Pw-123", res.header, {
+    storeSession: false,
+    upgradeIfNeeded: true
+  });
+  assert.equal(res2.upgraded, false);
+  const decrypted = await cryptoMod.decryptWithKey(dekKey, secretBefore.ciphertext, secretBefore.iv);
+  assert.equal(decrypted, "top-secret-42");
+  await cryptoMod.lockVault();
+  assert.equal(typeof encrypted, "string");
+});

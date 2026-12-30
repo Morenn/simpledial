@@ -327,7 +327,7 @@ export function getVaultPasswordDaysRemaining(header, nowMs = Date.now()) {
   return remainingMs <= 0 ? 0 : Math.ceil(remainingMs / 86400000);
 }
 
-async function wrapDek(password, rawDek, dekKey, kdf = DEFAULT_VAULT_KDF) {
+async function wrapDek(password, rawDek, dekKey, kdf = DEFAULT_VAULT_KDF, { passwordChangedAt = Date.now() } = {}) {
   const resolved = resolveVaultKdf(kdf);
   const { key: kek, salt } = await deriveKeyFromPassword(password, null, {
     iterations: resolved.iterations,
@@ -346,8 +346,20 @@ async function wrapDek(password, rawDek, dekKey, kdf = DEFAULT_VAULT_KDF) {
     ...header,
     wrappedKey: await encryptVaultBlock(kek, rawDek, aad),
     check: await encryptVaultBlock(dekKey, textEncoder.encode(VAULT_CHECK_PLAINTEXT), aad),
-    passwordChangedAt: Date.now()
+    passwordChangedAt
   };
+}
+
+export function needsVaultHeaderUpgrade(header) {
+  if (!header?.salt || !header?.wrappedKey || !header?.check) return false;
+  if (header.v !== 2) return true;
+  if (!header.kdf) return true;
+  const target = resolveVaultKdf(header.kdf, undefined, { enforceMinIterations: true });
+  const currentIterations = Number(header.iterations);
+  if (!Number.isFinite(currentIterations) || currentIterations < target.iterations) {
+    return true;
+  }
+  return false;
 }
 
 export const isVaultUnlocked = () => vaultDek !== null;
@@ -368,7 +380,7 @@ export async function setupVault(password, { kdf = DEFAULT_VAULT_KDF, autoLockMi
   return header;
 }
 
-export async function unlockVault(password, header, { autoLockMinutes = 0, storeSession = true } = {}) {
+export async function unlockVault(password, header, { autoLockMinutes = 0, storeSession = true, upgradeIfNeeded = false } = {}) {
   if (!header?.salt || !header?.wrappedKey || !header?.check) {
     throw new Error("WRONG_PASSWORD");
   }
@@ -395,6 +407,15 @@ export async function unlockVault(password, header, { autoLockMinutes = 0, store
   if (storeSession) {
     await storeSessionKey(rawDek, autoLockMinutes);
   }
+  if (upgradeIfNeeded && needsVaultHeaderUpgrade(header)) {
+    const target = resolveVaultKdf(header.kdf || DEFAULT_VAULT_KDF, undefined, { enforceMinIterations: true });
+    const prevChangedAt = Number(header.passwordChangedAt);
+    const upgradedHeader = await wrapDek(password, rawDek, key, target.kdf, {
+      passwordChangedAt: Number.isFinite(prevChangedAt) && prevChangedAt > 0 ? prevChangedAt : Date.now()
+    });
+    return { upgraded: true, header: upgradedHeader };
+  }
+  return { upgraded: false, header };
 }
 
 export async function tryAutoUnlockVault(header, { autoLockMinutes = 0 } = {}) {

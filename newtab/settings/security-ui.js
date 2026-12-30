@@ -395,6 +395,20 @@ async function promptForceChangeExpiredPassword(oldPassword, cfg, { autoLockMinu
   });
 }
 
+async function persistUpgradedVaultHeader(cfg, unlockResult) {
+  if (!unlockResult?.upgraded || !unlockResult.header || !cfg?.vaultHeader) return;
+  const oldSalt = cfg.vaultHeader.salt;
+  try {
+    const latest = await loadConfig();
+    if (!latest?.vaultHeader || latest.vaultHeader.salt !== oldSalt) return;
+    latest.vaultHeader = unlockResult.header;
+    await saveConfig(latest);
+    cfg.vaultHeader = unlockResult.header;
+  } catch {
+    // Non-fatal: vault is already unlocked in memory
+  }
+}
+
 export async function promptUnlockVault() {
   const cfg = await loadConfig();
   if (!cfg?.vaultHeader?.check) return false;
@@ -433,7 +447,12 @@ export async function promptUnlockVault() {
       }
       try {
         const expired = isVaultPasswordExpired(cfg.vaultHeader);
-        await unlockVault(pw, cfg.vaultHeader, { autoLockMinutes, storeSession: !expired });
+        const unlockRes = await unlockVault(pw, cfg.vaultHeader, {
+          autoLockMinutes,
+          storeSession: !expired,
+          upgradeIfNeeded: !expired
+        });
+        await persistUpgradedVaultHeader(cfg, unlockRes);
         clearLastSyncErrorReason();
         if (expired) {
           closeModal(modal);
@@ -559,10 +578,12 @@ export function initSecuritySettings() {
       const cfg = await loadConfig();
       const autoLockMinutes = normalizeVaultAutoLockMinutes(cfg?.vaultAutoLockMinutes);
       const expired = isVaultPasswordExpired(cfg.vaultHeader);
-      await unlockVault(pw, cfg.vaultHeader, {
+      const unlockRes = await unlockVault(pw, cfg.vaultHeader, {
         autoLockMinutes,
-        storeSession: !expired
+        storeSession: !expired,
+        upgradeIfNeeded: !expired
       });
+      await persistUpgradedVaultHeader(cfg, unlockRes);
       clearLastSyncErrorReason();
       if (unlockPasswordInput) unlockPasswordInput.value = "";
       if (expired) {
