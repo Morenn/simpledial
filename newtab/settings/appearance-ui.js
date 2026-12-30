@@ -612,6 +612,8 @@ async function handleApplyThemeUrlPreview() {
   if (themeCssUrlApply) {
     themeCssUrlApply.disabled = true;
   }
+  // Request host permission before blocking on confirm() so Firefox preserves the user gesture.
+  const permPromise = requestHostPermissions(rawUrl);
   const confirmed = window.confirm(
     t("appearanceCustomCssTrustConfirm")
       || "Only load custom CSS from URLs you trust. Untrusted CSS can alter or spoof interface elements. Continue?"
@@ -623,7 +625,8 @@ async function handleApplyThemeUrlPreview() {
   setThemeStatusMessage("⏳ ...");
 
   try {
-    const fetched = await fetchAndCacheThemeUrl(rawUrl, { saveCache: false });
+    await permPromise;
+    const fetched = await fetchAndCacheThemeUrl(rawUrl, { saveCache: false, allowRequest: false });
     const draft = await ensureAppearanceDraft();
     draft.theme = "custom-url";
     draft.customThemeUrl = fetched.url;
