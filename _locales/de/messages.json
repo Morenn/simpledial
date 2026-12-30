@@ -2783,5 +2783,53 @@
   },
   "permCheckNotRequiredInactive": {
     "message": "Nicht erforderlich (experimentelle Funktion ist nicht aktiv)"
+  },
+  "privacyVeilEnable": {
+    "message": "Doppelklick auf freie Fläche blendet Seite aus/verwischt sie"
+  },
+  "privacyVeilModeLabel": {
+    "message": "Datenschutzmodus:"
+  },
+  "privacyVeilModeBlur": {
+    "message": "Weichzeichnen"
+  },
+  "privacyVeilModeHide": {
+    "message": "Ausblenden"
+  },
+  "privacyVeilHideBookmarks": {
+    "message": "Lesezeichen & Gruppen ausblenden/weichzeichnen"
+  },
+  "privacyVeilHideWidgets": {
+    "message": "Widgets ausblenden/weichzeichnen"
+  },
+  "privacyVeilHideBackground": {
+    "message": "Hintergrundbild weichzeichnen"
+  },
+  "privacyVeilRestoreBtn": {
+    "message": "Sichtbarkeit wiederherstellen"
+  },
+  "markAsPrivate": {
+    "message": "Als privat markieren"
+  },
+  "removePrivateFlag": {
+    "message": "Privat-Markierung entfernen"
+  },
+  "showPrivateBookmarks": {
+    "message": "Private Lesezeichen einblenden"
+  },
+  "hidePrivateBookmarks": {
+    "message": "Private Lesezeichen ausblenden"
+  },
+  "syncWebdavPrivateFile": {
+    "message": "Privat-Markierungen (private.json)"
+  },
+  "privacyVeilSettingsTitle": {
+    "message": "🕶️ Datenschutz"
+  },
+  "privateRevealBookmarksOnHover": {
+    "message": "Private Lesezeichen bei Hover/Fokus anzeigen"
+  },
+  "privateRevealGroupsOnHover": {
+    "message": "Private Gruppen bei Hover/Fokus anzeigen"
   }
 }

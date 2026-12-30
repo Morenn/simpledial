@@ -23,10 +23,12 @@ export const defaultConfig = {
     webdavSyncWidgets: true,
     webdavSyncBackups: false,
     webdavSyncBackground: false,
+    webdavSyncPrivate: false,
     webdavConfigMode: "auto", // "auto" | "manual"
     webdavWidgetsMode: "auto", // "auto" | "manual"
     webdavBackupsMode: "auto", // "auto" | "manual"
     webdavBackgroundMode: "auto", // "auto" | "manual"
+    webdavPrivateMode: "auto", // "auto" | "manual"
     authMode: "none", // "none" or "basic"
     username: "",
     password: "",
@@ -110,7 +112,14 @@ export const defaultConfig = {
     customSearchAutoRouteDefaults: {}, // Per-group auto-route default flag: { [groupKey]: boolean }
     customSearchAutoRouteIcons: {}, // Per-group auto-route custom icon: { [groupKey]: string }
     popupTabbedCategories: [], // Categories split into dedicated tabs in toolbar popup
-    defaultBookmarkIcon: null // Custom fallback icon data URL (max 128x128, <= 200 KB)
+    defaultBookmarkIcon: null, // Custom fallback icon data URL (max 128x128, <= 200 KB)
+    privacyVeilEnabled: false,
+    privacyVeilMode: "blur", // "blur" | "hide"
+    privacyVeilHideBookmarks: true,
+    privacyVeilHideWidgets: true,
+    privacyVeilHideBackground: false,
+    privateRevealBookmarksOnHover: true,
+    privateRevealGroupsOnHover: true
   },
   advanced: {
     faviconDebugLogging: false,

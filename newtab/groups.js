@@ -5,6 +5,7 @@ import { loadSyncModule } from "./lazy-modules.js";
 
 const syncWrite = (...args) => loadSyncModule().then(m => m.queueSyncWrite(...args));
 import { t } from "./i18n.js";
+import { isItemPrivate, toggleItemPrivate } from "./private-bookmarks.js";
 import { ensureHostPermission } from "./bookmarks.js";
 import {
   resolveGroupIcons,
@@ -310,6 +311,9 @@ function renderGroupsTabs(groupsHeader, visibleGroups, showGroupCount) {
   visibleGroups.forEach(group => {
     const tab = document.createElement("div");
     tab.className = "group-tab";
+    if (isItemPrivate(group.id)) {
+      tab.classList.add("is-private");
+    }
     tab.tabIndex = 0;
     tab.draggable = true;
     tab.dataset.groupId = group.id;
@@ -830,6 +834,15 @@ export async function handleGroupContext(action, el) {
   const id = el.dataset.groupId;
   const group = state.groups.find(g => g.id === id);
   if (!group) return;
+
+  if (action === "toggle-private") {
+    await toggleItemPrivate(id);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("simpledial:private-bookmarks-changed"));
+    }
+    render();
+    return;
+  }
 
   if (action === "edit") {
     openGroupModal(group);

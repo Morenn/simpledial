@@ -2783,5 +2783,53 @@
   },
   "permCheckNotRequiredInactive": {
     "message": "Ei vaadita (kokeellinen ominaisuus ei ole käytössä)"
+  },
+  "privacyVeilEnable": {
+    "message": "Kaksoisnapsauta tyhjää tilaa piilottaaksesi/sumentaaksesi sivun"
+  },
+  "privacyVeilModeLabel": {
+    "message": "Yksityisyystila:"
+  },
+  "privacyVeilModeBlur": {
+    "message": "Sumenna"
+  },
+  "privacyVeilModeHide": {
+    "message": "Piilota"
+  },
+  "privacyVeilHideBookmarks": {
+    "message": "Piilota/sumenna kirjanmerkit ja ryhmät"
+  },
+  "privacyVeilHideWidgets": {
+    "message": "Piilota/sumenna widgetit"
+  },
+  "privacyVeilHideBackground": {
+    "message": "Sumenna taustakuva"
+  },
+  "privacyVeilRestoreBtn": {
+    "message": "Palauta näkyvyys"
+  },
+  "markAsPrivate": {
+    "message": "Merkitse yksityiseksi"
+  },
+  "removePrivateFlag": {
+    "message": "Poista yksityisyysmerkintä"
+  },
+  "showPrivateBookmarks": {
+    "message": "Näytä yksityiset kirjanmerkit"
+  },
+  "hidePrivateBookmarks": {
+    "message": "Piilota yksityiset kirjanmerkit"
+  },
+  "syncWebdavPrivateFile": {
+    "message": "Yksityisyysmerkinnät (private.json)"
+  },
+  "privacyVeilSettingsTitle": {
+    "message": "🕶️ Yksityisyys"
+  },
+  "privateRevealBookmarksOnHover": {
+    "message": "Näytä yksityiset kirjanmerkit osoittaessa/kohdistaessa"
+  },
+  "privateRevealGroupsOnHover": {
+    "message": "Näytä yksityiset ryhmät osoittaessa/kohdistaessa"
   }
 }

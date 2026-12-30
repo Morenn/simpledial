@@ -152,6 +152,7 @@ export async function saveState() {
   let snapshotJson = null;
   try {
     await pruneOrphanedSystemTags();
+    void import("./private-bookmarks.js").then(m => m.pruneOrphanedPrivateBookmarks(state.groups)).catch(() => {});
     snapshotJson = JSON.stringify(state);
     recordPendingLocalStateSnapshot(snapshotJson);
     try {

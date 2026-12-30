@@ -8,6 +8,13 @@ import { prefetchStartupStorage, clearStartupStorageCache } from "./storage-cach
 import { loadSyncModule, loadCryptoModule, getLoadedCryptoModule } from "./lazy-modules.js";
 import { clearLastSyncErrorReason } from "./sync-state.js";
 import { initDraggableModals, ensureModalsCssLoaded } from "./modal-drag.js";
+import {
+  PRIVATE_BOOKMARKS_KEY,
+  loadPrivateBookmarks,
+  hasAnyPrivateItems,
+  applyPrivateBookmarksFromStorageChange
+} from "./private-bookmarks.js";
+import { initPrivacyVeil, syncPrivacyVeilConfig } from "./privacy-veil.js";
 
 let tzWidgetMod = null;
 let restWidgetMod = null;
@@ -187,6 +194,7 @@ async function ensureSettingsModalsLoaded() {
           showDeletedToggle.dataset.appearanceBound = "true";
           showDeletedToggle.addEventListener("change", () => {
             updateShowDeletedButtonAppearance();
+
           });
         }
         bindShowDeletedToggleListener();
@@ -493,13 +501,10 @@ function startIconRefreshLoop() {
 export function updateShowDeletedButtonAppearance() {
   const showDeletedBtn = document.getElementById("show-deleted-btn");
   if (!showDeletedBtn) return;
-  if (isShowDeletedEnabled()) {
-    showDeletedBtn.style.opacity = "1";
-    showDeletedBtn.style.transform = "scale(1.1)";
-  } else {
-    showDeletedBtn.style.opacity = "0.6";
-    showDeletedBtn.style.transform = "scale(1)";
-  }
+  const enabled = isShowDeletedEnabled();
+  showDeletedBtn.classList.toggle("active", enabled);
+  showDeletedBtn.style.opacity = "";
+  showDeletedBtn.style.transform = "";
 }
 
 (async function init() {
@@ -527,9 +532,11 @@ export function updateShowDeletedButtonAppearance() {
   const tPrefetchEnd = perfNow();
   const [stateRes, configRes] = await Promise.all([
     timeStep(() => loadState()),
-    timeStep(() => loadConfig())
+    timeStep(() => loadConfig()),
+    loadPrivateBookmarks()
   ]);
   let config = configRes.res;
+  initPrivacyVeil(config);
   const langRes = await timeStep(() => initLanguage(config));
   const tAfterData = perfNow();
 
@@ -572,6 +579,53 @@ export function updateShowDeletedButtonAppearance() {
     showDeletedToggle.checked = !!config.appearance?.showDeleted;
   }
   updateShowDeletedButtonAppearance();
+
+  const syncTogglePrivateButton = () => {
+    const btn = document.getElementById("toggle-private-btn");
+    if (!btn) return;
+    const hasPrivate = hasAnyPrivateItems();
+    if (!hasPrivate) {
+      document.body.classList.remove("show-private-bookmarks");
+    }
+    btn.classList.toggle("hidden", !hasPrivate);
+    const revealed = document.body.classList.contains("show-private-bookmarks");
+    const key = revealed ? "hidePrivateBookmarks" : "showPrivateBookmarks";
+    const fallback = revealed ? "Hide private bookmarks" : "Unhide private bookmarks";
+    const translated = t(key);
+    const title = translated && translated !== key ? translated : fallback;
+    btn.textContent = "🕶️";
+    btn.title = title;
+    btn.setAttribute("aria-label", title);
+    btn.classList.toggle("active", revealed);
+  };
+  const syncPrivateTileTitles = () => {
+    const revealed = document.body.classList.contains("show-private-bookmarks");
+    document.querySelectorAll(".bookmark-tile.is-private, #stack-popover-grid.is-private-stack .bookmark-tile").forEach(tile => {
+      if (revealed) {
+        if (tile.dataset.origTitle !== undefined) tile.title = tile.dataset.origTitle;
+      } else {
+        if (tile.title && tile.dataset.origTitle === undefined) tile.dataset.origTitle = tile.title;
+        tile.title = "";
+      }
+    });
+  };
+  const togglePrivateBtn = document.getElementById("toggle-private-btn");
+  if (togglePrivateBtn && !togglePrivateBtn.dataset.bound) {
+    togglePrivateBtn.dataset.bound = "true";
+    togglePrivateBtn.addEventListener("click", () => {
+      document.body.classList.toggle("show-private-bookmarks");
+      syncTogglePrivateButton();
+      syncPrivateTileTitles();
+    });
+  }
+  if (typeof window !== "undefined" && !window._sdPrivateListenerBound) {
+    window._sdPrivateListenerBound = true;
+    window.addEventListener("simpledial:private-bookmarks-changed", () => {
+      syncTogglePrivateButton();
+    });
+  }
+  syncTogglePrivateButton();
+
 
   // 7) Setup language selector
   setupLanguageSelector();
@@ -801,6 +855,18 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     shouldRender = true;
   }
 
+  const privateChange = changes[PRIVATE_BOOKMARKS_KEY];
+  if (privateChange) {
+    applyPrivateBookmarksFromStorageChange(privateChange.newValue ?? {});
+    if (!hasAnyPrivateItems()) {
+      document.body.classList.remove("show-private-bookmarks");
+    }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("simpledial:private-bookmarks-changed"));
+    }
+    shouldRender = true;
+  }
+
   if (shouldRender) {
     render();
   }
@@ -816,6 +882,7 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 
   updateDebugLoggingFlags(configChange.newValue.advanced);
   updateDateTimeEnabledFromConfig(configChange.newValue);
+  syncPrivacyVeilConfig(configChange.newValue);
   updateHeaderManualSyncButton(configChange.newValue);
   maybeStartSyncLoop(configChange.newValue);
   maybeLoadBrowserBookmarksSync(configChange.newValue);

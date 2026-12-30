@@ -39,10 +39,12 @@ const syncWebdavWidgets = document.getElementById("sync-webdav-widgets");
 const syncWebdavConfig = document.getElementById("sync-webdav-config");
 const syncWebdavBackups = document.getElementById("sync-webdav-backups");
 const syncWebdavBackground = document.getElementById("sync-webdav-background");
+const syncWebdavPrivate = document.getElementById("sync-webdav-private");
 const syncWebdavWidgetsMode = document.getElementById("sync-webdav-widgets-mode");
 const syncWebdavConfigMode = document.getElementById("sync-webdav-config-mode");
 const syncWebdavBackupsMode = document.getElementById("sync-webdav-backups-mode");
 const syncWebdavBackgroundMode = document.getElementById("sync-webdav-background-mode");
+const syncWebdavPrivateMode = document.getElementById("sync-webdav-private-mode");
 const syncWebdavManualBtn = document.getElementById("sync-webdav-manual-btn");
 const syncWebdavManualStatus = document.getElementById("sync-webdav-manual-status");
 const syncWebdavDeviceName = document.getElementById("sync-webdav-device-name");
@@ -51,7 +53,8 @@ const WEBDAV_EXTRA_PARTS = [
   { key: "widgets", checkbox: syncWebdavWidgets, modeSelect: syncWebdavWidgetsMode, syncField: "webdavSyncWidgets", modeField: "webdavWidgetsMode", conflictBtn: document.getElementById("sync-webdav-widgets-conflict-btn"), labelKey: "syncWebdavWidgetsFile", fallbackLabel: "Custom Widgets (widgets.json)" },
   { key: "config", checkbox: syncWebdavConfig, modeSelect: syncWebdavConfigMode, syncField: "webdavSyncConfig", modeField: "webdavConfigMode", conflictBtn: document.getElementById("sync-webdav-config-conflict-btn"), labelKey: "syncWebdavConfigFile", fallbackLabel: "Settings (config.json)" },
   { key: "backups", checkbox: syncWebdavBackups, modeSelect: syncWebdavBackupsMode, syncField: "webdavSyncBackups", modeField: "webdavBackupsMode" },
-  { key: "background", checkbox: syncWebdavBackground, modeSelect: syncWebdavBackgroundMode, syncField: "webdavSyncBackground", modeField: "webdavBackgroundMode", conflictBtn: document.getElementById("sync-webdav-background-conflict-btn"), labelKey: "syncWebdavBackgroundFile", fallbackLabel: "Background (background.json)" }
+  { key: "background", checkbox: syncWebdavBackground, modeSelect: syncWebdavBackgroundMode, syncField: "webdavSyncBackground", modeField: "webdavBackgroundMode", conflictBtn: document.getElementById("sync-webdav-background-conflict-btn"), labelKey: "syncWebdavBackgroundFile", fallbackLabel: "Background (background.json)" },
+  { key: "private", checkbox: syncWebdavPrivate, modeSelect: syncWebdavPrivateMode, syncField: "webdavSyncPrivate", modeField: "webdavPrivateMode", conflictBtn: document.getElementById("sync-webdav-private-conflict-btn"), labelKey: "syncWebdavPrivateFile", fallbackLabel: "Private flags (private.json)" }
 ];
 
 const SYNC_DECRYPT_FAILED = Symbol("SYNC_DECRYPT_FAILED");
@@ -460,6 +463,7 @@ export async function populateSyncSettings(config) {
   if (syncWebdavConfig) syncWebdavConfig.checked = config.sync.webdavSyncConfig !== false;
   if (syncWebdavBackups) syncWebdavBackups.checked = !!config.sync.webdavSyncBackups;
   if (syncWebdavBackground) syncWebdavBackground.checked = !!config.sync.webdavSyncBackground;
+  if (syncWebdavPrivate) syncWebdavPrivate.checked = !!config.sync.webdavSyncPrivate;
   for (const part of WEBDAV_EXTRA_PARTS) {
     if (part.modeSelect) {
       part.modeSelect.value = config.sync[part.modeField] === "manual" ? "manual" : "auto";
@@ -577,6 +581,7 @@ export function applySyncToConfig(config) {
   if (syncWebdavConfig) config.sync.webdavSyncConfig = !!syncWebdavConfig.checked;
   if (syncWebdavBackups) config.sync.webdavSyncBackups = !!syncWebdavBackups.checked;
   if (syncWebdavBackground) config.sync.webdavSyncBackground = !!syncWebdavBackground.checked;
+  if (syncWebdavPrivate) config.sync.webdavSyncPrivate = !!syncWebdavPrivate.checked;
   for (const part of WEBDAV_EXTRA_PARTS) {
     if (part.modeSelect) {
       config.sync[part.modeField] = part.modeSelect.value === "manual" ? "manual" : "auto";

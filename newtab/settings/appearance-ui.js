@@ -69,6 +69,13 @@ const showSideSpacesToggle = document.getElementById("show-side-spaces-toggle");
 const highlightSideSpacesToggle = document.getElementById("highlight-side-spaces-toggle");
 const tallBookmarkTilesToggle = document.getElementById("tall-bookmark-tiles-toggle");
 const clickableTagsToggle = document.getElementById("clickable-tags-toggle");
+const privacyVeilEnabledToggle = document.getElementById("privacy-veil-enabled-toggle");
+const privacyVeilModeSelect = document.getElementById("privacy-veil-mode-select");
+const privacyVeilBookmarksToggle = document.getElementById("privacy-veil-bookmarks-toggle");
+const privacyVeilWidgetsToggle = document.getElementById("privacy-veil-widgets-toggle");
+const privacyVeilBgToggle = document.getElementById("privacy-veil-bg-toggle");
+const privateRevealBookmarksHoverToggle = document.getElementById("private-reveal-bookmarks-hover-toggle");
+const privateRevealGroupsHoverToggle = document.getElementById("private-reveal-groups-hover-toggle");
 const searchStyleSelect = document.getElementById("search-style-select");
 const headerSingleRowToggle = document.getElementById("header-single-row-toggle");
 const calendarWeekStartSelect = document.getElementById("calendar-week-start-select");
@@ -171,6 +178,13 @@ export function createAppearanceDraftFromConfig(config) {
     highlightSideSpaces: appearance.highlightSideSpaces ?? false,
     tallBookmarkTiles: appearance.tallBookmarkTiles ?? false,
     clickableTags: appearance.clickableTags ?? true,
+    privacyVeilEnabled: Boolean(appearance.privacyVeilEnabled),
+    privacyVeilMode: appearance.privacyVeilMode === "hide" ? "hide" : "blur",
+    privacyVeilHideBookmarks: appearance.privacyVeilHideBookmarks !== false,
+    privacyVeilHideWidgets: appearance.privacyVeilHideWidgets !== false,
+    privacyVeilHideBackground: Boolean(appearance.privacyVeilHideBackground),
+    privateRevealBookmarksOnHover: appearance.privateRevealBookmarksOnHover !== false,
+    privateRevealGroupsOnHover: appearance.privateRevealGroupsOnHover !== false,
     dateTimeSpace: (appearance.dateTimeSpace === "disabled" || appearance.showDateTime === false)
       ? "disabled"
       : (appearance.dateTimeSpace || "footer"),
@@ -277,6 +291,27 @@ export function syncAppearanceControlsFromDraft(draft) {
   }
   if (clickableTagsToggle) {
     clickableTagsToggle.checked = draft.clickableTags !== false;
+  }
+  if (privacyVeilEnabledToggle) {
+    privacyVeilEnabledToggle.checked = Boolean(draft.privacyVeilEnabled);
+  }
+  if (privacyVeilModeSelect) {
+    privacyVeilModeSelect.value = draft.privacyVeilMode === "hide" ? "hide" : "blur";
+  }
+  if (privacyVeilBookmarksToggle) {
+    privacyVeilBookmarksToggle.checked = draft.privacyVeilHideBookmarks !== false;
+  }
+  if (privacyVeilWidgetsToggle) {
+    privacyVeilWidgetsToggle.checked = draft.privacyVeilHideWidgets !== false;
+  }
+  if (privacyVeilBgToggle) {
+    privacyVeilBgToggle.checked = Boolean(draft.privacyVeilHideBackground);
+  }
+  if (privateRevealBookmarksHoverToggle) {
+    privateRevealBookmarksHoverToggle.checked = draft.privateRevealBookmarksOnHover !== false;
+  }
+  if (privateRevealGroupsHoverToggle) {
+    privateRevealGroupsHoverToggle.checked = draft.privateRevealGroupsOnHover !== false;
   }
   if (searchStyleSelect) {
     searchStyleSelect.value = draft.searchStyle || "full";
@@ -390,6 +425,27 @@ export function populateAppearanceSettings(config) {
   }
   if (clickableTagsToggle) {
     clickableTagsToggle.checked = config.appearance?.clickableTags ?? true;
+  }
+  if (privacyVeilEnabledToggle) {
+    privacyVeilEnabledToggle.checked = Boolean(config.appearance?.privacyVeilEnabled);
+  }
+  if (privacyVeilModeSelect) {
+    privacyVeilModeSelect.value = config.appearance?.privacyVeilMode === "hide" ? "hide" : "blur";
+  }
+  if (privacyVeilBookmarksToggle) {
+    privacyVeilBookmarksToggle.checked = config.appearance?.privacyVeilHideBookmarks !== false;
+  }
+  if (privacyVeilWidgetsToggle) {
+    privacyVeilWidgetsToggle.checked = config.appearance?.privacyVeilHideWidgets !== false;
+  }
+  if (privacyVeilBgToggle) {
+    privacyVeilBgToggle.checked = Boolean(config.appearance?.privacyVeilHideBackground);
+  }
+  if (privateRevealBookmarksHoverToggle) {
+    privateRevealBookmarksHoverToggle.checked = config.appearance?.privateRevealBookmarksOnHover !== false;
+  }
+  if (privateRevealGroupsHoverToggle) {
+    privateRevealGroupsHoverToggle.checked = config.appearance?.privateRevealGroupsOnHover !== false;
   }
   if (searchStyleSelect) {
     searchStyleSelect.value = config.appearance?.searchStyle || "full";
@@ -552,6 +608,28 @@ export async function applyAppearanceToConfig(config, { setSyncStatusMessage, pe
   if (clickableTagsToggle) {
     config.appearance.clickableTags = clickableTagsToggle.checked;
   }
+  if (privacyVeilEnabledToggle) {
+    config.appearance.privacyVeilEnabled = privacyVeilEnabledToggle.checked;
+  }
+  if (privacyVeilModeSelect) {
+    config.appearance.privacyVeilMode = privacyVeilModeSelect.value === "hide" ? "hide" : "blur";
+  }
+  if (privacyVeilBookmarksToggle) {
+    config.appearance.privacyVeilHideBookmarks = privacyVeilBookmarksToggle.checked;
+  }
+  if (privacyVeilWidgetsToggle) {
+    config.appearance.privacyVeilHideWidgets = privacyVeilWidgetsToggle.checked;
+  }
+  if (privacyVeilBgToggle) {
+    config.appearance.privacyVeilHideBackground = privacyVeilBgToggle.checked;
+  }
+  if (privateRevealBookmarksHoverToggle) {
+    config.appearance.privateRevealBookmarksOnHover = privateRevealBookmarksHoverToggle.checked;
+  }
+  if (privateRevealGroupsHoverToggle) {
+    config.appearance.privateRevealGroupsOnHover = privateRevealGroupsHoverToggle.checked;
+  }
+  void import("../privacy-veil.js").then(m => m.syncPrivacyVeilConfig(config)).catch(() => {});
   if (draft) {
     config.appearance.dateTimeSpace = draft.dateTimeSpace || "footer";
     config.appearance.showDateTime = config.appearance.dateTimeSpace !== "disabled";
@@ -1081,6 +1159,24 @@ export function initAppearanceSettings() {
       void handleMassColorFromIconAction(false);
     });
   }
+
+  [
+    [privacyVeilEnabledToggle, "privacyVeilEnabled", (el) => el.checked],
+    [privacyVeilModeSelect, "privacyVeilMode", (el) => (el.value === "hide" ? "hide" : "blur")],
+    [privacyVeilBookmarksToggle, "privacyVeilHideBookmarks", (el) => el.checked],
+    [privacyVeilWidgetsToggle, "privacyVeilHideWidgets", (el) => el.checked],
+    [privacyVeilBgToggle, "privacyVeilHideBackground", (el) => el.checked],
+    [privateRevealBookmarksHoverToggle, "privateRevealBookmarksOnHover", (el) => el.checked],
+    [privateRevealGroupsHoverToggle, "privateRevealGroupsOnHover", (el) => el.checked]
+  ].forEach(([el, field, read]) => {
+    if (!el) return;
+    el.addEventListener("change", () => {
+      if (settingsState.appearanceDraft) {
+        settingsState.appearanceDraft[field] = read(el);
+      }
+      markSettingsDirty();
+    });
+  });
 
   updateShowDeletedButtonAppearance();
 }

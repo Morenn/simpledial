@@ -2783,5 +2783,53 @@
   },
   "permCheckNotRequiredInactive": {
     "message": "Niet vereist (experimentele functie is niet actief)"
+  },
+  "privacyVeilEnable": {
+    "message": "Dubbelklik op lege ruimte om pagina te verbergen/vervagen"
+  },
+  "privacyVeilModeLabel": {
+    "message": "Privacymodus:"
+  },
+  "privacyVeilModeBlur": {
+    "message": "Vervagen"
+  },
+  "privacyVeilModeHide": {
+    "message": "Verbergen"
+  },
+  "privacyVeilHideBookmarks": {
+    "message": "Bladwijzers en groepen verbergen/vervagen"
+  },
+  "privacyVeilHideWidgets": {
+    "message": "Widgets verbergen/vervagen"
+  },
+  "privacyVeilHideBackground": {
+    "message": "Achtergrondafbeelding vervagen"
+  },
+  "privacyVeilRestoreBtn": {
+    "message": "Zichtbaarheid herstellen"
+  },
+  "markAsPrivate": {
+    "message": "Als privé markeren"
+  },
+  "removePrivateFlag": {
+    "message": "Privémarkering verwijderen"
+  },
+  "showPrivateBookmarks": {
+    "message": "Privébladwijzers tonen"
+  },
+  "hidePrivateBookmarks": {
+    "message": "Privébladwijzers verbergen"
+  },
+  "syncWebdavPrivateFile": {
+    "message": "Privémarkeringen (private.json)"
+  },
+  "privacyVeilSettingsTitle": {
+    "message": "🕶️ Privacy"
+  },
+  "privateRevealBookmarksOnHover": {
+    "message": "Privébladwijzers tonen bij hover/focus"
+  },
+  "privateRevealGroupsOnHover": {
+    "message": "Privégroepen tonen bij hover/focus"
   }
 }

@@ -23,6 +23,7 @@ import { loadSyncModule } from "./lazy-modules.js";
 const syncWrite = (...args) => loadSyncModule().then(m => m.queueSyncWrite(...args));
 const validateSingleLink = (...args) => import("./housekeeper-links.js").then(m => m.validateSingleLink(...args));
 import { t } from "./i18n.js";
+import { isItemPrivate, toggleItemPrivate } from "./private-bookmarks.js";
 import { loadConfig, logDebug } from "./config.js";
 import { normalizeBookmarkUrl } from "./bookmarks-api.js";
 import {
@@ -593,7 +594,18 @@ export function createBookmarkTile(item, config = null, renderContext = null) {
   tile.tabIndex = 0;
   tile.draggable = true;
   tile.dataset.bookmarkId = item.id;
-  tile.title = item.url;
+  const origTileTitle = item.url || "";
+  if (isItemPrivate(item.id)) {
+    tile.classList.add("is-private");
+    tile.dataset.origTitle = origTileTitle;
+    if (typeof document !== "undefined" && document.body?.classList.contains("show-private-bookmarks")) {
+      tile.title = origTileTitle;
+    } else {
+      tile.title = "";
+    }
+  } else {
+    tile.title = origTileTitle;
+  }
 
   const cachedEntry = getFaviconCacheEntry(item);
   const effectiveColor = item.tileColor || (item.colorFromIcon ? cachedEntry.iconColor : null);
@@ -709,7 +721,18 @@ export function createStackTile(stackItem, config = null) {
   tile.draggable = true;
   tile.dataset.bookmarkId = stackItem.id;
   tile.dataset.isStack = "true";
-  tile.title = `${stackTitleText} (${visibleChildren.length})`;
+  const origStackTitle = `${stackTitleText} (${visibleChildren.length})`;
+  if (isItemPrivate(stackItem.id)) {
+    tile.classList.add("is-private");
+    tile.dataset.origTitle = origStackTitle;
+    if (typeof document !== "undefined" && document.body?.classList.contains("show-private-bookmarks")) {
+      tile.title = origStackTitle;
+    } else {
+      tile.title = "";
+    }
+  } else {
+    tile.title = origStackTitle;
+  }
 
   applyTileColorStyle(tile, stackItem.tileColor || null);
 
@@ -838,10 +861,17 @@ function populateStackPopover(stackItem, config = null) {
 
   grid.innerHTML = "";
   grid.dataset.stackId = stackItem.id;
+  const stackIsPrivate = isItemPrivate(stackItem.id);
+  grid.classList.toggle("is-private-stack", stackIsPrivate);
+  const privateRevealed = typeof document !== "undefined" && document.body?.classList.contains("show-private-bookmarks");
 
   visibleChildren.forEach(child => {
     const childTile = createBookmarkTile(child, config);
     childTile.dataset.parentStackId = stackItem.id;
+    if (stackIsPrivate && !privateRevealed && childTile.title) {
+      childTile.dataset.origTitle = childTile.title;
+      childTile.title = "";
+    }
     if (child.deleted) childTile.classList.add("deleted");
     grid.appendChild(childTile);
   });
@@ -2167,6 +2197,15 @@ export async function handleBookmarkContext(action, el) {
     await saveState();
     render();
     void syncWrite();
+    return;
+  }
+
+  if (action === "toggle-private") {
+    await toggleItemPrivate(item.id);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("simpledial:private-bookmarks-changed"));
+    }
+    render();
     return;
   }
 

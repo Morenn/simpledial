@@ -1513,11 +1513,24 @@ body.theme-dark .bookmark-title:hover {
   min-width: auto;
 }
 
-#lock-tiles-btn.locked {
+#lock-tiles-btn.locked,
+#toggle-private-btn.active,
+#show-deleted-btn.active {
   background: color-mix(in srgb, var(--accent, #6366f1) 22%, transparent);
   color: var(--accent, #6366f1);
   border-color: var(--accent, #6366f1);
   box-shadow: 0 0 0 1px var(--accent, #6366f1);
+  opacity: 1;
+}
+
+#toggle-private-btn:not(.active),
+#show-deleted-btn:not(.active) {
+  opacity: 0.65;
+}
+
+#toggle-private-btn:not(.active):hover,
+#show-deleted-btn:not(.active):hover {
+  opacity: 1;
 }
 
 /* Icon buttons in modals can be larger */
@@ -4094,4 +4107,116 @@ body.widget-dragging #footer-widgets {
 #left-space .widget-drop-after,
 #right-space .widget-drop-after {
   box-shadow: 0 3px 0 0 var(--accent);
+}
+
+/* Privacy Veil (double-click blank space) */
+.privacy-veil-restore-btn {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9500;
+  padding: 0.7rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.privacy-veil-restore-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+body.privacy-veil-active.privacy-veil-bookmarks #bookmarks-grid,
+body.privacy-veil-active.privacy-veil-bookmarks #sections-container,
+body.privacy-veil-active.privacy-veil-bookmarks #groups-header,
+body.privacy-veil-active.privacy-veil-bookmarks #add-section-btn {
+  filter: blur(14px);
+  pointer-events: none;
+  user-select: none;
+}
+
+body.privacy-veil-active.privacy-veil-widgets #top-bar > :not(#groups-header),
+body.privacy-veil-active.privacy-veil-widgets #left-space,
+body.privacy-veil-active.privacy-veil-widgets #right-space,
+body.privacy-veil-active.privacy-veil-widgets #center-space-widgets,
+body.privacy-veil-active.privacy-veil-widgets #center-space-bottom-widgets,
+body.privacy-veil-active.privacy-veil-widgets #page-footer {
+  filter: blur(14px);
+  pointer-events: none;
+  user-select: none;
+}
+
+body.privacy-veil-active.privacy-veil-bg::before {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+body.privacy-veil-active.privacy-veil-mode-hide.privacy-veil-bookmarks #bookmarks-grid,
+body.privacy-veil-active.privacy-veil-mode-hide.privacy-veil-bookmarks #sections-container,
+body.privacy-veil-active.privacy-veil-mode-hide.privacy-veil-bookmarks #groups-header,
+body.privacy-veil-active.privacy-veil-mode-hide.privacy-veil-bookmarks #add-section-btn,
+body.privacy-veil-active.privacy-veil-mode-hide.privacy-veil-widgets #top-bar > :not(#groups-header),
+body.privacy-veil-active.privacy-veil-mode-hide.privacy-veil-widgets #left-space,
+body.privacy-veil-active.privacy-veil-mode-hide.privacy-veil-widgets #right-space,
+body.privacy-veil-active.privacy-veil-mode-hide.privacy-veil-widgets #center-space-widgets,
+body.privacy-veil-active.privacy-veil-mode-hide.privacy-veil-widgets #center-space-bottom-widgets,
+body.privacy-veil-active.privacy-veil-mode-hide.privacy-veil-widgets #page-footer {
+  visibility: hidden;
+  filter: none;
+}
+
+/* Private bookmarks & stacks (sharp borders, blurred text & icons until revealed) */
+body:not(.show-private-bookmarks) .bookmark-tile.is-private .bookmark-title,
+body:not(.show-private-bookmarks) .bookmark-tile.is-private .bookmark-tags,
+body:not(.show-private-bookmarks) .bookmark-tile.is-private .bm-tag,
+body:not(.show-private-bookmarks) .bookmark-tile.is-private .stack-count,
+body:not(.show-private-bookmarks) .group-tab.is-private:not(.active) .group-tab-name,
+body:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bookmark-title,
+body:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bookmark-tags,
+body:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bm-tag {
+  color: transparent !important;
+  text-shadow: 0 0 8px var(--text);
+  user-select: none;
+}
+
+body:not(.show-private-bookmarks) .bookmark-tile.is-private .bookmark-favicon,
+body:not(.show-private-bookmarks) .bookmark-tile.is-private .bookmark-icon,
+body:not(.show-private-bookmarks) .bookmark-tile.is-private .bookmark-icon-wrap,
+body:not(.show-private-bookmarks) .bookmark-tile.is-private .stack-preview,
+body:not(.show-private-bookmarks) .group-tab.is-private:not(.active) .group-tab-icon,
+body:not(.show-private-bookmarks) .group-tab.is-private:not(.active) .group-tab-emoji,
+body:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bookmark-favicon,
+body:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bookmark-icon,
+body:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bookmark-icon-wrap {
+  filter: blur(6px);
+}
+
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) .bookmark-tile.is-private:is(:hover, :focus, :focus-within) .bookmark-title,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) .bookmark-tile.is-private:is(:hover, :focus, :focus-within) .bookmark-tags,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) .bookmark-tile.is-private:is(:hover, :focus, :focus-within) .bm-tag,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) .bookmark-tile.is-private:is(:hover, :focus, :focus-within) .stack-count,
+body.private-reveal-groups-on-hover:not(.show-private-bookmarks) .group-tab.is-private:is(:hover, :focus, :focus-within) .group-tab-name,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bookmark-tile:is(:hover, :focus, :focus-within) .bookmark-title,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bookmark-tile:is(:hover, :focus, :focus-within) .bookmark-tags,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bookmark-tile:is(:hover, :focus, :focus-within) .bm-tag {
+  color: inherit !important;
+  text-shadow: none;
+}
+
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) .bookmark-tile.is-private:is(:hover, :focus, :focus-within) .bookmark-favicon,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) .bookmark-tile.is-private:is(:hover, :focus, :focus-within) .bookmark-icon,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) .bookmark-tile.is-private:is(:hover, :focus, :focus-within) .bookmark-icon-wrap,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) .bookmark-tile.is-private:is(:hover, :focus, :focus-within) .stack-preview,
+body.private-reveal-groups-on-hover:not(.show-private-bookmarks) .group-tab.is-private:is(:hover, :focus, :focus-within) .group-tab-icon,
+body.private-reveal-groups-on-hover:not(.show-private-bookmarks) .group-tab.is-private:is(:hover, :focus, :focus-within) .group-tab-emoji,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bookmark-tile:is(:hover, :focus, :focus-within) .bookmark-favicon,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bookmark-tile:is(:hover, :focus, :focus-within) .bookmark-icon,
+body.private-reveal-bookmarks-on-hover:not(.show-private-bookmarks) #stack-popover-grid.is-private-stack .bookmark-tile:is(:hover, :focus, :focus-within) .bookmark-icon-wrap {
+  filter: none;
 }

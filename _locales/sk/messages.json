@@ -2783,5 +2783,53 @@
   },
   "permCheckNotRequiredInactive": {
     "message": "Nevyžaduje sa (experimentálna funkcia nie je aktívna)"
+  },
+  "privacyVeilEnable": {
+    "message": "Dvojklik na prázdne miesto skryje/rozmaže stránku"
+  },
+  "privacyVeilModeLabel": {
+    "message": "Režim súkromia:"
+  },
+  "privacyVeilModeBlur": {
+    "message": "Rozmazať"
+  },
+  "privacyVeilModeHide": {
+    "message": "Skryť"
+  },
+  "privacyVeilHideBookmarks": {
+    "message": "Skryť/rozmazať záložky a skupiny"
+  },
+  "privacyVeilHideWidgets": {
+    "message": "Skryť/rozmazať widgety"
+  },
+  "privacyVeilHideBackground": {
+    "message": "Rozmazať obrázok na pozadí"
+  },
+  "privacyVeilRestoreBtn": {
+    "message": "Obnoviť zobrazenie"
+  },
+  "markAsPrivate": {
+    "message": "Označiť ako súkromné"
+  },
+  "removePrivateFlag": {
+    "message": "Odstrániť súkromný príznak"
+  },
+  "showPrivateBookmarks": {
+    "message": "Zobraziť súkromné záložky"
+  },
+  "hidePrivateBookmarks": {
+    "message": "Skryť súkromné záložky"
+  },
+  "syncWebdavPrivateFile": {
+    "message": "Súkromné príznaky (private.json)"
+  },
+  "privacyVeilSettingsTitle": {
+    "message": "🕶️ Súkromie"
+  },
+  "privateRevealBookmarksOnHover": {
+    "message": "Zobraziť súkromné záložky pri nabehnutí alebo fokuse"
+  },
+  "privateRevealGroupsOnHover": {
+    "message": "Zobraziť súkromné skupiny pri nabehnutí alebo fokuse"
   }
 }

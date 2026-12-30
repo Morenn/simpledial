@@ -2783,5 +2783,53 @@
   },
   "permCheckNotRequiredInactive": {
     "message": "Non requis (fonctionnalité expérimentale non activée)"
+  },
+  "privacyVeilEnable": {
+    "message": "Double-clic sur un espace vide pour masquer/flouter la page"
+  },
+  "privacyVeilModeLabel": {
+    "message": "Mode confidentialité :"
+  },
+  "privacyVeilModeBlur": {
+    "message": "Flouter"
+  },
+  "privacyVeilModeHide": {
+    "message": "Masquer"
+  },
+  "privacyVeilHideBookmarks": {
+    "message": "Masquer/flouter favoris et groupes"
+  },
+  "privacyVeilHideWidgets": {
+    "message": "Masquer/flouter les widgets"
+  },
+  "privacyVeilHideBackground": {
+    "message": "Flouter l'image de fond"
+  },
+  "privacyVeilRestoreBtn": {
+    "message": "Rétablir la visibilité"
+  },
+  "markAsPrivate": {
+    "message": "Marquer comme privé"
+  },
+  "removePrivateFlag": {
+    "message": "Retirer le marqueur privé"
+  },
+  "showPrivateBookmarks": {
+    "message": "Afficher les favoris privés"
+  },
+  "hidePrivateBookmarks": {
+    "message": "Masquer les favoris privés"
+  },
+  "syncWebdavPrivateFile": {
+    "message": "Marqueurs privés (private.json)"
+  },
+  "privacyVeilSettingsTitle": {
+    "message": "🕶️ Confidentialité"
+  },
+  "privateRevealBookmarksOnHover": {
+    "message": "Afficher les favoris privés au survol/focus"
+  },
+  "privateRevealGroupsOnHover": {
+    "message": "Afficher les groupes privés au survol/focus"
   }
 }

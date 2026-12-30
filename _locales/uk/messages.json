@@ -2783,5 +2783,53 @@
   },
   "permCheckNotRequiredInactive": {
     "message": "Не потрібно (експериментальна функція не активна)"
+  },
+  "privacyVeilEnable": {
+    "message": "Подвійний клік на вільному місці приховує/розмиває сторінку"
+  },
+  "privacyVeilModeLabel": {
+    "message": "Режим приватності:"
+  },
+  "privacyVeilModeBlur": {
+    "message": "Розмити"
+  },
+  "privacyVeilModeHide": {
+    "message": "Приховати"
+  },
+  "privacyVeilHideBookmarks": {
+    "message": "Приховати/розмити закладки та групи"
+  },
+  "privacyVeilHideWidgets": {
+    "message": "Приховати/розмити віджети"
+  },
+  "privacyVeilHideBackground": {
+    "message": "Розмити фонове зображення"
+  },
+  "privacyVeilRestoreBtn": {
+    "message": "Відновити видимість"
+  },
+  "markAsPrivate": {
+    "message": "Позначити як приватне"
+  },
+  "removePrivateFlag": {
+    "message": "Зняти приватну позначку"
+  },
+  "showPrivateBookmarks": {
+    "message": "Показати приватні закладки"
+  },
+  "hidePrivateBookmarks": {
+    "message": "Приховати приватні закладки"
+  },
+  "syncWebdavPrivateFile": {
+    "message": "Приватні позначки (private.json)"
+  },
+  "privacyVeilSettingsTitle": {
+    "message": "🕶️ Приватність"
+  },
+  "privateRevealBookmarksOnHover": {
+    "message": "Показувати приватні закладки при наведенні або фокусі"
+  },
+  "privateRevealGroupsOnHover": {
+    "message": "Показувати приватні групи при наведенні або фокусі"
   }
 }

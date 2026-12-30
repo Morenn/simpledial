@@ -21,6 +21,8 @@
   <link rel="modulepreload" href="newtab/permissions.js">
   <link rel="modulepreload" href="newtab/storage-cache.js">
   <link rel="modulepreload" href="newtab/lazy-modules.js">
+  <link rel="modulepreload" href="newtab/private-bookmarks.js">
+  <link rel="modulepreload" href="newtab/privacy-veil.js">
 
   <link rel="stylesheet" href="style.css">
 
@@ -45,6 +47,7 @@
     <div id="manage-actions" class="manage-actions-widget">
       <button id="theme-toggle" title="Switch theme">🌓</button>
       <button id="lock-tiles-btn" class="icon-btn" type="button" title="lockTiles" aria-label="lockTiles">🔓</button>
+      <button id="toggle-private-btn" class="icon-btn hidden" type="button" title="showPrivateBookmarks" aria-label="showPrivateBookmarks">🕶️</button>
       <button id="show-deleted-btn" class="icon-btn" title="Show deleted">👁️</button>
       <button id="manual-sync-btn" class="icon-btn hidden" title="Sync now">⬆️</button>
       <button id="settings-btn" class="icon-btn" title="Settings">⚙️</button>
@@ -114,6 +117,7 @@
     <div data-action="delete-permanent" class="hidden">Delete permanently</div>
     <div data-action="refresh-icon">Refresh icon</div>
     <div data-action="toggle-exclude-icon" id="context-toggle-exclude-icon" data-i18n="excludeIconRefreshLocal">🚫 Exclude icon refresh (this browser)</div>
+    <div data-action="toggle-private" id="context-toggle-private" class="hidden" data-i18n="markAsPrivate">🕶️ Mark as private</div>
     <div id="context-move-to" class="context-menu-has-submenu hidden">
       <span data-i18n="moveToGroup">Move to</span>
       <div id="context-move-to-submenu" class="context-submenu"></div>

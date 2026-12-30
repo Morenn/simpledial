@@ -229,6 +229,17 @@
                   <option value="manual" data-i18n="syncWebdavPartManual">Manual</option>
                 </select>
               </div>
+              <div class="sync-webdav-part-row">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="sync-webdav-private">
+                  <span data-i18n="syncWebdavPrivateFile">Private flags (private.json)</span>
+                </label>
+                <button type="button" id="sync-webdav-private-conflict-btn" class="icon-btn danger hidden" data-i18n="syncWebdavResolveConflictBtn">⚠️ Resolve</button>
+                <select id="sync-webdav-private-mode" class="sync-webdav-part-mode" aria-label="Private flags sync mode">
+                  <option value="auto" data-i18n="syncWebdavPartAuto">Auto</option>
+                  <option value="manual" data-i18n="syncWebdavPartManual">Manual</option>
+                </select>
+              </div>
               <label for="sync-webdav-device-name" style="margin-top: 8px;">
                 <span data-i18n="syncWebdavDeviceNameLabel">Device name (for synced backups):</span>
                 <input type="text" id="sync-webdav-device-name" maxlength="64" placeholder="e.g. Work Laptop" data-i18n-placeholder="syncWebdavDeviceNamePlaceholder" autocomplete="off">
@@ -540,6 +551,44 @@
                 </div>
                 <div id="mass-color-from-icon-status" class="status"></div>
               </div>
+            </div>
+          </div>
+
+          <!-- Card: Privacy -->
+          <div class="sync-section-card appearance-card">
+            <h3 data-i18n="privacyVeilSettingsTitle">🕶️ Privacy</h3>
+            <div class="appearance-display-list">
+              <label class="checkbox-row">
+                <input type="checkbox" id="privacy-veil-enabled-toggle">
+                <span data-i18n="privacyVeilEnable">Double-click blank space to hide/blur page</span>
+              </label>
+              <div class="appearance-slider-row">
+                <label for="privacy-veil-mode-select" data-i18n="privacyVeilModeLabel">Privacy mode:</label>
+                <select id="privacy-veil-mode-select" class="appearance-select">
+                  <option value="blur" data-i18n="privacyVeilModeBlur">Blur</option>
+                  <option value="hide" data-i18n="privacyVeilModeHide">Hide</option>
+                </select>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="privacy-veil-bookmarks-toggle">
+                <span data-i18n="privacyVeilHideBookmarks">Hide/blur bookmarks &amp; groups</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="privacy-veil-widgets-toggle">
+                <span data-i18n="privacyVeilHideWidgets">Hide/blur widgets</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="privacy-veil-bg-toggle">
+                <span data-i18n="privacyVeilHideBackground">Blur background image</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="private-reveal-bookmarks-hover-toggle">
+                <span data-i18n="privateRevealBookmarksOnHover">Reveal private bookmarks on hover/focus</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="private-reveal-groups-hover-toggle">
+                <span data-i18n="privateRevealGroupsOnHover">Reveal private groups on hover/focus</span>
+              </label>
             </div>
           </div>
 

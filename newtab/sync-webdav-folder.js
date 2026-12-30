@@ -1,4 +1,5 @@
 import { loadConfig, saveConfig, defaultConfig, logDebug, parseJsonSafely, stripInactiveThemeFields } from "./config.js";
+import { loadPrivateBookmarks, getPrivateBookmarksPayload, applyRemotePrivateBookmarks } from "./private-bookmarks.js";
 import { withAutoBackupLock } from "./backup-lock.js";
 import { batchStorageGet } from "./storage-cache.js";
 import {
@@ -294,11 +295,26 @@ const WEBDAV_EXTRA_SECTION_SPECS = {
         cfg.appearance = { ...cfg.appearance, ...safeRemoteBg };
       }
     }
+  },
+  private: {
+    filename: "private.json",
+    syncFlag: "webdavSyncPrivate",
+    modeField: "webdavPrivateMode",
+    defaultPayload: { items: {} },
+    buildPayload: () => getPrivateBookmarksPayload(),
+    applyRemote: async (_cfg, remoteData) => {
+      if (remoteData && typeof remoteData === "object") {
+        await applyRemotePrivateBookmarks(remoteData);
+      }
+    }
   }
 };
 
 function isDefaultExtraPayload(key, localPayload) {
-  const defaultPayload = WEBDAV_EXTRA_SECTION_SPECS[key]?.buildPayload(defaultConfig);
+  const spec = WEBDAV_EXTRA_SECTION_SPECS[key];
+  const defaultPayload = spec && Object.prototype.hasOwnProperty.call(spec, "defaultPayload")
+    ? spec.defaultPayload
+    : spec?.buildPayload(defaultConfig);
   return stableSerialize(localPayload) === stableSerialize(defaultPayload);
 }
 
@@ -397,7 +413,7 @@ async function syncExtraJsonSection({ key, fileUrl, headers, buildPayload, lastH
     }
 
     if (remoteChanged && (!localChanged || !lastHash)) {
-      applyRemote(r.data);
+      await applyRemote(r.data);
       lastHashes[key] = await hashExtraPayload(buildPayload());
       if (remoteUpdatedAt > 0) {
         lastUpdatedAts[key] = Math.max(prevUpdatedAt, remoteUpdatedAt);
@@ -498,10 +514,14 @@ export async function syncWebdavFolderExtrasLocked(config = null, options = {}) 
   const syncConfigEnabled = backupsOnly ? false : shouldSyncExtraPart(currentConfig.sync.webdavSyncConfig !== false, currentConfig.sync.webdavConfigMode, options);
   const syncWidgetsEnabled = backupsOnly ? false : shouldSyncExtraPart(currentConfig.sync.webdavSyncWidgets !== false, currentConfig.sync.webdavWidgetsMode, options);
   const syncBackgroundEnabled = backupsOnly ? false : shouldSyncExtraPart(!!currentConfig.sync.webdavSyncBackground, currentConfig.sync.webdavBackgroundMode, options);
+  const syncPrivateEnabled = backupsOnly ? false : shouldSyncExtraPart(!!currentConfig.sync.webdavSyncPrivate, currentConfig.sync.webdavPrivateMode, options);
   const syncBackupsEnabled = backupsOnly ? true : shouldSyncExtraPart(!!currentConfig.sync.webdavSyncBackups, currentConfig.sync.webdavBackupsMode, options);
 
-  if (!syncConfigEnabled && !syncWidgetsEnabled && !syncBackgroundEnabled && !syncBackupsEnabled) {
+  if (!syncConfigEnabled && !syncWidgetsEnabled && !syncBackgroundEnabled && !syncPrivateEnabled && !syncBackupsEnabled) {
     return { ok: true, skipped: true, configChanged: false };
+  }
+  if (syncPrivateEnabled) {
+    await loadPrivateBookmarks();
   }
 
   const resolvedCfg = buildSyncConfigFromConfig(currentConfig);
@@ -532,7 +552,8 @@ export async function syncWebdavFolderExtrasLocked(config = null, options = {}) 
   const extraEnabledMap = {
     config: syncConfigEnabled,
     widgets: syncWidgetsEnabled,
-    background: syncBackgroundEnabled
+    background: syncBackgroundEnabled,
+    private: syncPrivateEnabled
   };
 
   const enabledSpecs = Object.entries(WEBDAV_EXTRA_SECTION_SPECS).filter(([key]) => extraEnabledMap[key]);

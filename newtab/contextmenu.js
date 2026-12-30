@@ -1,6 +1,7 @@
 import { handleGroupContext } from "./groups.js";
 import { handleBookmarkContext, moveBookmarkToGroup, isBookmarkIconExcludedById } from "./bookmarks.js";
 import { state, isStackItem, findBookmarkLocation } from "./state.js";
+import { isItemPrivate } from "./private-bookmarks.js";
 
 // ---------- Context menu ----------
 const contextMenu = document.getElementById("context-menu");
@@ -78,9 +79,18 @@ export function handleContextMenu(e) {
     updateContextMenuForGroup(groupTab);
   }
 
-  contextMenu.style.left = e.pageX + "px";
-  contextMenu.style.top = e.pageY + "px";
+  const margin = 8;
+  contextMenu.style.left = "0px";
+  contextMenu.style.top = "0px";
   contextMenu.classList.remove("hidden");
+
+  const rect = contextMenu.getBoundingClientRect();
+  const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+  const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+  const nextLeft = Math.max(margin, Math.min(e.clientX, maxLeft));
+  const nextTop = Math.max(margin, Math.min(e.clientY, maxTop));
+  contextMenu.style.left = `${Math.round(nextLeft)}px`;
+  contextMenu.style.top = `${Math.round(nextTop)}px`;
 }
 
 document.addEventListener("contextmenu", handleContextMenu);
@@ -99,6 +109,7 @@ function updateContextMenuForBookmark(bookmarkTile) {
   const editBtn = contextMenu.querySelector('[data-action="edit"]');
   const refreshIconBtn = contextMenu.querySelector('[data-action="refresh-icon"]');
   const excludeIconBtn = contextMenu.querySelector('[data-action="toggle-exclude-icon"]');
+  const togglePrivateBtn = contextMenu.querySelector('[data-action="toggle-private"]');
   const openNewTabBtn = contextMenu.querySelector('[data-action="open-new-tab"]');
   const copyUrlBtn = contextMenu.querySelector('[data-action="copy-url"]');
   const removeFromStackBtn = contextMenu.querySelector('[data-action="remove-from-stack"]');
@@ -119,6 +130,7 @@ function updateContextMenuForBookmark(bookmarkTile) {
     if (editBtn) editBtn.classList.add("hidden");
     if (refreshIconBtn) refreshIconBtn.classList.add("hidden");
     if (excludeIconBtn) excludeIconBtn.classList.add("hidden");
+    if (togglePrivateBtn) togglePrivateBtn.classList.add("hidden");
     if (openNewTabBtn) openNewTabBtn.classList.add("hidden");
     if (copyUrlBtn) copyUrlBtn.classList.toggle("hidden", isStack || !item.url);
     if (removeFromStackBtn) removeFromStackBtn.classList.add("hidden");
@@ -140,6 +152,15 @@ function updateContextMenuForBookmark(bookmarkTile) {
           ? `✅ ${tFn("includeIconRefreshLocal")}`
           : `🚫 ${tFn("excludeIconRefreshLocal")}`;
       }
+    }
+    if (togglePrivateBtn) {
+      togglePrivateBtn.classList.remove("hidden");
+      const priv = isItemPrivate(bookmarkId);
+      const tFn = window.t || (k => k);
+      const labelKey = priv ? "removePrivateFlag" : "markAsPrivate";
+      const fallback = priv ? "Remove private flag" : "Mark as private";
+      const translated = tFn(labelKey);
+      togglePrivateBtn.textContent = `🕶️ ${translated && translated !== labelKey ? translated : fallback}`;
     }
     if (openNewTabBtn) openNewTabBtn.classList.remove("hidden");
     if (copyUrlBtn) copyUrlBtn.classList.toggle("hidden", isStack || !item.url);
@@ -192,6 +213,7 @@ function updateContextMenuForGroup(groupTab) {
   const deletePermanentBtn = contextMenu.querySelector('[data-action="delete-permanent"]');
   const refreshIconBtn = contextMenu.querySelector('[data-action="refresh-icon"]');
   const toggleExcludeIconBtn = contextMenu.querySelector('[data-action="toggle-exclude-icon"]');
+  const togglePrivateBtn = contextMenu.querySelector('[data-action="toggle-private"]');
   const openNewTabBtn = contextMenu.querySelector('[data-action="open-new-tab"]');
   const copyUrlBtn = contextMenu.querySelector('[data-action="copy-url"]');
   const removeFromStackBtn = contextMenu.querySelector('[data-action="remove-from-stack"]');
@@ -205,6 +227,7 @@ function updateContextMenuForGroup(groupTab) {
   if (removeFromStackBtn) removeFromStackBtn.classList.add("hidden");
   if (unstackBtn) unstackBtn.classList.add("hidden");
   if (toggleExcludeIconBtn) toggleExcludeIconBtn.classList.add("hidden");
+  if (togglePrivateBtn) togglePrivateBtn.classList.add("hidden");
 
   // Show/hide based on deleted status
   if (group.deleted) {
@@ -221,6 +244,15 @@ function updateContextMenuForGroup(groupTab) {
     if (restoreBtn) restoreBtn.classList.add("hidden");
     if (deletePermanentBtn) deletePermanentBtn.classList.add("hidden");
     if (refreshIconBtn) refreshIconBtn.classList.add("hidden");
+    if (togglePrivateBtn) {
+      togglePrivateBtn.classList.remove("hidden");
+      const priv = isItemPrivate(groupId);
+      const tFn = window.t || (k => k);
+      const labelKey = priv ? "removePrivateFlag" : "markAsPrivate";
+      const fallback = priv ? "Remove private flag" : "Mark as private";
+      const translated = tFn(labelKey);
+      togglePrivateBtn.textContent = `🕶️ ${translated && translated !== labelKey ? translated : fallback}`;
+    }
   }
 }
 

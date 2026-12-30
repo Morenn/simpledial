@@ -2783,5 +2783,53 @@
   },
   "permCheckNotRequiredInactive": {
     "message": "Not required (experimental feature is not active)"
+  },
+  "privacyVeilEnable": {
+    "message": "Double-click blank space to hide/blur page"
+  },
+  "privacyVeilModeLabel": {
+    "message": "Privacy mode:"
+  },
+  "privacyVeilModeBlur": {
+    "message": "Blur"
+  },
+  "privacyVeilModeHide": {
+    "message": "Hide"
+  },
+  "privacyVeilHideBookmarks": {
+    "message": "Hide/blur bookmarks & groups"
+  },
+  "privacyVeilHideWidgets": {
+    "message": "Hide/blur widgets"
+  },
+  "privacyVeilHideBackground": {
+    "message": "Blur background image"
+  },
+  "privacyVeilRestoreBtn": {
+    "message": "Restore visibility"
+  },
+  "markAsPrivate": {
+    "message": "Mark as private"
+  },
+  "removePrivateFlag": {
+    "message": "Remove private flag"
+  },
+  "showPrivateBookmarks": {
+    "message": "Unhide private bookmarks"
+  },
+  "hidePrivateBookmarks": {
+    "message": "Hide private bookmarks"
+  },
+  "syncWebdavPrivateFile": {
+    "message": "Private flags (private.json)"
+  },
+  "privacyVeilSettingsTitle": {
+    "message": "🕶️ Privacy"
+  },
+  "privateRevealBookmarksOnHover": {
+    "message": "Reveal private bookmarks on hover/focus"
+  },
+  "privateRevealGroupsOnHover": {
+    "message": "Reveal private groups on hover/focus"
   }
 }
