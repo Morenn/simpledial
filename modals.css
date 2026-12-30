@@ -3816,3 +3816,18 @@ body.theme-light .datetime-calendar-day.has-reminder-past {
   text-decoration: line-through;
   opacity: 0.65;
 }
+
+/* Visual privacy blur for non-secret sync fields (Server URL, username) */
+.privacy-blur-input {
+  transition: color 0.12s ease, text-shadow 0.12s ease;
+}
+
+.privacy-blur-input:not(:focus):not(:hover):not(:placeholder-shown) {
+  color: transparent;
+  text-shadow: 0 0 8px var(--text);
+}
+
+.privacy-blur-input:focus,
+.privacy-blur-input:hover {
+  text-shadow: none;
+}
