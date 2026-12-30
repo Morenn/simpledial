@@ -959,8 +959,23 @@ export function initCustomWidgetsSettings() {
     if (!canDrag || !row) return null;
     const handle = document.createElement("span");
     handle.className = "widget-order-drag-handle";
-    handle.textContent = "⋮⋮";
     handle.setAttribute("aria-hidden", "true");
+    const gripSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    gripSvg.setAttribute("width", "10");
+    gripSvg.setAttribute("height", "14");
+    gripSvg.setAttribute("viewBox", "0 0 10 14");
+    gripSvg.setAttribute("fill", "currentColor");
+    gripSvg.setAttribute("aria-hidden", "true");
+    for (const cy of [2.5, 7, 11.5]) {
+      for (const cx of [2.75, 7.25]) {
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", String(cx));
+        dot.setAttribute("cy", String(cy));
+        dot.setAttribute("r", "1.25");
+        gripSvg.appendChild(dot);
+      }
+    }
+    handle.appendChild(gripSvg);
     handle.title = t("dragToReorder") || "Drag to reorder";
 
     row.classList.add("is-draggable");
