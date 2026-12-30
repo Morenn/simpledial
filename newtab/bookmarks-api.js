@@ -101,6 +101,14 @@ function findFolderByTitle(node, title) {
 
 function findPreferredBookmarksRoot(node) {
   if (!node.children) return null;
+  const preferredIds = [
+    'unfiled_____', 'toolbar_____', 'menu________', 'mobile______',
+    '2', '1', '3'
+  ];
+  for (const id of preferredIds) {
+    const match = node.children.find(child => child.id === id);
+    if (match) return match;
+  }
   const preferredTitles = [
     'Other Bookmarks',
     'Bookmarks Toolbar',
