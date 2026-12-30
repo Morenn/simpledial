@@ -85,7 +85,7 @@ export async function refreshActionBadgeFromStorage() {
     const calendarSources = Array.isArray(config?.appearance?.calendarSources)
       ? config.appearance.calendarSources
       : [];
-    if (calendarSources.length > 0 && typeof document !== "undefined") {
+    if (calendarSources.length > 0) {
       try {
         const { getDueCalendarReminders } = await import("./calendar-reminders.js");
         const dueCal = await getDueCalendarReminders({ prune: false });
