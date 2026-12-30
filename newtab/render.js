@@ -20,6 +20,13 @@ import {
 } from "./lazy-modules.js";
 import { getLastSyncErrorReason, clearLastSyncErrorReason } from "./sync-state.js";
 import { t } from "./i18n.js";
+import {
+  applySectionPresentation,
+  isSectionEffectivelyCollapsed,
+  normalizeSectionWidth,
+  openSectionModal,
+  setSectionSessionCollapsed
+} from "./section-modal.js";
 
 // ======================================================
 // GRID LAYOUT CONSTANTS
@@ -352,23 +359,51 @@ function buildSectionCard(group, section, sectionItems, config, renderContext = 
   countBadge.className = "section-count";
   countBadge.textContent = (t("itemsCount") || "{0} items").replace("{0}", String(sectionItems.length));
 
-  const renameSectionHandler = async () => {
-    const entered = prompt(t("renameSection") || "Rename section", section.name || "");
-    if (entered === null) return;
-    const trimmed = entered.trim();
-    if (!trimmed) return;
+  const editSectionHandler = () => {
+    openSectionModal({ group, section });
+  };
+
+  const isCollapsible = Boolean(section.collapsible);
+  const collapseBtn = document.createElement("button");
+  collapseBtn.type = "button";
+  collapseBtn.className = "section-action-btn section-collapse-btn";
+  const syncCollapseBtn = () => {
+    const isCollapsed = isSectionEffectivelyCollapsed(section);
+    collapseBtn.textContent = isCollapsed ? "▸" : "▾";
+    collapseBtn.title = isCollapsed
+      ? (t("expandSection") || "Expand section")
+      : (t("collapseSection") || "Collapse section");
+    collapseBtn.setAttribute("aria-expanded", String(!isCollapsed));
+  };
+  const toggleSectionCollapse = async () => {
+    if (!section.collapsible) return;
+    const nextCollapsed = !isSectionEffectivelyCollapsed(section);
+    sectionEl.classList.toggle("is-collapsed", nextCollapsed);
+    if (section.autoCollapse) {
+      setSectionSessionCollapsed(section.id, nextCollapsed);
+      syncCollapseBtn();
+      return;
+    }
     const now = Date.now();
-    section.name = trimmed;
+    section.collapsed = nextCollapsed;
     section.updatedAt = now;
     group.updatedAt = now;
+    syncCollapseBtn();
     await saveState();
     const { queueSyncWrite } = await loadSyncModule();
     await queueSyncWrite();
-    render();
   };
 
-  titleEl.addEventListener("dblclick", renameSectionHandler);
+  titleEl.addEventListener("click", () => {
+    if (!isCollapsible) return;
+    void toggleSectionCollapse();
+  });
 
+  if (isCollapsible) {
+    syncCollapseBtn();
+    collapseBtn.addEventListener("click", toggleSectionCollapse);
+    titleWrap.appendChild(collapseBtn);
+  }
   titleWrap.appendChild(titleEl);
   titleWrap.appendChild(countBadge);
 
@@ -388,8 +423,8 @@ function buildSectionCard(group, section, sectionItems, config, renderContext = 
   renameBtn.type = "button";
   renameBtn.className = "section-action-btn section-rename-btn";
   renameBtn.textContent = "✎";
-  renameBtn.title = t("renameSection") || "Rename section";
-  renameBtn.addEventListener("click", renameSectionHandler);
+  renameBtn.title = t("editSection") || "Edit section";
+  renameBtn.addEventListener("click", editSectionHandler);
 
   const deleteBtn = document.createElement("button");
   deleteBtn.type = "button";
@@ -429,6 +464,7 @@ function buildSectionCard(group, section, sectionItems, config, renderContext = 
   const sectionGrid = document.createElement("div");
   sectionGrid.className = "section-grid";
   sectionGrid.dataset.sectionId = section.id;
+  applySectionPresentation(sectionEl, sectionGrid, section);
 
   const sectionFrag = document.createDocumentFragment();
   sectionItems.forEach(item => {
@@ -642,6 +678,8 @@ async function renderBookmarks(providedConfig = null) {
   if (sectionsContainer) {
     if (activeSections.length > 0) {
       sectionsContainer.classList.remove("hidden");
+      const hasCustomWidths = activeSections.some(s => normalizeSectionWidth(s?.width) !== "auto");
+      sectionsContainer.classList.toggle("has-custom-section-widths", hasCustomWidths);
       const sectionsFrag = document.createDocumentFragment();
       activeSections.forEach(section => {
         const sectionItems = visibleItems.filter(i => i.sectionId === section.id);
@@ -649,6 +687,7 @@ async function renderBookmarks(providedConfig = null) {
       });
       sectionsContainer.appendChild(sectionsFrag);
     } else {
+      sectionsContainer.classList.remove("has-custom-section-widths");
       sectionsContainer.classList.add("hidden");
     }
   }

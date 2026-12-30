@@ -3391,11 +3391,47 @@ body.compact-side-spaces #right-space.drawer-open {
   flex-shrink: 0;
 }
 
+#sections-container.has-custom-section-widths {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+#sections-container.has-custom-section-widths > .bookmark-section {
+  grid-column: span 3;
+}
+
+#sections-container.has-custom-section-widths > .bookmark-section.section-width-third {
+  grid-column: span 2;
+}
+
+#sections-container.has-custom-section-widths > .bookmark-section.section-width-half {
+  grid-column: span 3;
+}
+
+#sections-container.has-custom-section-widths > .bookmark-section.section-width-two-thirds {
+  grid-column: span 4;
+}
+
+#sections-container.has-custom-section-widths > .bookmark-section.section-width-full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  #sections-container.has-custom-section-widths > .bookmark-section,
+  #sections-container.has-custom-section-widths > .bookmark-section.section-width-third,
+  #sections-container.has-custom-section-widths > .bookmark-section.section-width-half,
+  #sections-container.has-custom-section-widths > .bookmark-section.section-width-two-thirds,
+  #sections-container.has-custom-section-widths > .bookmark-section.section-width-full {
+    grid-column: 1 / -1;
+  }
+}
+
 #sections-container:empty {
   display: none;
 }
 
 .bookmark-section {
+  --sec-tile-w: calc(250px * var(--tile-scale, 1) * var(--tile-width-scale, 1));
+  --sec-tile-h: calc(46px * var(--tile-scale, 1) * var(--tile-height-scale, 1));
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
@@ -3446,7 +3482,12 @@ body.compact-side-spaces #right-space.drawer-open {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  cursor: text;
+  cursor: default;
+  user-select: none;
+}
+
+.bookmark-section.is-collapsible .section-title {
+  cursor: pointer;
 }
 
 .section-count {
@@ -3501,11 +3542,134 @@ body.compact-side-spaces #right-space.drawer-open {
 
 .section-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(250px * var(--tile-scale, 1))), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sec-tile-w)), 1fr));
   gap: 5px;
   min-height: calc(44px * var(--tile-scale, 1));
   align-content: start;
   transition: gap 0.16s ease, padding 0.16s ease;
+}
+
+.bookmark-section.has-bg-tint {
+  background: color-mix(in srgb, var(--section-tint-color) var(--section-tint-opacity, 22%), color-mix(in srgb, var(--bg2) 68%, transparent));
+  border-color: color-mix(in srgb, var(--section-tint-color) var(--section-border-tint-opacity, 46%), var(--border));
+}
+
+.bookmark-section.has-max-rows .section-grid {
+  max-height: calc(var(--section-max-rows) * var(--sec-tile-h) + (var(--section-max-rows) - 1) * 5px + 2px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--bg2);
+}
+
+.bookmark-section.is-collapsed .section-header {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.bookmark-section.is-collapsed .section-grid {
+  display: none;
+}
+
+.section-collapse-btn {
+  width: 20px;
+  height: 20px;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+.section-modal-content {
+  width: min(460px, 92vw);
+}
+
+.section-modal-grid-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.section-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.section-modal-field input[type="number"],
+.section-width-select {
+  width: 100%;
+  height: 32px;
+  padding: 0 0.5rem;
+  font-size: 0.85rem;
+  background: var(--bg2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.section-tint-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.section-tint-checkbox {
+  margin: 0;
+}
+
+.section-opacity-control {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1 1 160px;
+  min-width: 140px;
+}
+
+.section-opacity-control label {
+  margin: 0;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.section-opacity-control input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 60px;
+}
+
+.section-opacity-value {
+  font-size: 0.8rem;
+  min-width: 2.5rem;
+  text-align: right;
+  opacity: 0.8;
+}
+
+.section-modal-preview {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.85rem;
+  opacity: 0.95;
+  margin-top: 0.35rem;
+}
+
+.section-collapse-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-top: 0.45rem;
+}
+
+.section-collapsed-row {
+  margin-top: 0;
+}
+
+.section-modal-buttons {
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.section-modal-buttons-right {
+  display: flex;
+  gap: 0.5rem;
 }
 
 body.is-dragging-bookmark .section-grid {

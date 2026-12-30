@@ -1,4 +1,4 @@
-import { state, saveState, generateId, loadState, STORAGE_KEY, THEME_KEY, ACTIVE_GROUP_KEY, SYSTEM_TAGS_KEY, applyStateFromStorageChange, applySystemTagsFromStorageChange } from "./state.js";
+import { state, saveState, loadState, STORAGE_KEY, THEME_KEY, ACTIVE_GROUP_KEY, SYSTEM_TAGS_KEY, applyStateFromStorageChange, applySystemTagsFromStorageChange } from "./state.js";
 import { loadTheme, applyCachedThemeMode, applySideSpaces, CUSTOM_THEME_CSS_CACHE_KEY, CUSTOM_THEME_URL_CACHE_KEY } from "./theme.js";
 import { render, updateFooter, getSyncErrorLabel, isShowDeletedEnabled, bindShowDeletedToggleListener } from "./render.js";
 import { refreshBookmarkIconsIfNeeded } from "./bookmarks.js";
@@ -15,6 +15,7 @@ import {
   applyPrivateBookmarksFromStorageChange
 } from "./private-bookmarks.js";
 import { initPrivacyVeil, syncPrivacyVeilConfig } from "./privacy-veil.js";
+import { openSectionModal } from "./section-modal.js";
 
 let tzWidgetMod = null;
 let restWidgetMod = null;
@@ -921,30 +922,10 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 
 const addSectionBtn = document.getElementById("add-section-btn");
 if (addSectionBtn) {
-  addSectionBtn.addEventListener("click", async () => {
+  addSectionBtn.addEventListener("click", () => {
     const group = state.groups.find(g => g.id === window.activeGroupId && !g.deleted);
     if (!group) return;
-
-    const suggested = t("defaultSectionName") || "New section";
-    const entered = prompt(t("newSectionName") || "New section name:", suggested);
-    if (entered === null) return;
-    const name = entered.trim() || suggested;
-
-    if (!Array.isArray(group.sections)) group.sections = [];
-    const now = Date.now();
-    group.sections.push({
-      id: generateId("sec"),
-      name,
-      updatedAt: now,
-      deleted: false,
-      deletedAt: null
-    });
-    group.updatedAt = now;
-
-    await saveState();
-    const { queueSyncWrite } = await loadSyncModule();
-    await queueSyncWrite();
-    render();
+    openSectionModal({ group });
   });
 }
 

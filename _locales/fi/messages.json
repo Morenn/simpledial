@@ -2846,5 +2846,68 @@
   },
   "contextAddWidget": {
     "message": "Lisää uusi widget"
+  },
+  "newSection": {
+    "message": "Uusi osio"
+  },
+  "editSection": {
+    "message": "Muokkaa osiota"
+  },
+  "sectionNameLabel": {
+    "message": "Osion nimi"
+  },
+  "sectionMaxRows": {
+    "message": "Enint. rivit (0 = auto)"
+  },
+  "sectionBgTint": {
+    "message": "Taustasävy"
+  },
+  "sectionEnableTint": {
+    "message": "Ota sävy käyttöön"
+  },
+  "sectionTintOpacity": {
+    "message": "Voimakkuus"
+  },
+  "sectionPreviewText": {
+    "message": "Osion taustan esikatselu"
+  },
+  "sectionResetStyle": {
+    "message": "Palauta asettelu ja tyyli"
+  },
+  "sectionNameRequired": {
+    "message": "Osion nimi vaaditaan."
+  },
+  "collapseSection": {
+    "message": "Kutista osio"
+  },
+  "expandSection": {
+    "message": "Laajenna osio"
+  },
+  "sectionWidthLabel": {
+    "message": "Osion leveys"
+  },
+  "sectionWidthAuto": {
+    "message": "Auto (jaa rivi)"
+  },
+  "sectionWidthThird": {
+    "message": "1/3 leveydestä"
+  },
+  "sectionWidthHalf": {
+    "message": "1/2 leveydestä"
+  },
+  "sectionWidthTwoThirds": {
+    "message": "2/3 leveydestä"
+  },
+  "sectionWidthFull": {
+    "message": "Täysi leveys (3/3)"
+  },
+  "sectionAllowCollapse": {
+    "message": "Salli kutistaminen"
+  },
+  "sectionAutoCollapse": {
+    "message": "Kutista automaattisesti ladattaessa"
+  },
+  "sectionMaxRowsIntegerError": {
+    "message": "Enimmäisrivien on oltava kokonaisluku."
   }
 }

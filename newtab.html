@@ -212,6 +212,69 @@
     </div>
   </div>
 
+  <!-- Modal for adding/editing bookmark section -->
+  <div id="section-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="section-modal-title">
+    <div class="modal-content section-modal-content">
+      <h2 id="section-modal-title" data-i18n="newSection">New section</h2>
+
+      <label for="sec-name" data-i18n="sectionNameLabel">Section name</label>
+      <input type="text" id="sec-name" maxlength="80">
+
+      <div class="section-modal-grid-row">
+        <div class="section-modal-field">
+          <label for="sec-width" data-i18n="sectionWidthLabel">Section width</label>
+          <select id="sec-width" class="section-width-select">
+            <option value="auto" data-i18n="sectionWidthAuto">Auto (share row)</option>
+            <option value="third" data-i18n="sectionWidthThird">1/3 width</option>
+            <option value="half" data-i18n="sectionWidthHalf">1/2 width</option>
+            <option value="two-thirds" data-i18n="sectionWidthTwoThirds">2/3 width</option>
+            <option value="full" data-i18n="sectionWidthFull">Full width (3/3)</option>
+          </select>
+        </div>
+        <div class="section-modal-field">
+          <label for="sec-max-rows" data-i18n="sectionMaxRows">Max rows (0 = auto)</label>
+          <input type="number" id="sec-max-rows" min="0" max="20" step="1" inputmode="numeric" value="0">
+        </div>
+      </div>
+
+      <label for="sec-bg-color" data-i18n="sectionBgTint">Background tint</label>
+      <div class="section-tint-controls">
+        <input type="color" id="sec-bg-color" value="#4a6bff" aria-label="Section tint color">
+        <label class="checkbox-row section-tint-checkbox">
+          <input type="checkbox" id="sec-bg-enabled">
+          <span data-i18n="sectionEnableTint">Enable tint</span>
+        </label>
+        <div class="section-opacity-control">
+          <label for="sec-bg-opacity" data-i18n="sectionTintOpacity">Strength</label>
+          <input type="range" id="sec-bg-opacity" min="0" max="100" step="1" value="22">
+          <span id="sec-bg-opacity-value" class="section-opacity-value">22%</span>
+        </div>
+      </div>
+      <div id="sec-bg-preview" class="section-modal-preview bookmark-section" data-i18n="sectionPreviewText">Section background preview</div>
+
+      <div class="section-collapse-options">
+        <label class="checkbox-row section-collapsed-row">
+          <input type="checkbox" id="sec-collapsible">
+          <span data-i18n="sectionAllowCollapse">Allow collapsing</span>
+        </label>
+        <label class="checkbox-row section-collapsed-row">
+          <input type="checkbox" id="sec-auto-collapse" disabled>
+          <span data-i18n="sectionAutoCollapse">Auto-collapse on load</span>
+        </label>
+      </div>
+
+      <div id="sec-modal-error" class="status error hidden" role="alert"></div>
+
+      <div class="modal-buttons section-modal-buttons">
+        <button type="button" id="sec-reset-btn" class="icon-btn" data-i18n="sectionResetStyle">Reset layout &amp; style</button>
+        <div class="section-modal-buttons-right">
+          <button type="button" id="sec-save" class="icon-btn primary" data-i18n="save">Save</button>
+          <button type="button" id="sec-cancel" class="icon-btn" data-i18n="cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Widget Trusted Source Confirmation Modal -->
   <div id="custom-widget-trust-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="custom-widget-trust-title">
     <div class="modal-content custom-widget-trust-modal-content">

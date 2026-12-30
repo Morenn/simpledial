@@ -5,6 +5,9 @@ const PRIVACY_VEIL_ACTIVE_KEY = "myspeeddial-privacy-veil-active";
 const IGNORED_DBLCLICK_SELECTOR = [
   ".bookmark-tile",
   ".group-tab",
+  ".section-title",
+  ".section-header",
+  ".section-actions",
   ".modal",
   "#context-menu",
   "#stack-popover",

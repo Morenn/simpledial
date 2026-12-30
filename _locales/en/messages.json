@@ -2846,5 +2846,68 @@
   },
   "contextAddWidget": {
     "message": "Add new widget"
+  },
+  "newSection": {
+    "message": "New section"
+  },
+  "editSection": {
+    "message": "Edit section"
+  },
+  "sectionNameLabel": {
+    "message": "Section name"
+  },
+  "sectionMaxRows": {
+    "message": "Max rows (0 = auto)"
+  },
+  "sectionBgTint": {
+    "message": "Background tint"
+  },
+  "sectionEnableTint": {
+    "message": "Enable tint"
+  },
+  "sectionTintOpacity": {
+    "message": "Strength"
+  },
+  "sectionPreviewText": {
+    "message": "Section background preview"
+  },
+  "sectionResetStyle": {
+    "message": "Reset layout & style"
+  },
+  "sectionNameRequired": {
+    "message": "Section name is required."
+  },
+  "collapseSection": {
+    "message": "Collapse section"
+  },
+  "expandSection": {
+    "message": "Expand section"
+  },
+  "sectionWidthLabel": {
+    "message": "Section width"
+  },
+  "sectionWidthAuto": {
+    "message": "Auto (share row)"
+  },
+  "sectionWidthThird": {
+    "message": "1/3 width"
+  },
+  "sectionWidthHalf": {
+    "message": "1/2 width"
+  },
+  "sectionWidthTwoThirds": {
+    "message": "2/3 width"
+  },
+  "sectionWidthFull": {
+    "message": "Full width (3/3)"
+  },
+  "sectionAllowCollapse": {
+    "message": "Allow collapsing"
+  },
+  "sectionAutoCollapse": {
+    "message": "Auto-collapse on load"
+  },
+  "sectionMaxRowsIntegerError": {
+    "message": "Max rows must be a whole number."
   }
 }

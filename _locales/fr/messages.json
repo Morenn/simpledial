@@ -2846,5 +2846,68 @@
   },
   "contextAddWidget": {
     "message": "Ajouter un nouveau widget"
+  },
+  "newSection": {
+    "message": "Nouvelle section"
+  },
+  "editSection": {
+    "message": "Modifier la section"
+  },
+  "sectionNameLabel": {
+    "message": "Nom de la section"
+  },
+  "sectionMaxRows": {
+    "message": "Lignes max. (0 = auto)"
+  },
+  "sectionBgTint": {
+    "message": "Teinte d'arrière-plan"
+  },
+  "sectionEnableTint": {
+    "message": "Activer la teinte"
+  },
+  "sectionTintOpacity": {
+    "message": "Intensité"
+  },
+  "sectionPreviewText": {
+    "message": "Aperçu de l'arrière-plan de la section"
+  },
+  "sectionResetStyle": {
+    "message": "Réinitialiser la mise en forme"
+  },
+  "sectionNameRequired": {
+    "message": "Le nom de la section est requis."
+  },
+  "collapseSection": {
+    "message": "Réduire la section"
+  },
+  "expandSection": {
+    "message": "Développer la section"
+  },
+  "sectionWidthLabel": {
+    "message": "Largeur de la section"
+  },
+  "sectionWidthAuto": {
+    "message": "Auto (partager la ligne)"
+  },
+  "sectionWidthThird": {
+    "message": "1/3 largeur"
+  },
+  "sectionWidthHalf": {
+    "message": "1/2 largeur"
+  },
+  "sectionWidthTwoThirds": {
+    "message": "2/3 largeur"
+  },
+  "sectionWidthFull": {
+    "message": "Pleine largeur (3/3)"
+  },
+  "sectionAllowCollapse": {
+    "message": "Autoriser la réduction"
+  },
+  "sectionAutoCollapse": {
+    "message": "Réduire automatiquement au chargement"
+  },
+  "sectionMaxRowsIntegerError": {
+    "message": "Le nombre max. de lignes doit être un nombre entier."
   }
 }

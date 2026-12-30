@@ -2846,5 +2846,68 @@
   },
   "contextAddWidget": {
     "message": "Nieuwe widget toevoegen"
+  },
+  "newSection": {
+    "message": "Nieuwe sectie"
+  },
+  "editSection": {
+    "message": "Sectie bewerken"
+  },
+  "sectionNameLabel": {
+    "message": "Sectienaam"
+  },
+  "sectionMaxRows": {
+    "message": "Max. rijen (0 = auto)"
+  },
+  "sectionBgTint": {
+    "message": "Achtergrondtint"
+  },
+  "sectionEnableTint": {
+    "message": "Tint inschakelen"
+  },
+  "sectionTintOpacity": {
+    "message": "Sterkte"
+  },
+  "sectionPreviewText": {
+    "message": "Voorbeeld van sectieachtergrond"
+  },
+  "sectionResetStyle": {
+    "message": "Indeling en stijl herstellen"
+  },
+  "sectionNameRequired": {
+    "message": "Sectienaam is verplicht."
+  },
+  "collapseSection": {
+    "message": "Sectie inklappen"
+  },
+  "expandSection": {
+    "message": "Sectie uitklappen"
+  },
+  "sectionWidthLabel": {
+    "message": "Sectiebreedte"
+  },
+  "sectionWidthAuto": {
+    "message": "Auto (rij delen)"
+  },
+  "sectionWidthThird": {
+    "message": "1/3 breedte"
+  },
+  "sectionWidthHalf": {
+    "message": "1/2 breedte"
+  },
+  "sectionWidthTwoThirds": {
+    "message": "2/3 breedte"
+  },
+  "sectionWidthFull": {
+    "message": "Volledige breedte (3/3)"
+  },
+  "sectionAllowCollapse": {
+    "message": "Inklappen toestaan"
+  },
+  "sectionAutoCollapse": {
+    "message": "Automatisch inklappen bij laden"
+  },
+  "sectionMaxRowsIntegerError": {
+    "message": "Max. rijen moet een geheel getal zijn."
   }
 }

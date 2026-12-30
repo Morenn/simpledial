@@ -2846,5 +2846,68 @@
   },
   "contextAddWidget": {
     "message": "Neues Widget hinzufügen"
+  },
+  "newSection": {
+    "message": "Neuer Abschnitt"
+  },
+  "editSection": {
+    "message": "Abschnitt bearbeiten"
+  },
+  "sectionNameLabel": {
+    "message": "Abschnittsname"
+  },
+  "sectionMaxRows": {
+    "message": "Max. Zeilen (0 = auto)"
+  },
+  "sectionBgTint": {
+    "message": "Hintergrundtönung"
+  },
+  "sectionEnableTint": {
+    "message": "Tönung aktivieren"
+  },
+  "sectionTintOpacity": {
+    "message": "Stärke"
+  },
+  "sectionPreviewText": {
+    "message": "Vorschau des Abschnittshintergrunds"
+  },
+  "sectionResetStyle": {
+    "message": "Layout & Stil zurücksetzen"
+  },
+  "sectionNameRequired": {
+    "message": "Abschnittsname ist erforderlich."
+  },
+  "collapseSection": {
+    "message": "Abschnitt einklappen"
+  },
+  "expandSection": {
+    "message": "Abschnitt ausklappen"
+  },
+  "sectionWidthLabel": {
+    "message": "Abschnittsbreite"
+  },
+  "sectionWidthAuto": {
+    "message": "Auto (Zeile teilen)"
+  },
+  "sectionWidthThird": {
+    "message": "1/3 Breite"
+  },
+  "sectionWidthHalf": {
+    "message": "1/2 Breite"
+  },
+  "sectionWidthTwoThirds": {
+    "message": "2/3 Breite"
+  },
+  "sectionWidthFull": {
+    "message": "Volle Breite (3/3)"
+  },
+  "sectionAllowCollapse": {
+    "message": "Einklappen erlauben"
+  },
+  "sectionAutoCollapse": {
+    "message": "Beim Laden automatisch einklappen"
+  },
+  "sectionMaxRowsIntegerError": {
+    "message": "Max. Zeilen muss eine ganze Zahl sein."
   }
 }

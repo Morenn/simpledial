@@ -2846,5 +2846,68 @@
   },
   "contextAddWidget": {
     "message": "Pridať nový widget"
+  },
+  "newSection": {
+    "message": "Nová sekcia"
+  },
+  "editSection": {
+    "message": "Upraviť sekciu"
+  },
+  "sectionNameLabel": {
+    "message": "Názov sekcie"
+  },
+  "sectionMaxRows": {
+    "message": "Max. riadkov (0 = auto)"
+  },
+  "sectionBgTint": {
+    "message": "Farebný nádych pozadia"
+  },
+  "sectionEnableTint": {
+    "message": "Zapnúť nádych"
+  },
+  "sectionTintOpacity": {
+    "message": "Sila"
+  },
+  "sectionPreviewText": {
+    "message": "Náhľad pozadia sekcie"
+  },
+  "sectionResetStyle": {
+    "message": "Obnoviť rozloženie a štýl"
+  },
+  "sectionNameRequired": {
+    "message": "Názov sekcie je povinný."
+  },
+  "collapseSection": {
+    "message": "Zbaliť sekciu"
+  },
+  "expandSection": {
+    "message": "Rozbaliť sekciu"
+  },
+  "sectionWidthLabel": {
+    "message": "Šírka sekcie"
+  },
+  "sectionWidthAuto": {
+    "message": "Auto (zdieľať riadok)"
+  },
+  "sectionWidthThird": {
+    "message": "1/3 šírky"
+  },
+  "sectionWidthHalf": {
+    "message": "1/2 šírky"
+  },
+  "sectionWidthTwoThirds": {
+    "message": "2/3 šírky"
+  },
+  "sectionWidthFull": {
+    "message": "Plná šírka (3/3)"
+  },
+  "sectionAllowCollapse": {
+    "message": "Povoliť zbalenie"
+  },
+  "sectionAutoCollapse": {
+    "message": "Automaticky zbaliť pri načítaní"
+  },
+  "sectionMaxRowsIntegerError": {
+    "message": "Max. počet riadkov musí byť celé číslo."
   }
 }

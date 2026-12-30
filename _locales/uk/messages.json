@@ -2846,5 +2846,68 @@
   },
   "contextAddWidget": {
     "message": "Додати новий віджет"
+  },
+  "newSection": {
+    "message": "Нова секція"
+  },
+  "editSection": {
+    "message": "Редагувати секцію"
+  },
+  "sectionNameLabel": {
+    "message": "Назва секції"
+  },
+  "sectionMaxRows": {
+    "message": "Макс. рядків (0 = авто)"
+  },
+  "sectionBgTint": {
+    "message": "Відтінок фону"
+  },
+  "sectionEnableTint": {
+    "message": "Увімкнути відтінок"
+  },
+  "sectionTintOpacity": {
+    "message": "Інтенсивність"
+  },
+  "sectionPreviewText": {
+    "message": "Попередній перегляд фону секції"
+  },
+  "sectionResetStyle": {
+    "message": "Скинути макет і стиль"
+  },
+  "sectionNameRequired": {
+    "message": "Назва секції обов'язкова."
+  },
+  "collapseSection": {
+    "message": "Згорнути секцію"
+  },
+  "expandSection": {
+    "message": "Розгорнути секцію"
+  },
+  "sectionWidthLabel": {
+    "message": "Ширина секції"
+  },
+  "sectionWidthAuto": {
+    "message": "Авто (ділити рядок)"
+  },
+  "sectionWidthThird": {
+    "message": "1/3 ширини"
+  },
+  "sectionWidthHalf": {
+    "message": "1/2 ширини"
+  },
+  "sectionWidthTwoThirds": {
+    "message": "2/3 ширини"
+  },
+  "sectionWidthFull": {
+    "message": "Повна ширина (3/3)"
+  },
+  "sectionAllowCollapse": {
+    "message": "Дозволити згортання"
+  },
+  "sectionAutoCollapse": {
+    "message": "Автоматично згортати при завантаженні"
+  },
+  "sectionMaxRowsIntegerError": {
+    "message": "Макс. кількість рядків має бути цілим числом."
   }
 }
