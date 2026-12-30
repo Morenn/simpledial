@@ -611,26 +611,46 @@ export async function fetchIconAsDataUrl(iconUrl, force = false, { requireImageT
   if (!isSafeFetchTarget) {
     throw new Error("icon-url-disallowed-scheme");
   }
+  const MAX_ICON_FETCH_BYTES = 2 * 1024 * 1024;
   const controller = timeoutMs > 0 && typeof AbortController !== "undefined" ? new AbortController() : null;
   const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-  let response;
+  let iconBlob;
   try {
-    response = await fetch(iconUrl, {
+    const response = await fetch(trimmedUrl, {
       cache: force ? "reload" : "default",
       ...(controller ? { signal: controller.signal } : {})
     });
+    if (!response.ok) {
+      void response.body?.cancel?.().catch(() => {});
+      throw new Error(`icon-fetch-failed:${response.status}`);
+    }
+    const contentLength = Number(response.headers?.get?.("content-length") || 0);
+    if (contentLength > MAX_ICON_FETCH_BYTES) {
+      void response.body?.cancel?.().catch(() => {});
+      throw new Error("icon-blob-too-large");
+    }
+    if (response.body && typeof response.body.getReader === "function") {
+      const reader = response.body.getReader();
+      const chunks = [];
+      let totalBytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > MAX_ICON_FETCH_BYTES) {
+          void reader.cancel().catch(() => {});
+          throw new Error("icon-blob-too-large");
+        }
+        chunks.push(value);
+      }
+      const rawType = (response.headers?.get?.("content-type") || "").split(";")[0].trim();
+      iconBlob = new Blob(chunks, rawType ? { type: rawType } : undefined);
+    } else {
+      iconBlob = await response.blob();
+    }
   } finally {
     if (timerId !== null) clearTimeout(timerId);
   }
-  if (!response.ok) {
-    throw new Error(`icon-fetch-failed:${response.status}`);
-  }
-  const MAX_ICON_FETCH_BYTES = 2 * 1024 * 1024;
-  const contentLength = Number(response.headers?.get?.("content-length") || 0);
-  if (contentLength > MAX_ICON_FETCH_BYTES) {
-    throw new Error("icon-blob-too-large");
-  }
-  const iconBlob = await response.blob();
   if (!iconBlob || iconBlob.size === 0) {
     throw new Error("icon-blob-empty");
   }

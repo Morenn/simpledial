@@ -65,13 +65,14 @@ const randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n));
 
 // ---- Core Web Crypto primitives -------------------------------------------
 
-export function resolveVaultKdf(kdf = DEFAULT_VAULT_KDF, iterationsOverride = null) {
+export function resolveVaultKdf(kdf = DEFAULT_VAULT_KDF, iterationsOverride = null, { enforceMinIterations = true } = {}) {
   const normalizedKdf = Object.prototype.hasOwnProperty.call(VAULT_KDF_PRESETS, kdf)
     ? kdf
     : DEFAULT_VAULT_KDF;
   const preset = VAULT_KDF_PRESETS[normalizedKdf];
   const parsed = Number(iterationsOverride);
-  const iterations = Number.isFinite(parsed) && parsed >= preset.iterations
+  const minIterations = enforceMinIterations ? preset.iterations : 1;
+  const iterations = Number.isFinite(parsed) && parsed >= minIterations
     ? Math.floor(parsed)
     : preset.iterations;
   return { kdf: normalizedKdf, hash: preset.hash, iterations };
@@ -371,7 +372,7 @@ export async function unlockVault(password, header, { autoLockMinutes = 0, store
   if (!header?.salt || !header?.wrappedKey || !header?.check) {
     throw new Error("WRONG_PASSWORD");
   }
-  const resolved = resolveVaultKdf(header.kdf || "PBKDF2-SHA256", header.iterations);
+  const resolved = resolveVaultKdf(header.kdf || "PBKDF2-SHA256", header.iterations, { enforceMinIterations: false });
   const { key: kek } = await deriveKeyFromPassword(password, header.salt, {
     iterations: resolved.iterations,
     hash: resolved.hash,
@@ -467,7 +468,7 @@ export async function changeVaultPassword(oldPassword, newPassword, header, { kd
   }
   const existingRec = autoLockMinutes === undefined ? await readSessionRecord() : null;
   await unlockVault(oldPassword, header, { storeSession: false });
-  const resolved = resolveVaultKdf(header.kdf || "PBKDF2-SHA256", header.iterations);
+  const resolved = resolveVaultKdf(header.kdf || "PBKDF2-SHA256", header.iterations, { enforceMinIterations: false });
   const { key: kek } = await deriveKeyFromPassword(oldPassword, header.salt, {
     iterations: resolved.iterations,
     hash: resolved.hash,

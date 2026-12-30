@@ -23,12 +23,12 @@ function resolveExampleUrl(rawPathOrUrl) {
     if (/^https?:\/\//i.test(trimmed)) {
       const parsed = new URL(trimmed);
       if (parsed.protocol !== "https:") return "";
-      if (parsed.origin !== new URL(EXAMPLES_RAW_BASE_URL).origin) return "";
+      if (!parsed.href.startsWith(EXAMPLES_RAW_BASE_URL)) return "";
       return parsed.href;
     }
     const cleanRel = trimmed.replace(/^\/+/, "");
     const resolved = new URL(cleanRel, EXAMPLES_RAW_BASE_URL);
-    if (resolved.origin !== new URL(EXAMPLES_RAW_BASE_URL).origin) return "";
+    if (!resolved.href.startsWith(EXAMPLES_RAW_BASE_URL)) return "";
     return resolved.href;
   } catch {
     return "";

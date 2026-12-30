@@ -177,7 +177,6 @@ function isDeepEqualJson(a, b) {
 function buildConfigBackupAppearance(appearance = {}) {
   const {
     backgroundImage: _omitBackgroundImage,
-    calendarSources: _omitCalendarSources,
     ...restAppearance
   } = appearance || {};
   const appearanceToBackup = stripInactiveThemeFields(restAppearance);

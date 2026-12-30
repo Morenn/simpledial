@@ -207,32 +207,63 @@ export async function fetchAndCacheThemeUrl(rawUrl, { saveCache = true, allowReq
   const MAX_THEME_CSS_BYTES = 512 * 1024;
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timerId = controller ? setTimeout(() => controller.abort(), 10000) : null;
-  let response;
+  let cssText = "";
   try {
-    response = await fetch(parsed.href, {
+    const response = await fetch(parsed.href, {
       cache: "no-store",
       credentials: "omit",
       ...(controller ? { signal: controller.signal } : {})
     });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
+    }
+
+    const contentType = response.headers?.get?.("content-type")?.toLowerCase() || "";
+    if (contentType.includes("text/html")) {
+      void response.body?.cancel?.().catch(() => {});
+      throw new Error("URL returned HTML instead of CSS");
+    }
+    const contentLength = Number(response.headers?.get?.("content-length") || 0);
+    if (contentLength > MAX_THEME_CSS_BYTES) {
+      void response.body?.cancel?.().catch(() => {});
+      throw new Error("Theme CSS file is too large (max 512KB)");
+    }
+
+    if (response.body && typeof response.body.getReader === "function") {
+      const reader = response.body.getReader();
+      const chunks = [];
+      let totalBytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > MAX_THEME_CSS_BYTES) {
+          void reader.cancel().catch(() => {});
+          throw new Error("Theme CSS file is too large (max 512KB)");
+        }
+        chunks.push(value);
+      }
+      const combined = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        combined.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      cssText = new TextDecoder("utf-8").decode(combined);
+    } else if (typeof response.arrayBuffer === "function") {
+      const buf = await response.arrayBuffer();
+      if (buf.byteLength > MAX_THEME_CSS_BYTES) {
+        throw new Error("Theme CSS file is too large (max 512KB)");
+      }
+      cssText = new TextDecoder("utf-8").decode(buf);
+    } else {
+      cssText = await response.text();
+      if (new TextEncoder().encode(cssText).byteLength > MAX_THEME_CSS_BYTES) {
+        throw new Error("Theme CSS file is too large (max 512KB)");
+      }
+    }
   } finally {
     if (timerId !== null) clearTimeout(timerId);
-  }
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
-  }
-
-  const contentType = response.headers?.get?.("content-type")?.toLowerCase() || "";
-  if (contentType.includes("text/html")) {
-    throw new Error("URL returned HTML instead of CSS");
-  }
-  const contentLength = Number(response.headers?.get?.("content-length") || 0);
-  if (contentLength > MAX_THEME_CSS_BYTES) {
-    throw new Error("Theme CSS file is too large (max 512KB)");
-  }
-
-  const cssText = await response.text();
-  if (cssText.length > MAX_THEME_CSS_BYTES) {
-    throw new Error("Theme CSS file is too large (max 512KB)");
   }
   if (!cssText || !cssText.trim()) {
     throw new Error("Theme CSS file is empty");
